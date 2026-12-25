@@ -1,0 +1,3363 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOL VARIEDADES | Roupas, Calçados, Acessórios & Variedades</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display (Serif) & Plus Jakarta Sans (Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- FontAwesome Icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            onyx: '#0D0F12',
+            onyxLight: '#161A20',
+            champagne: '#F6E6D2',
+            cream: '#FAF3E8',
+            gold: {
+              light: '#F2D57E',
+              DEFAULT: '#D4AF37',
+              mid: '#C99A3B',
+              dark: '#9A7221',
+              deep: '#B8860B',
+            },
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <script>
+    (() => {
+      try {
+        if (localStorage.getItem('sol-variedades-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch (error) {
+        console.warn('Não foi possível recuperar o tema salvo:', error);
+      }
+    })();
+  </script>
+
+  <style>
+    :root {
+      --page: #f7f6f2;
+      --surface: #ffffff;
+      --surface-soft: #efeee8;
+      --ink: #262720;
+      --muted: #6d6e66;
+      --accent: #C99A3B;
+      --accent-hover: #9A7221;
+      --accent-soft: #F6E6D2;
+      --border: #e5e2d9;
+      --button-text: #262720;
+      --button-hover: #414239;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #151612;
+      --surface: #1e1f1a;
+      --surface-soft: #252620;
+      --ink: #f2f0e8;
+      --muted: #b6b5ac;
+      --accent: #d0b47b;
+      --accent-hover: #dfc48e;
+      --accent-soft: #373020;
+      --border: #3a3b33;
+      --button-text: #24251f;
+      --button-hover: #d8d4c8;
+    }
+
+    .gold-gradient-text {
+      color: var(--accent);
+    }
+    .gold-gradient-bg {
+      background: var(--accent);
+    }
+    .gold-gradient-bg:hover {
+      background: var(--accent-hover);
+    }
+    .gold-border {
+      border-color: var(--border);
+    }
+    .payment-option:checked + .payment-button {
+      background: var(--accent-soft);
+      color: var(--ink);
+      border-color: var(--accent);
+    }
+    .hero-pattern {
+      background-image: radial-gradient(circle at 80% 20%, rgba(154, 131, 89, 0.07) 0%, transparent 45%);
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--page);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c9c5b9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+    html,
+    body {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+    }
+    @media (max-width: 639px) {
+      body {
+        overflow-x: hidden;
+      }
+      header > div {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+      }
+      header .h-20 {
+        height: 4.25rem;
+        gap: 0.5rem;
+      }
+      header a svg {
+        height: 2.75rem;
+        max-width: 8rem;
+      }
+      header [aria-label="Abrir carrinho de compras"] {
+        padding-left: 0.625rem;
+        padding-right: 0.625rem;
+      }
+      #inicio > div {
+        padding-top: 2.5rem;
+        padding-bottom: 2.5rem;
+      }
+      #inicio h1 {
+        font-size: 2.25rem;
+        line-height: 1.08;
+      }
+      #inicio .max-w-md {
+        max-height: 28rem;
+        aspect-ratio: 4 / 5;
+      }
+      #inicio .absolute.bottom-5 {
+        bottom: 0.75rem;
+        left: 0.75rem;
+        right: 0.75rem;
+        padding: 0.75rem;
+      }
+      #inicio .absolute.bottom-5 p:last-child {
+        font-size: 0.9rem;
+      }
+      #catalogo {
+        padding-top: 3rem;
+        padding-bottom: 3rem;
+      }
+      #catalogo > div {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+      }
+      #categoryTabs {
+        width: 100%;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 0.25rem;
+      }
+      #categoryTabs::-webkit-scrollbar {
+        display: none;
+      }
+      #categoryTabs button {
+        flex: 0 0 auto;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+      }
+      #productsGrid {
+        gap: 0.5rem;
+      }
+      #productsGrid article {
+        min-width: 0;
+        border-radius: 0.75rem;
+        box-shadow: 0 2px 10px rgba(38, 39, 32, 0.05);
+      }
+      #productsGrid article > div:last-child {
+        padding: 0.625rem;
+      }
+      #productsGrid article:hover {
+        transform: none;
+      }
+    }
+    .card-hover {
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -14px rgba(38, 39, 32, 0.2);
+      border-color: #d4c9b0;
+    }
+    body {
+      background: var(--page) !important;
+      color: var(--ink);
+    }
+    body > div:first-child {
+      background: var(--surface-soft) !important;
+      color: var(--muted);
+      border-color: var(--border) !important;
+    }
+    header {
+      background: rgba(255, 255, 255, 0.94) !important;
+      border-color: var(--border) !important;
+      box-shadow: 0 2px 12px rgba(38, 39, 32, 0.04) !important;
+    }
+    header[class*="bg-onyx/"] {
+      background: rgba(255, 255, 255, 0.94) !important;
+    }
+    #inicio {
+      background-color: var(--page) !important;
+      border-color: var(--border) !important;
+    }
+    #inicio .bg-gradient-to-t {
+      background-image: linear-gradient(to top, rgba(0, 0, 0, 0.12), transparent 75%) !important;
+    }
+    #inicio .max-w-md {
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 36px rgba(38, 39, 32, 0.12) !important;
+    }
+    #catalogo {
+      background: var(--page) !important;
+    }
+    #productsGrid article {
+      border-color: var(--border) !important;
+      box-shadow: 0 2px 12px rgba(38, 39, 32, 0.05);
+    }
+    #productsGrid article:hover {
+      border-color: #d4c9b0 !important;
+    }
+    #productsGrid button[onclick^="addToCart"] {
+      background: var(--ink) !important;
+      color: var(--page) !important;
+      border-color: var(--ink) !important;
+    }
+    #productsGrid button[onclick^="addToCart"]:hover {
+      background: var(--button-hover) !important;
+      border-color: var(--button-hover) !important;
+    }
+    #categoryTabs button {
+      box-shadow: none;
+    }
+    footer {
+      background: var(--surface-soft) !important;
+      color: var(--muted) !important;
+    }
+    input,
+    select,
+    textarea {
+      color: var(--ink);
+    }
+    input::placeholder {
+      color: #92928a !important;
+    }
+    [class~="bg-onyx"],
+    [class*="bg-onyx/"] {
+      background-color: var(--page) !important;
+    }
+    [class~="bg-onyxLight"],
+    [class*="bg-onyxLight/"],
+    [class~="bg-white"],
+    [class*="bg-white/"] {
+      background-color: var(--surface) !important;
+    }
+    [class~="bg-cream"],
+    [class*="bg-cream/"] {
+      background-color: var(--surface) !important;
+    }
+    [class~="bg-champagne"],
+    [class*="bg-champagne/"] {
+      background-color: var(--surface-soft) !important;
+    }
+    [class~="bg-gold/10"],
+    [class~="bg-gold/15"] {
+      background-color: var(--accent-soft) !important;
+    }
+    [class~="text-onyx"],
+    [class*="text-onyx/"],
+    [class~="text-cream"],
+    [class*="text-cream/"] {
+      color: var(--ink) !important;
+    }
+    [class~="text-champagne"],
+    [class*="text-champagne/"] {
+      color: var(--muted) !important;
+    }
+    [class~="text-gold"],
+    [class*="text-gold/"],
+    [class~="text-gold-light"],
+    [class~="text-gold-mid"],
+    [class~="text-gold-dark"],
+    [class~="text-gold-deep"] {
+      color: var(--accent) !important;
+    }
+    [class~="border-gold"],
+    [class*="border-gold/"] {
+      border-color: var(--border) !important;
+    }
+    [class~="ring-gold"] {
+      --tw-ring-color: var(--accent);
+    }
+    [class~="placeholder-champagne/50"]::placeholder {
+      color: #92928a !important;
+    }
+    .gold-gradient-bg,
+    .gold-gradient-bg:hover {
+      color: var(--button-text) !important;
+    }
+    .gold-gradient-text {
+      color: var(--accent) !important;
+      -webkit-text-fill-color: currentColor;
+    }
+    @media (max-width: 639px) {
+      #productsGrid article {
+        box-shadow: 0 2px 10px rgba(38, 39, 32, 0.05);
+      }
+      #checkoutModal > div {
+        max-height: calc(100vh - 1.5rem);
+        overflow-y: auto;
+        border-radius: 1rem;
+      }
+      #checkoutModal .p-6 {
+        padding: 1rem;
+      }
+      #cartDrawer {
+        max-width: 100%;
+      }
+      #cartDrawer > div:last-child,
+      #cartItems {
+        padding: 1rem;
+      }
+      #adminPanel > div {
+        height: 96vh;
+        border-radius: 1rem;
+      }
+    }
+    :root[data-theme="dark"] header,
+    :root[data-theme="dark"] header[class*="bg-onyx/"] {
+      background: rgba(30, 31, 26, 0.96) !important;
+      border-color: var(--border) !important;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2) !important;
+    }
+    :root[data-theme="dark"] #inicio .max-w-md {
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35) !important;
+    }
+    :root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+    :root[data-theme="dark"] select,
+    :root[data-theme="dark"] textarea {
+      background-color: var(--surface) !important;
+      border-color: var(--border) !important;
+      color: var(--ink) !important;
+    }
+    :root[data-theme="dark"] input::placeholder {
+      color: #a09f96 !important;
+    }
+    :root[data-theme="dark"] [class~="text-neutral-400"],
+    :root[data-theme="dark"] [class~="text-neutral-500"],
+    :root[data-theme="dark"] [class~="text-neutral-600"],
+    :root[data-theme="dark"] [class~="text-neutral-700"] {
+      color: var(--muted) !important;
+    }
+    :root[data-theme="dark"] [class~="text-emerald-700"] {
+      color: #6ee7b7 !important;
+    }
+    :root[data-theme="dark"] [class~="text-rose-600"],
+    :root[data-theme="dark"] [class~="text-rose-700"] {
+      color: #fda4af !important;
+    }
+    :root[data-theme="dark"] [class~="bg-emerald-100"] {
+      background-color: #193729 !important;
+    }
+    :root[data-theme="dark"] [class~="bg-white"],
+    :root[data-theme="dark"] [class*="bg-white/"],
+    :root[data-theme="dark"] [class~="bg-cream"],
+    :root[data-theme="dark"] [class*="bg-cream/"],
+    :root[data-theme="dark"] [class~="bg-champagne"],
+    :root[data-theme="dark"] [class*="bg-champagne/"] {
+      background-color: var(--surface) !important;
+    }
+    :root[data-theme="dark"] #productsGrid article,
+    :root[data-theme="dark"] #categoryTabs button,
+    :root[data-theme="dark"] #sortSelect,
+    :root[data-theme="dark"] #searchInputMobile,
+    :root[data-theme="dark"] #mobileBottomNav,
+    :root[data-theme="dark"] .payment-button,
+    :root[data-theme="dark"] #orderSummaryText,
+    :root[data-theme="dark"] .rounded-2xl,
+    :root[data-theme="dark"] .rounded-xl {
+      border-color: var(--border) !important;
+    }
+    :root[data-theme="dark"] #productsGrid article {
+      background: var(--surface) !important;
+      box-shadow: none !important;
+    }
+    :root[data-theme="dark"] #productsGrid article > div:first-child {
+      background: var(--surface-soft) !important;
+    }
+    :root[data-theme="dark"] #categoryTabs button:not(.gold-gradient-bg),
+    :root[data-theme="dark"] #sortSelect,
+    :root[data-theme="dark"] #searchInputMobile,
+    :root[data-theme="dark"] #mobileBottomNav,
+    :root[data-theme="dark"] .payment-button {
+      background: var(--surface) !important;
+      color: var(--ink) !important;
+    }
+    :root[data-theme="dark"] #categoryTabs button.gold-gradient-bg {
+      background: var(--accent) !important;
+      color: var(--button-text) !important;
+      border-color: var(--accent) !important;
+    }
+    .admin-menu-button {
+      color: var(--muted);
+      transition: background 160ms ease, color 160ms ease;
+    }
+    .admin-menu-button:hover {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+    #adminPanel main {
+      padding: 1.5rem !important;
+    }
+    #adminPanel main > div {
+      margin-top: 0;
+      padding-top: 0;
+    }
+    #adminPanel .admin-section {
+      margin-top: 0;
+    }
+    @media (max-width: 639px) {
+      #adminPanel main {
+        padding: 0.625rem !important;
+      }
+      #adminPanel .admin-section {
+        margin-top: 0;
+      }
+    }
+    .admin-menu-button.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    :root[data-theme="dark"] #mobileBottomNav {
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.28) !important;
+    }
+    :root[data-theme="dark"] [class~="bg-rose-100"] {
+      background-color: #3a2222 !important;
+    }
+    :root[data-theme="dark"] ::-webkit-scrollbar-thumb {
+      background: #4a4b42;
+    }
+    @media (max-width: 639px) {
+      body {
+        padding-bottom: 3.75rem;
+      }
+      body > div:first-child {
+        display: none !important;
+      }
+      header,
+      header[class*="bg-onyx/"],
+      :root[data-theme="dark"] header,
+      :root[data-theme="dark"] header[class*="bg-onyx/"] {
+        background: #262720 !important;
+        border: 0 !important;
+        box-shadow: 0 2px 8px rgba(38, 39, 32, 0.24) !important;
+      }
+      header > div {
+        padding-left: 0.625rem;
+        padding-right: 0.625rem;
+      }
+      header .h-20 {
+        height: 3.25rem;
+        gap: 0.375rem;
+      }
+      header a svg {
+        height: 2.25rem;
+        max-width: 7rem;
+      }
+      #themeToggle,
+      header [aria-label="Abrir carrinho de compras"],
+      header [aria-label="Abrir menu"] {
+        height: 2.25rem;
+        width: 2.25rem;
+        border: 0;
+        background: rgba(255, 255, 255, 0.16) !important;
+        color: #ffffff !important;
+        padding: 0;
+        justify-content: center;
+      }
+      header [aria-label="Abrir carrinho de compras"] > span:not(#cartBadge) {
+        display: none !important;
+      }
+      header [aria-label="Abrir carrinho de compras"] #cartBadge {
+        position: absolute;
+        top: -0.25rem;
+        right: -0.25rem;
+        min-width: 1rem;
+        height: 1rem;
+        padding: 0;
+        background: #F2D57E !important;
+        color: #262720 !important;
+      }
+      header [aria-label="Abrir carrinho de compras"] span.hidden {
+        display: flex !important;
+      }
+      header [aria-label="Abrir menu"] {
+        border: 0;
+      }
+      header .md\:hidden.pb-3 {
+        padding-bottom: 0.5rem;
+      }
+      #searchInputMobile {
+        height: 2.25rem;
+        border: 0;
+        background: #ffffff !important;
+        color: #262720;
+        border-radius: 0.35rem;
+      }
+      #searchInputMobile::placeholder {
+        color: #9b9b94 !important;
+      }
+      #inicio {
+        background: #FAF3E8 !important;
+        border: 0;
+      }
+      #inicio > div {
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+      }
+      #inicio .grid {
+        display: block;
+      }
+      #inicio .lg\:col-span-7 {
+        display: none;
+      }
+      #inicio .lg\:col-span-7 > div:first-child,
+      #inicio .lg\:col-span-7 > p {
+        display: none;
+      }
+      #inicio h1 {
+        color: #ffffff;
+        max-width: 16rem;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: 1.55rem;
+        line-height: 1.12;
+      }
+      #inicio h1 span {
+        color: #fff7dc !important;
+        -webkit-text-fill-color: #fff7dc;
+      }
+      #inicio .lg\:col-span-7 > div:last-child {
+        margin-top: 0.75rem;
+        padding: 0;
+        flex-direction: row;
+        justify-content: flex-start;
+      }
+      #inicio .lg\:col-span-7 > div:last-child a,
+      #inicio .lg\:col-span-7 > div:last-child button {
+        width: auto;
+        padding: 0.55rem 0.75rem;
+        border-radius: 0.35rem;
+        font-size: 0.65rem;
+      }
+      #inicio .lg\:col-span-7 > div:last-child button {
+        display: none;
+      }
+      #inicio .lg\:col-span-5 {
+        display: block;
+        width: 100%;
+      }
+      #inicio .lg\:col-span-5 > div {
+        height: 8.5rem;
+        max-width: none;
+        aspect-ratio: auto;
+        border-radius: 0.5rem;
+        border-width: 1px;
+        box-shadow: none;
+      }
+      #inicio .lg\:col-span-5 img {
+        object-position: center 38%;
+      }
+      #inicio .lg\:col-span-5 .absolute.bottom-5 {
+        display: none;
+      }
+      #inicio + section,
+      #catalogo + section,
+      body > footer {
+        display: none;
+      }
+      #catalogo {
+        padding-top: 0.75rem;
+        padding-bottom: 1.25rem;
+      }
+      #catalogo > div {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+      }
+      #catalogo > div > div:first-child {
+        display: none;
+      }
+      #catalogo [class*="rounded-2xl border border-gold/30"] {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        padding: 0;
+        margin-bottom: 0.625rem;
+      }
+      #categoryTabs {
+        width: 100%;
+        padding: 0.25rem 0.125rem;
+      }
+      #categoryTabs button {
+        border-radius: 0.35rem;
+        border: 1px solid #eee8df;
+        background: #ffffff;
+        color: #66665f;
+        padding: 0.45rem 0.75rem;
+      }
+      #categoryTabs button.gold-gradient-bg {
+        background: #C99A3B !important;
+        border-color: #C99A3B;
+        color: #ffffff !important;
+        box-shadow: none;
+      }
+      #sortSelect {
+        border-radius: 0.35rem;
+        border: 1px solid #eee8df;
+        background: #ffffff;
+      }
+      :root[data-theme="dark"] #searchInputMobile {
+        background: var(--surface) !important;
+        color: var(--ink) !important;
+      }
+      :root[data-theme="dark"] #searchInputMobile::placeholder {
+        color: var(--muted) !important;
+      }
+      #catalogo [id="sortSelect"] {
+        max-width: 9.5rem;
+      }
+      #resultsCount {
+        font-size: 0.75rem;
+      }
+      #productsGrid {
+        gap: 0.375rem;
+      }
+      #productsGrid article {
+        border-radius: 0.375rem;
+        border-color: #eee8df !important;
+        box-shadow: none;
+      }
+      #productsGrid article > div:last-child {
+        padding: 0.5rem;
+        gap: 0.375rem;
+      }
+      #productsGrid article > div:last-child > div:nth-child(2) {
+        display: block;
+      }
+      #productsGrid article > div:last-child > div:nth-child(2) > div {
+        display: none;
+      }
+      #productsGrid article h3 {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: 0.75rem;
+      }
+      #productsGrid article button[onclick^="addToCart"] {
+        height: 2rem;
+        border-radius: 0.35rem;
+        background: #262720 !important;
+        border: 0;
+        color: #F2D57E !important;
+        font-size: 0.65rem;
+      }
+      #mobileBottomNav {
+        display: grid !important;
+      }
+      #adminLoginModal form {
+        max-width: 22rem;
+        border-radius: 1rem;
+        padding: 1.25rem;
+      }
+      #adminPanel > div > header {
+        height: 3.75rem;
+        padding: 0.625rem 0.75rem;
+      }
+      #adminPanel > div > header h2 {
+        max-width: 11rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 1rem;
+      }
+      #adminPanel > div > header p {
+        display: none;
+      }
+      #adminPanel > div > div:last-child {
+        display: flex !important;
+        flex-direction: column;
+        grid-template-columns: none !important;
+      }
+      #adminPanel aside {
+        flex: 0 0 auto;
+        max-height: none;
+        overflow: hidden;
+        border-right: 0;
+        padding: 0.375rem;
+      }
+      #adminMenu {
+        display: grid !important;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        width: 100%;
+        flex-wrap: nowrap;
+        gap: 0.375rem;
+        padding-bottom: 0.125rem;
+        scrollbar-width: none;
+      }
+      #adminMenu::-webkit-scrollbar {
+        display: none;
+      }
+      .admin-menu-button {
+        width: 100%;
+        height: 2.75rem;
+        min-height: 2.75rem;
+        flex: 1 1 0;
+        justify-content: center;
+        padding: 0;
+        font-size: 0;
+        white-space: nowrap;
+      }
+      .admin-menu-button span {
+        display: none;
+      }
+      .admin-menu-button i {
+        width: auto;
+        font-size: 1rem;
+      }
+      #adminPanel main {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 0.625rem;
+      }
+      #adminPanel main > div {
+        min-height: 100%;
+      }
+      #adminPanel section,
+      #adminPanel aside form {
+        border-radius: 0.65rem;
+      }
+      #adminPanel input,
+      #adminPanel select,
+      #adminPanel textarea {
+        min-height: 2.75rem;
+        font-size: 16px;
+      }
+      #adminPanel [data-admin-section="overview"] {
+        padding: 1rem;
+      }
+      #adminPanel [data-admin-section="overview"] h3 {
+        font-size: 1.35rem;
+      }
+      #adminPanel [data-admin-section="product"] {
+        min-height: 0;
+        margin-top: 0;
+        padding: 0.75rem;
+      }
+    }
+    @media (min-width: 1024px) and (max-width: 1150px) {
+      header .w-60 {
+        width: 12rem;
+      }
+    }
+  </style>
+</head>
+<body class="bg-onyx text-cream font-sans antialiased overflow-x-hidden">
+
+  <!-- Barra de aviso superior -->
+  <div class="bg-[#12151B] border-b border-gold/20 text-xs sm:text-sm py-2 px-4 text-center text-champagne">
+    <span class="inline-flex items-center gap-2 flex-wrap justify-center">
+      <i class="fa-solid fa-sun text-gold text-xs"></i>
+      <span id="topShippingMessage">Frete Grátis para compras acima de <strong id="topFreeShippingMinimum" class="text-gold-light">R$ 199,00</strong></span>
+      <span class="hidden sm:inline text-gold/50">•</span>
+      <span id="topCouponMessage">Use o cupom <strong id="topCouponName" class="px-2 py-0.5 rounded bg-gold/15 border border-gold/40 text-gold-light tracking-wider">SOL10</strong> e ganhe <span id="topCouponValue">10</span>% OFF!</span>
+    </span>
+  </div>
+
+  <!-- HEADER FIXO -->
+  <header class="sticky top-0 z-40 bg-onyx/95 backdrop-blur-md border-b gold-border shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 gap-4">
+        <!-- Logo SVG fiel à identidade SOL VARIEDADES -->
+        <a href="#inicio" class="flex items-center shrink-0 group focus:outline-none py-1">
+          <svg viewBox="0 0 230 106" class="h-14 sm:h-16 w-auto transition-transform duration-300 group-hover:scale-105" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Sol Variedades">
+            <defs>
+              <linearGradient id="goldMetalHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#9A7221" />
+                <stop offset="28%" stop-color="#F2D57E" />
+                <stop offset="52%" stop-color="#C99A3B" />
+                <stop offset="78%" stop-color="#F2D57E" />
+                <stop offset="100%" stop-color="#8A6114" />
+              </linearGradient>
+            </defs>
+            <!-- Letra S -->
+            <text x="64" y="54" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-size="56" font-weight="600" fill="url(#goldMetalHeader)">S</text>
+            <!-- Sol (letra O) -->
+            <g transform="translate(115, 34)">
+              <circle cx="0" cy="0" r="13.5" fill="none" stroke="url(#goldMetalHeader)" stroke-width="2.6" />
+              <circle cx="0" cy="0" r="10.5" fill="none" stroke="#F2D57E" stroke-width="0.6" opacity="0.55" />
+              <!-- Raios do sol alternados (longos e curtos) -->
+              <g stroke="url(#goldMetalHeader)" stroke-linecap="round">
+                <line x1="0" y1="-16.5" x2="0" y2="-30" stroke-width="2.2" />
+                <line x1="0" y1="16.5" x2="0" y2="30" stroke-width="2.2" />
+                <line x1="-16.5" y1="0" x2="-30" y2="0" stroke-width="2.2" />
+                <line x1="16.5" y1="0" x2="30" y2="0" stroke-width="2.2" />
+                <line x1="11.5" y1="-11.5" x2="21.5" y2="-21.5" stroke-width="1.8" />
+                <line x1="-11.5" y1="-11.5" x2="-21.5" y2="-21.5" stroke-width="1.8" />
+                <line x1="11.5" y1="11.5" x2="21.5" y2="21.5" stroke-width="1.8" />
+                <line x1="-11.5" y1="11.5" x2="-21.5" y2="21.5" stroke-width="1.8" />
+                <!-- Raios intermediários -->
+                <line x1="6.5" y1="-15" x2="10.5" y2="-24" stroke-width="1.25" />
+                <line x1="-6.5" y1="-15" x2="-10.5" y2="-24" stroke-width="1.25" />
+                <line x1="15" y1="-6.5" x2="24" y2="-10.5" stroke-width="1.25" />
+                <line x1="15" y1="6.5" x2="24" y2="10.5" stroke-width="1.25" />
+                <line x1="-15" y1="-6.5" x2="-24" y2="-10.5" stroke-width="1.25" />
+                <line x1="-15" y1="6.5" x2="-24" y2="10.5" stroke-width="1.25" />
+                <line x1="6.5" y1="15" x2="10.5" y2="24" stroke-width="1.25" />
+                <line x1="-6.5" y1="15" x2="-10.5" y2="24" stroke-width="1.25" />
+              </g>
+            </g>
+            <!-- Letra L -->
+            <text x="166" y="54" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-size="56" font-weight="600" fill="url(#goldMetalHeader)">L</text>
+            <!-- VARIEDADES -->
+            <text x="115" y="80" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-size="21.5" font-weight="600" letter-spacing="2.8" fill="url(#goldMetalHeader)">VARIEDADES</text>
+            <!-- Linha horizontal com losango central -->
+            <line x1="20" y1="94" x2="104" y2="94" stroke="url(#goldMetalHeader)" stroke-width="1.5" stroke-linecap="round" />
+            <polygon points="115,87.5 122,94 115,100.5 108,94" fill="url(#goldMetalHeader)" />
+            <line x1="126" y1="94" x2="210" y2="94" stroke="url(#goldMetalHeader)" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </a>
+
+        <!-- Menu de Navegação (Desktop) -->
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-champagne/90">
+          <a href="#inicio" class="hover:text-gold-light transition-colors">Início</a>
+          <button type="button" onclick="filtrarPeloMenu('Roupas')" class="hover:text-gold-light transition-colors">Roupas</button>
+          <button type="button" onclick="filtrarPeloMenu('Calçados')" class="hover:text-gold-light transition-colors">Calçados</button>
+          <button type="button" onclick="filtrarPeloMenu('Acessórios')" class="hover:text-gold-light transition-colors">Acessórios</button>
+          <button type="button" onclick="filtrarPeloMenu('Ofertas')" class="text-gold-light hover:text-white transition-colors flex items-center gap-1.5">
+            <i class="fa-solid fa-tag text-xs"></i> Ofertas
+          </button>
+        </nav>
+
+        <!-- Busca & Carrinho -->
+        <div class="flex items-center gap-3 flex-1 lg:flex-none justify-end">
+          <div class="relative hidden md:block w-60 lg:w-64">
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Buscar roupas, tênis, bolsas..."
+              class="w-full bg-onyxLight border gold-border rounded-full py-2 pl-4 pr-10 text-sm text-cream placeholder-champagne/50 focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition"
+            />
+            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-gold text-sm pointer-events-none"></i>
+          </div>
+
+          <button
+            type="button"
+            onclick="openCustomerAccount()"
+            class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border gold-border bg-onyxLight text-gold transition hover:bg-cream md:flex"
+            aria-label="Minha conta"
+            title="Minha conta"
+          >
+            <i class="fa-solid fa-user text-base"></i>
+          </button>
+
+          <button
+            id="themeToggle"
+            type="button"
+            onclick="toggleTheme()"
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border gold-border bg-onyxLight text-gold transition hover:bg-cream"
+            aria-label="Ativar modo escuro"
+            aria-pressed="false"
+            title="Ativar modo escuro"
+          >
+            <i id="themeToggleIcon" class="fa-solid fa-moon text-base" aria-hidden="true"></i>
+          </button>
+
+          <button
+            type="button"
+            onclick="toggleCart(true)"
+            class="relative flex items-center gap-2 bg-onyxLight hover:bg-[#1e232b] border gold-border rounded-full px-4 py-2 text-champagne transition"
+            aria-label="Abrir carrinho de compras"
+          >
+            <i class="fa-solid fa-bag-shopping text-gold text-base"></i>
+            <span class="hidden sm:inline text-sm font-medium">Carrinho</span>
+            <span
+              id="cartBadge"
+              class="min-w-[20px] h-5 px-1.5 rounded-full gold-gradient-bg text-onyx text-xs font-bold flex items-center justify-center"
+            >0</span>
+          </button>
+
+          <!-- Botão Menu Mobile -->
+          <button
+            type="button"
+            onclick="toggleMobileMenu()"
+            class="lg:hidden p-2 rounded-lg border gold-border text-gold hover:bg-onyxLight transition"
+            aria-label="Abrir menu"
+          >
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Busca Mobile -->
+      <div class="md:hidden pb-3">
+        <div class="relative w-full">
+          <input
+            id="searchInputMobile"
+            type="text"
+            placeholder="Buscar roupas, calçados, acessórios..."
+            class="w-full bg-onyxLight border gold-border rounded-full py-2 pl-4 pr-10 text-sm text-cream placeholder-champagne/50 focus:outline-none focus:border-gold"
+          />
+          <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-gold text-sm pointer-events-none"></i>
+        </div>
+      </div>
+
+      <!-- Menu Mobile Dropdown -->
+      <div id="mobileMenu" class="hidden lg:hidden border-t gold-border py-3 space-y-1">
+        <a href="#inicio" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-champagne hover:bg-onyxLight hover:text-gold-light">Início</a>
+        <button type="button" onclick="filtrarPeloMenu('Roupas'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-champagne hover:bg-onyxLight hover:text-gold-light">Roupas</button>
+        <button type="button" onclick="filtrarPeloMenu('Calçados'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-champagne hover:bg-onyxLight hover:text-gold-light">Calçados</button>
+        <button type="button" onclick="filtrarPeloMenu('Acessórios'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-champagne hover:bg-onyxLight hover:text-gold-light">Acessórios</button>
+        <button type="button" onclick="filtrarPeloMenu('Variedades'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-champagne hover:bg-onyxLight hover:text-gold-light">Variedades</button>
+        <button type="button" onclick="filtrarPeloMenu('Ofertas'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-gold-light font-medium hover:bg-onyxLight">Ofertas Especiais</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BANNER HERO -->
+  <section id="inicio" class="relative bg-onyx hero-pattern overflow-hidden border-b gold-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Texto Hero -->
+        <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold/10 border border-gold/40 text-gold-light text-xs font-semibold uppercase tracking-[0.18em]">
+            <i class="fa-solid fa-sparkles"></i> Nova Coleção 2026
+          </div>
+
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-cream">
+            Elegância e Estilo para o
+            <span class="gold-gradient-text italic">Seu Dia a Dia</span>
+          </h1>
+
+          <p class="text-champagne/80 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+            Descubra roupas femininas e masculinas, calçados confortáveis, acessórios sofisticados e variedades selecionadas com o brilho e a qualidade que você merece.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+            <a
+              href="#catalogo"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full gold-gradient-bg text-onyx font-bold text-sm uppercase tracking-wider shadow-lg shadow-gold/20 transition transform hover:-translate-y-0.5"
+            >
+              Explorar Coleção
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
+            <button
+              type="button"
+              onclick="filtrarPeloMenu('Ofertas')"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full border border-gold/60 text-gold-light hover:bg-gold/10 font-semibold text-sm uppercase tracking-wider transition"
+            >
+              <i class="fa-solid fa-fire"></i> Ver Ofertas
+            </button>
+          </div>
+        </div>
+
+        <!-- Destaque Visual Hero -->
+        <div class="lg:col-span-5 relative flex justify-center">
+          <div class="relative w-full max-w-md aspect-[4/5] rounded-3xl overflow-hidden border-2 border-gold/40 shadow-2xl shadow-black/70 bg-onyxLight">
+            <a id="bannerLink" href="#catalogo" class="block h-full">
+              <img
+                id="bannerImage"
+                src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80"
+                alt="Moda elegante Sol Variedades"
+                class="w-full h-full object-cover transition-opacity duration-500"
+                onerror="this.src='https://placehold.co/600x750/161A20/F2D57E?text=SOL+VARIEDADES'"
+              />
+            </a>
+            <div id="bannerDots" class="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 gap-1.5" aria-label="Selecionar banner"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-onyx via-onyx/20 to-transparent"></div>
+            <div class="absolute bottom-5 left-5 right-5 p-4 rounded-2xl bg-onyx/85 backdrop-blur-md border gold-border flex items-center justify-between gap-3">
+              <div>
+                <p class="text-xs uppercase tracking-widest text-gold-light font-semibold">Destaque da Semana</p>
+                <p class="font-serif text-lg text-cream">Looks &amp; Acessórios em Ouro</p>
+              </div>
+              <span class="px-3 py-1.5 rounded-full gold-gradient-bg text-onyx font-bold text-xs whitespace-nowrap">
+                Até 30% OFF
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAIXA DE BENEFÍCIOS -->
+  <section class="bg-champagne text-onyx border-b border-gold/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="flex items-center gap-4 p-4 rounded-2xl bg-cream/90 border border-gold/25 shadow-sm">
+          <div class="w-12 h-12 rounded-xl bg-onyx flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-truck-fast text-gold text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm text-onyx">Frete Grátis</h3>
+            <p class="text-xs text-neutral-600">Em compras acima de R$ 199</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 p-4 rounded-2xl bg-cream/90 border border-gold/25 shadow-sm">
+          <div class="w-12 h-12 rounded-xl bg-onyx flex items-center justify-center shrink-0">
+            <i class="fa-regular fa-credit-card text-gold text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm text-onyx">Até 6x Sem Juros</h3>
+            <p class="text-xs text-neutral-600">Ou 5% de desconto no Pix</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 p-4 rounded-2xl bg-cream/90 border border-gold/25 shadow-sm">
+          <div class="w-12 h-12 rounded-xl bg-onyx flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-rotate-left text-gold text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm text-onyx">Troca Fácil</h3>
+            <p class="text-xs text-neutral-600">Até 30 dias após o recebimento</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 p-4 rounded-2xl bg-cream/90 border border-gold/25 shadow-sm">
+          <div class="w-12 h-12 rounded-xl bg-onyx flex items-center justify-center shrink-0">
+            <i class="fa-brands fa-whatsapp text-gold text-xl"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm text-onyx">Atendimento Rápido</h3>
+            <p class="text-xs text-neutral-600">Suporte direto via WhatsApp</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATÁLOGO DE PRODUTOS -->
+  <section id="catalogo" class="bg-cream text-onyx py-16 sm:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Cabeçalho da Seção -->
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs uppercase tracking-[0.25em] text-gold-dark font-bold">Coleção Exclusiva</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-onyx mt-2">
+          Nossos Produtos em Destaque
+        </h2>
+        <div class="flex items-center justify-center gap-3 mt-4">
+          <span class="w-14 h-[1.5px] bg-gold/60"></span>
+          <span class="w-2.5 h-2.5 rotate-45 bg-gold"></span>
+          <span class="w-14 h-[1.5px] bg-gold/60"></span>
+        </div>
+      </div>
+
+      <!-- Barra de Filtros e Ordenação -->
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-10 bg-champagne/70 p-4 rounded-2xl border border-gold/30">
+        <!-- Abas de Categoria -->
+        <div id="categoryTabs" class="flex flex-wrap items-center justify-center gap-2">
+          <!-- Renderizado via JS -->
+        </div>
+
+        <!-- Ordenação por preço -->
+        <div class="flex items-center gap-2 w-full md:w-auto justify-center">
+          <label for="sortSelect" class="text-xs font-semibold text-neutral-700 whitespace-nowrap">Ordenar por:</label>
+          <select
+            id="sortSelect"
+            onchange="renderProducts()"
+            class="bg-white border border-gold/40 rounded-full px-4 py-2 text-xs sm:text-sm text-onyx font-medium focus:outline-none focus:ring-2 focus:ring-gold/50 cursor-pointer"
+          >
+            <option value="featured">Destaques</option>
+            <option value="price-asc">Menor Preço</option>
+            <option value="price-desc">Maior Preço</option>
+            <option value="discount">Maiores Ofertas</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Contador de resultados -->
+      <div class="flex items-center justify-between mb-6 text-sm text-neutral-600">
+        <p id="resultsCount">Carregando produtos...</p>
+        <button
+          id="clearSearchBtn"
+          type="button"
+          onclick="limparFiltros()"
+          class="hidden text-xs font-semibold text-gold-dark hover:underline"
+        >
+          Limpar filtros
+        </button>
+      </div>
+
+      <!-- Grade de Produtos -->
+      <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-6">
+        <!-- Cards inseridos via JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <!-- RODAPÉ -->
+  <footer class="bg-[#090B0E] text-champagne/80 pt-16 pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b gold-border">
+        <!-- Coluna Logo -->
+        <div class="space-y-4">
+          <div class="flex items-center">
+            <svg viewBox="0 0 230 106" class="h-16 sm:h-[72px] w-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Sol Variedades Rodapé">
+              <defs>
+                <linearGradient id="goldMetalFooter" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#9A7221" />
+                  <stop offset="28%" stop-color="#F2D57E" />
+                  <stop offset="52%" stop-color="#C99A3B" />
+                  <stop offset="78%" stop-color="#F2D57E" />
+                  <stop offset="100%" stop-color="#8A6114" />
+                </linearGradient>
+              </defs>
+              <!-- Letra S -->
+              <text x="64" y="54" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-size="56" font-weight="600" fill="url(#goldMetalFooter)">S</text>
+              <!-- Sol (letra O) -->
+              <g transform="translate(115, 34)">
+                <circle cx="0" cy="0" r="13.5" fill="none" stroke="url(#goldMetalFooter)" stroke-width="2.6" />
+                <circle cx="0" cy="0" r="10.5" fill="none" stroke="#F2D57E" stroke-width="0.6" opacity="0.55" />
+                <g stroke="url(#goldMetalFooter)" stroke-linecap="round">
+                  <line x1="0" y1="-16.5" x2="0" y2="-30" stroke-width="2.2" />
+                  <line x1="0" y1="16.5" x2="0" y2="30" stroke-width="2.2" />
+                  <line x1="-16.5" y1="0" x2="-30" y2="0" stroke-width="2.2" />
+                  <line x1="16.5" y1="0" x2="30" y2="0" stroke-width="2.2" />
+                  <line x1="11.5" y1="-11.5" x2="21.5" y2="-21.5" stroke-width="1.8" />
+                  <line x1="-11.5" y1="-11.5" x2="-21.5" y2="-21.5" stroke-width="1.8" />
+                  <line x1="11.5" y1="11.5" x2="21.5" y2="21.5" stroke-width="1.8" />
+                  <line x1="-11.5" y1="11.5" x2="-21.5" y2="21.5" stroke-width="1.8" />
+                  <line x1="6.5" y1="-15" x2="10.5" y2="-24" stroke-width="1.25" />
+                  <line x1="-6.5" y1="-15" x2="-10.5" y2="-24" stroke-width="1.25" />
+                  <line x1="15" y1="-6.5" x2="24" y2="-10.5" stroke-width="1.25" />
+                  <line x1="15" y1="6.5" x2="24" y2="10.5" stroke-width="1.25" />
+                  <line x1="-15" y1="-6.5" x2="-24" y2="-10.5" stroke-width="1.25" />
+                  <line x1="-15" y1="6.5" x2="-24" y2="10.5" stroke-width="1.25" />
+                  <line x1="6.5" y1="15" x2="10.5" y2="24" stroke-width="1.25" />
+                  <line x1="-6.5" y1="15" x2="-10.5" y2="24" stroke-width="1.25" />
+                </g>
+              </g>
+              <!-- Letra L -->
+              <text x="166" y="54" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-size="56" font-weight="600" fill="url(#goldMetalFooter)">L</text>
+              <!-- VARIEDADES -->
+              <text x="115" y="80" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-size="21.5" font-weight="600" letter-spacing="2.8" fill="url(#goldMetalFooter)">VARIEDADES</text>
+              <!-- Linha horizontal com losango central -->
+              <line x1="20" y1="94" x2="104" y2="94" stroke="url(#goldMetalFooter)" stroke-width="1.5" stroke-linecap="round" />
+              <polygon points="115,87.5 122,94 115,100.5 108,94" fill="url(#goldMetalFooter)" />
+              <line x1="126" y1="94" x2="210" y2="94" stroke="url(#goldMetalFooter)" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <p class="text-sm text-champagne/65 leading-relaxed">
+            Sua loja completa de roupas, calçados, acessórios e variedades para todas as ocasiões. Entregamos com carinho para todo o Brasil.
+          </p>
+        </div>
+
+        <!-- Links Rápidos -->
+        <div>
+          <h4 class="font-serif text-base font-semibold text-gold-light mb-4">Navegação</h4>
+          <ul class="space-y-2.5 text-sm">
+            <li><a href="#inicio" class="hover:text-gold-light transition">Início</a></li>
+            <li><button type="button" onclick="filtrarPeloMenu('Roupas')" class="hover:text-gold-light transition">Roupas</button></li>
+            <li><button type="button" onclick="filtrarPeloMenu('Calçados')" class="hover:text-gold-light transition">Calçados</button></li>
+            <li><button type="button" onclick="filtrarPeloMenu('Acessórios')" class="hover:text-gold-light transition">Acessórios</button></li>
+            <li><button type="button" onclick="filtrarPeloMenu('Variedades')" class="hover:text-gold-light transition">Variedades</button></li>
+          </ul>
+        </div>
+
+        <!-- Atendimento -->
+        <div>
+          <h4 class="font-serif text-base font-semibold text-gold-light mb-4">Atendimento</h4>
+          <ul class="space-y-2.5 text-sm">
+            <li class="flex items-center gap-2"><i class="fa-brands fa-whatsapp text-gold"></i> (82) 99386-9836</li>
+            <li class="flex items-center gap-2"><i class="fa-regular fa-envelope text-gold"></i> contato@solvariedades.com.br</li>
+            <li class="flex items-center gap-2"><i class="fa-regular fa-clock text-gold"></i> Seg a Sáb: 08h às 19h</li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-location-dot text-gold"></i> Maceió - AL</li>
+          </ul>
+        </div>
+
+        <!-- Pagamento & Redes -->
+        <div>
+          <h4 class="font-serif text-base font-semibold text-gold-light mb-4">Formas de Pagamento</h4>
+          <div class="flex flex-wrap gap-2 mb-6">
+            <span class="px-3 py-1.5 rounded-lg bg-onyxLight border gold-border text-xs font-medium flex items-center gap-1.5">
+              <i class="fa-brands fa-pix text-gold"></i> Pix
+            </span>
+            <span class="px-3 py-1.5 rounded-lg bg-onyxLight border gold-border text-xs font-medium flex items-center gap-1.5">
+              <i class="fa-regular fa-credit-card text-gold"></i> Cartão
+            </span>
+            <span class="px-3 py-1.5 rounded-lg bg-onyxLight border gold-border text-xs font-medium flex items-center gap-1.5">
+              <i class="fa-solid fa-barcode text-gold"></i> Boleto
+            </span>
+          </div>
+
+          <h4 class="font-serif text-base font-semibold text-gold-light mb-3">Siga-nos</h4>
+          <div class="flex items-center gap-3">
+            <a href="#" aria-label="Instagram" class="w-10 h-10 rounded-full bg-onyxLight border gold-border flex items-center justify-center text-gold hover:gold-gradient-bg hover:text-onyx transition">
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+            <a href="#" aria-label="Facebook" class="w-10 h-10 rounded-full bg-onyxLight border gold-border flex items-center justify-center text-gold hover:gold-gradient-bg hover:text-onyx transition">
+              <i class="fa-brands fa-facebook-f"></i>
+            </a>
+            <a href="#" aria-label="WhatsApp" class="w-10 h-10 rounded-full bg-onyxLight border gold-border flex items-center justify-center text-gold hover:gold-gradient-bg hover:text-onyx transition">
+              <i class="fa-brands fa-whatsapp"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 text-center text-xs text-champagne/50">
+        © 2026 SOL VARIEDADES. Todos os direitos reservados.
+      </div>
+    </div>
+  </footer>
+
+  <!-- OVERLAY & CARRINHO LATERAL (DRAWER) -->
+  <div
+    id="cartOverlay"
+    onclick="toggleCart(false)"
+    class="fixed inset-0 bg-black/65 backdrop-blur-sm z-50 hidden transition-opacity"
+  ></div>
+
+  <aside
+    id="cartDrawer"
+    class="fixed top-0 right-0 h-full w-full max-w-md bg-onyx border-l gold-border shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col"
+    aria-label="Carrinho de compras"
+  >
+    <!-- Topo do Carrinho -->
+    <div class="flex items-center justify-between px-6 py-5 border-b gold-border bg-onyxLight">
+      <div class="flex items-center gap-2.5">
+        <i class="fa-solid fa-bag-shopping text-gold text-lg"></i>
+        <h2 class="font-serif text-xl font-bold text-cream">Seu Carrinho</h2>
+      </div>
+      <button
+        type="button"
+        onclick="toggleCart(false)"
+        class="w-9 h-9 rounded-full border gold-border text-champagne hover:text-gold-light hover:bg-onyx flex items-center justify-center transition"
+        aria-label="Fechar carrinho"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Lista de Itens -->
+    <div id="cartItems" class="flex-1 overflow-y-auto p-6 space-y-4">
+      <!-- Renderizado via JS -->
+    </div>
+
+    <!-- Rodapé do Carrinho -->
+    <div class="p-6 border-t gold-border bg-onyxLight space-y-4">
+      <!-- Cupom de desconto -->
+      <div>
+        <label for="couponInput" class="block text-xs text-champagne/75 mb-1.5">Cupom de desconto (tente <strong id="cartCouponHint" class="text-gold-light">SOL10</strong>)</label>
+        <div class="flex gap-2">
+          <input
+            id="couponInput"
+            type="text"
+            placeholder="Digite o cupom"
+            class="flex-1 bg-onyx border gold-border rounded-full px-4 py-2 text-sm text-cream uppercase placeholder-champagne/40 focus:outline-none focus:border-gold"
+          />
+          <button
+            type="button"
+            onclick="aplicarCupom()"
+            class="px-4 py-2 rounded-full border border-gold text-gold-light text-xs font-bold uppercase hover:bg-gold/15 transition"
+          >
+            Aplicar
+          </button>
+        </div>
+        <p id="couponMsg" class="text-xs mt-1.5 hidden"></p>
+      </div>
+
+      <!-- Totais -->
+      <div class="space-y-1.5 text-sm border-t border-gold/20 pt-3">
+        <div class="flex justify-between text-champagne/80">
+          <span>Subtotal</span>
+          <span id="cartSubtotal">R$ 0,00</span>
+        </div>
+        <div id="cartShippingRow" class="flex justify-between text-champagne/80">
+          <span>Frete</span>
+          <span id="cartShipping">R$ 0,00</span>
+        </div>
+        <div id="discountRow" class="hidden flex justify-between text-emerald-400">
+          <span id="cartCouponDiscountLabel">Desconto (SOL10 - 10%)</span>
+          <span id="cartDiscount">- R$ 0,00</span>
+        </div>
+        <div class="flex justify-between text-base font-bold text-cream pt-1">
+          <span>Total</span>
+          <span id="cartTotal" class="gold-gradient-text text-lg">R$ 0,00</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onclick="finalizarPedido()"
+        class="w-full py-3.5 rounded-full gold-gradient-bg text-onyx font-bold text-sm uppercase tracking-wider shadow-lg transition hover:brightness-110"
+      >
+        Finalizar Pedido
+      </button>
+    </div>
+  </aside>
+
+  <!-- MODAL RESUMO DO PEDIDO -->
+  <div
+    id="checkoutModal"
+    class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[60] hidden items-center justify-center p-4"
+  >
+    <div class="bg-cream text-onyx rounded-3xl max-w-lg w-full shadow-2xl border-2 border-gold/50 overflow-hidden">
+      <div class="bg-onyx px-6 py-5 flex items-center justify-between border-b gold-border">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-circle-check text-gold text-xl"></i>
+          <h3 class="font-serif text-xl font-bold text-cream">Resumo do Pedido</h3>
+        </div>
+        <button
+          type="button"
+          onclick="fecharModalPedido()"
+          class="text-champagne hover:text-gold-light"
+          aria-label="Fechar modal"
+        >
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-sm text-neutral-700">
+          Confira os detalhes e confirme seu pedido pelo <strong class="text-onyx">WhatsApp</strong> da SOL VARIEDADES:
+        </p>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label for="customerName" class="mb-1 block text-xs font-bold text-neutral-700">Nome do cliente</label>
+            <input id="customerName" type="text" required placeholder="Seu nome" class="w-full rounded-xl border border-gold/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50" />
+          </div>
+          <div>
+            <label for="customerHouseNumber" class="mb-1 block text-xs font-bold text-neutral-700">Número da casa</label>
+            <input id="customerHouseNumber" type="text" required placeholder="Número" class="w-full rounded-xl border border-gold/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="customerStreet" class="mb-1 block text-xs font-bold text-neutral-700">Rua</label>
+            <input id="customerStreet" type="text" required placeholder="Nome da rua" class="w-full rounded-xl border border-gold/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50" />
+          </div>
+          <div>
+            <label for="customerComplement" class="mb-1 block text-xs font-bold text-neutral-700">Complemento</label>
+            <input id="customerComplement" type="text" placeholder="Apartamento, bloco, referência" class="w-full rounded-xl border border-gold/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50" />
+          </div>
+          <div>
+            <label for="customerPhone" class="mb-1 block text-xs font-bold text-neutral-700">Telefone / WhatsApp</label>
+            <input id="customerPhone" type="tel" autocomplete="tel" placeholder="(82) 99999-9999" class="w-full rounded-xl border border-gold/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-neutral-700 mb-2">Forma de pagamento:</label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer">
+              <input class="payment-option sr-only" type="radio" name="paymentMethod" value="Pix" checked />
+              <span class="payment-button block text-center px-2 py-2.5 rounded-xl border border-gold/40 bg-white text-xs font-bold">Pix</span>
+            </label>
+            <label class="cursor-pointer">
+              <input class="payment-option sr-only" type="radio" name="paymentMethod" value="Cartão" />
+              <span class="payment-button block text-center px-2 py-2.5 rounded-xl border border-gold/40 bg-white text-xs font-bold">Cartão</span>
+            </label>
+            <label class="cursor-pointer">
+              <input class="payment-option sr-only" type="radio" name="paymentMethod" value="Dinheiro" />
+              <span class="payment-button block text-center px-2 py-2.5 rounded-xl border border-gold/40 bg-white text-xs font-bold">Dinheiro</span>
+            </label>
+          </div>
+        </div>
+        <div id="orderSummaryText" class="bg-champagne/60 border border-gold/30 rounded-2xl p-4 text-sm text-onyx space-y-2 max-h-60 overflow-y-auto whitespace-pre-line font-medium"></div>
+        <div class="pt-2">
+          <a
+            id="whatsappOrderLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick="return validateCustomerBeforeWhatsApp(event)"
+            class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition"
+          >
+            <i class="fa-brands fa-whatsapp text-lg"></i> Confirmar pelo WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVEGAÇÃO INFERIOR MOBILE -->
+  <nav id="mobileBottomNav" class="fixed bottom-0 left-0 right-0 z-[45] hidden grid-cols-4 border-t border-[#e5e2d9] bg-white px-2 py-1 text-[#6d6e66] shadow-[0_-2px_10px_rgba(38,39,32,0.08)]" aria-label="Navegação principal">
+    <a href="#inicio" class="flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold text-[#C99A3B]">
+      <i class="fa-solid fa-house text-base"></i> Início
+    </a>
+    <button type="button" onclick="document.getElementById('catalogo').scrollIntoView({behavior:'smooth'})" class="flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold">
+      <i class="fa-solid fa-border-all text-base"></i> Categorias
+    </button>
+    <button type="button" onclick="toggleCart(true)" class="relative flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold">
+      <i class="fa-solid fa-bag-shopping text-base"></i> Carrinho
+    </button>
+    <button type="button" onclick="openCustomerAccount()" class="flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold">
+      <i class="fa-solid fa-user text-base"></i> Conta
+    </button>
+  </nav>
+
+  <!-- BOTÃO PAINEL ADMINISTRATIVO -->
+  <button
+    id="adminButton"
+    type="button"
+    onclick="toggleAdmin(true)"
+    class="hidden fixed bottom-5 left-5 z-[55] rounded-full bg-onyx border border-gold text-gold-light shadow-xl px-4 py-3 text-sm font-bold"
+  >
+    <i class="fa-solid fa-gear mr-2"></i> Admin
+  </button>
+
+  <div id="customerAccountModal" class="fixed inset-0 z-[96] hidden items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+    <div class="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] shadow-2xl sm:rounded-2xl">
+      <div class="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
+        <div>
+          <h2 id="customerAccountTitle" class="font-serif text-xl font-bold">Minha conta</h2>
+          <p id="customerAccountSubtitle" class="mt-0.5 text-xs text-[var(--muted)]">Entre ou crie sua conta</p>
+        </div>
+        <button type="button" onclick="closeCustomerAccount()" aria-label="Fechar conta" class="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-lg">&times;</button>
+      </div>
+
+      <form id="customerAuthForm" class="p-5">
+        <div class="mb-4 grid grid-cols-2 rounded-lg bg-[var(--surface-soft)] p-1">
+          <button id="customerLoginTab" type="button" onclick="setCustomerAuthMode('login')" class="rounded-md px-3 py-2 text-sm font-bold">Entrar</button>
+          <button id="customerSignupTab" type="button" onclick="setCustomerAuthMode('signup')" class="rounded-md px-3 py-2 text-sm font-bold">Cadastrar</button>
+        </div>
+        <div id="customerNameField" class="mb-3 hidden">
+          <label for="customerAuthName" class="mb-1.5 block text-xs font-bold">Nome</label>
+          <input id="customerAuthName" type="text" autocomplete="name" placeholder="Seu nome" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+        </div>
+        <div class="mb-3">
+          <label for="customerAuthEmail" class="mb-1.5 block text-xs font-bold">E-mail</label>
+          <input id="customerAuthEmail" type="email" autocomplete="email" required placeholder="seuemail@email.com" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+        </div>
+        <div>
+          <div class="mb-1.5 flex items-center justify-between">
+            <label for="customerAuthPassword" class="text-xs font-bold">Senha</label>
+            <button type="button" onclick="togglePasswordVisibility('customerAuthPassword', this)" class="text-xs font-semibold text-[var(--accent)]">Mostrar</button>
+          </div>
+          <input id="customerAuthPassword" type="password" autocomplete="current-password" required placeholder="Sua senha" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+        </div>
+        <button id="customerResetButton" type="button" onclick="sendCustomerPasswordReset()" class="mt-3 text-xs font-semibold text-[var(--accent)]">Esqueci minha senha</button>
+        <p id="customerAuthFeedback" class="mt-3 hidden rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-bold"></p>
+        <button id="customerAuthSubmit" type="submit" class="mt-4 w-full rounded-lg bg-[var(--accent)] py-3 text-sm font-bold text-[var(--button-text)]">Entrar</button>
+      </form>
+
+      <div id="customerProfile" class="hidden p-5">
+        <div class="flex items-center gap-3">
+          <div id="customerProfileAvatar" class="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent)] text-lg font-bold text-[var(--button-text)]">C</div>
+          <div class="min-w-0">
+            <h3 id="customerProfileName" class="truncate font-serif text-lg font-bold">Minha conta</h3>
+            <p id="customerProfileEmail" class="truncate text-xs text-[var(--muted)]"></p>
+          </div>
+        </div>
+        <form id="customerAddressForm" class="mt-5 space-y-3 border-t border-[var(--border)] pt-4">
+          <h4 class="text-sm font-bold">Dados para entrega</h4>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label for="customerProfilePhone" class="mb-1 block text-xs font-bold">Telefone / WhatsApp</label>
+              <input id="customerProfilePhone" type="tel" autocomplete="tel" placeholder="(82) 99999-9999" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="customerProfileStreet" class="mb-1 block text-xs font-bold">Rua</label>
+              <input id="customerProfileStreet" type="text" autocomplete="address-line1" placeholder="Nome da rua" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="customerProfileHouseNumber" class="mb-1 block text-xs font-bold">Número</label>
+              <input id="customerProfileHouseNumber" type="text" autocomplete="address-line2" placeholder="Número da casa" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="customerProfileComplement" class="mb-1 block text-xs font-bold">Complemento</label>
+              <input id="customerProfileComplement" type="text" placeholder="Apartamento, bloco, referência" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3 py-2.5 text-sm" />
+            </div>
+          </div>
+          <p id="customerAddressFeedback" class="hidden text-xs font-bold"></p>
+          <button type="submit" class="w-full rounded-lg bg-[var(--accent)] py-2.5 text-sm font-bold text-[var(--button-text)]">Salvar dados de entrega</button>
+        </form>
+        <button type="button" onclick="logoutCustomer()" class="mt-5 w-full rounded-lg border border-[var(--border)] py-2.5 text-sm font-bold">Sair da conta</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="passwordRecoveryModal" class="fixed inset-0 z-[97] hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <form id="passwordRecoveryForm" class="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-[var(--ink)] shadow-2xl">
+      <div class="mb-5">
+        <h2 class="font-serif text-xl font-bold">Criar nova senha</h2>
+        <p class="mt-1 text-xs text-[var(--muted)]">Digite uma nova senha para sua conta.</p>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="recoveryPassword" class="mb-1.5 block text-xs font-bold">Nova senha</label>
+          <input id="recoveryPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Mínimo 6 caracteres" class="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+        </div>
+        <div>
+          <label for="recoveryPasswordConfirm" class="mb-1.5 block text-xs font-bold">Confirmar senha</label>
+          <input id="recoveryPasswordConfirm" type="password" autocomplete="new-password" minlength="6" required placeholder="Repita a nova senha" class="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+        </div>
+      </div>
+      <p id="passwordRecoveryFeedback" class="mt-3 hidden rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-bold"></p>
+      <button type="submit" class="mt-4 w-full rounded-lg bg-[var(--accent)] py-3 text-sm font-bold text-[var(--button-text)]">Salvar nova senha</button>
+      <button type="button" onclick="closePasswordRecovery()" class="mt-2 w-full rounded-lg border border-[var(--border)] py-3 text-sm font-bold">Cancelar</button>
+    </form>
+  </div>
+
+  <div id="adminLoginModal" class="fixed inset-0 z-[95] hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <form id="adminLoginForm" class="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-[var(--ink)] shadow-2xl">
+      <div class="mb-5 flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--button-text)]">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <div>
+          <h2 class="font-serif text-xl font-bold">Acesso administrativo</h2>
+          <p class="text-xs text-[var(--muted)]">Entre na conta da loja</p>
+        </div>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="adminEmail" class="mb-1.5 block text-xs font-bold">E-mail</label>
+          <input id="adminEmail" type="email" autocomplete="username" required placeholder="nome@empresa.com" class="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+        </div>
+        <div>
+          <div class="mb-1.5 flex items-center justify-between">
+            <label for="adminPassword" class="text-xs font-bold">Senha</label>
+            <button type="button" onclick="togglePasswordVisibility('adminPassword', this)" class="text-xs font-semibold text-[var(--accent)]">Mostrar</button>
+          </div>
+          <input id="adminPassword" type="password" autocomplete="current-password" required placeholder="Sua senha" class="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+        </div>
+      </div>
+      <button type="button" onclick="sendPasswordReset()" class="mt-3 text-xs font-semibold text-[var(--accent)] hover:underline">Esqueci minha senha</button>
+      <p id="adminLoginFeedback" class="mt-3 hidden rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-bold"></p>
+      <div class="mt-5 grid grid-cols-2 gap-2">
+        <button type="submit" class="rounded-lg bg-[var(--accent)] py-3 text-sm font-bold text-[var(--button-text)]">Entrar</button>
+        <button type="button" onclick="closeAdminLogin()" class="rounded-lg border border-[var(--border)] py-3 text-sm font-bold">Cancelar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- PAINEL ADMINISTRATIVO -->
+  <div id="adminPanel" class="fixed inset-0 z-[90] hidden bg-[var(--page)] text-[var(--ink)]">
+    <div class="flex h-full w-full flex-col overflow-hidden bg-[var(--page)]">
+      <header class="flex shrink-0 items-center justify-between border-b border-[var(--border)] px-4 py-3 sm:px-6 sm:py-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--button-text)]">
+            <i class="fa-solid fa-store text-sm"></i>
+          </div>
+          <div>
+            <h2 class="font-serif text-lg font-bold sm:text-xl">Painel Administrativo</h2>
+            <p class="hidden text-xs text-[var(--muted)] sm:block">SOL VARIEDADES · Supabase</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="logoutAdmin()" class="h-9 rounded-lg border border-[var(--border)] px-3 text-xs font-bold text-[var(--ink)] hover:bg-[var(--surface-soft)]">Sair</button>
+          <button type="button" onclick="toggleAdmin(false)" aria-label="Fechar painel" class="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-lg text-[var(--ink)] hover:bg-[var(--surface-soft)]">&times;</button>
+        </div>
+      </header>
+      <div class="grid min-h-0 flex-1 grid-cols-1 overflow-hidden md:grid-cols-[220px_minmax(0,1fr)]">
+        <aside class="min-h-0 overflow-y-auto border-b border-[var(--border)] bg-[var(--surface)] p-2 md:border-b-0 md:border-r sm:p-3">
+          <nav id="adminMenu" class="flex gap-1 overflow-x-auto md:flex-col" aria-label="Menu administrativo">
+            <button type="button" data-admin-view="overview" onclick="showAdminView('overview')" aria-label="Visão geral" title="Visão geral" class="admin-menu-button flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold"><i class="fa-solid fa-chart-line w-4"></i><span>Visão geral</span></button>
+            <button type="button" data-admin-view="product" onclick="showAdminView('product')" aria-label="Cadastrar produto" title="Cadastrar produto" class="admin-menu-button flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold"><i class="fa-solid fa-plus w-4"></i><span>Cadastrar produto</span></button>
+            <button type="button" data-admin-view="products" onclick="showAdminView('products')" aria-label="Produtos cadastrados" title="Produtos cadastrados" class="admin-menu-button flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold"><i class="fa-solid fa-box w-4"></i><span>Produtos</span></button>
+            <button type="button" data-admin-view="coupon" onclick="showAdminView('coupon')" aria-label="Cupom de desconto" title="Cupom de desconto" class="admin-menu-button flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold"><i class="fa-solid fa-ticket w-4"></i><span>Cupom</span></button>
+            <button type="button" data-admin-view="banners" onclick="showAdminView('banners')" aria-label="Banners do site" title="Banners do site" class="admin-menu-button flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold"><i class="fa-solid fa-images w-4"></i><span>Banners</span></button>
+            <button type="button" data-admin-view="shipping" onclick="showAdminView('shipping')" aria-label="Configuração de frete" title="Configuração de frete" class="admin-menu-button flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold"><i class="fa-solid fa-truck w-4"></i><span>Frete</span></button>
+          </nav>
+        </aside>
+        <main class="min-h-0 overflow-y-auto p-4 sm:p-6">
+          <div class="mx-auto max-w-6xl space-y-4">
+          <form id="adminProductForm" data-admin-section="product" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+          <input id="adminProductId" type="hidden" />
+          <h3 id="adminFormTitle" class="mb-4 font-serif text-lg font-bold">Novo produto</h3>
+          <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div><label class="mb-1 block text-xs font-bold">Nome</label><input id="adminName" required class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
+            <div><label class="mb-1 block text-xs font-bold">Categoria</label><select id="adminCategory" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm"><option>Roupas</option><option>Calçados</option><option>Acessórios</option><option>Variedades</option><option>Ofertas</option></select></div>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label class="mb-1 block text-xs font-bold">Preço</label><input id="adminPrice" type="number" min="0" step="0.01" required class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
+              <div><label class="mb-1 block text-xs font-bold">Preço antigo</label><input id="adminOldPrice" type="number" min="0" step="0.01" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
+            </div>
+            <div><label class="mb-1 block text-xs font-bold">Tamanhos (separados por vírgula)</label><input id="adminSizes" required placeholder="P, M, G" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
+            <div><label class="mb-1 block text-xs font-bold">Cores (Nome:#HEX:Quantidade)</label><input id="adminColors" required placeholder="Vermelho:#FF0000:5, Verde:#00FF00:5" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
+            <div>
+              <label for="adminImageFile" class="mb-1 block text-xs font-bold">Enviar foto do produto</label>
+              <input id="adminImageFile" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm file:mr-2 file:rounded-full file:border-0 file:bg-gold file:px-3 file:py-1 file:text-xs file:font-bold file:text-onyx" />
+              <label for="adminImage" class="mb-1 mt-2 block text-xs font-bold">Ou informe URL da imagem</label>
+              <input id="adminImage" type="url" placeholder="https://..." class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
+              <p class="mt-1 text-[10px] text-neutral-600">Ao excluir o produto, a foto enviada será removida do banco de arquivos.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 md:col-span-2">
+              <button type="submit" class="rounded-full gold-gradient-bg py-2.5 text-sm font-bold text-onyx">Salvar</button>
+              <button type="button" onclick="resetAdminForm()" class="rounded-full border border-gold/50 py-2.5 text-sm font-bold">Limpar</button>
+            </div>
+          </div>
+          </form>
+          <section data-admin-section="overview" class="admin-section rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+            <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">Resumo da loja</p>
+            <h3 class="mt-1 font-serif text-2xl font-bold">Visão geral</h3>
+            <div class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-3">
+              <div class="rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] p-4"><p class="text-xs text-[var(--muted)]">Produtos</p><p id="overviewProductCount" class="mt-1 text-2xl font-bold">0</p></div>
+              <div class="rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] p-4"><p class="text-xs text-[var(--muted)]">Cupom</p><p id="overviewCouponStatus" class="mt-1 text-sm font-bold">Ativo</p></div>
+              <div class="rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] p-4"><p class="text-xs text-[var(--muted)]">Frete grátis</p><p id="overviewShippingStatus" class="mt-1 text-sm font-bold">Ativo</p></div>
+            </div>
+          </section>
+          <section data-admin-section="coupon" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+            <h3 class="font-serif text-lg font-bold">Cupom de desconto</h3>
+            <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label for="adminCouponName" class="mb-1 block text-xs font-bold">Nome do cupom</label>
+                <input id="adminCouponName" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm uppercase" />
+              </div>
+              <div>
+                <label for="adminCouponValue" class="mb-1 block text-xs font-bold">Desconto (%)</label>
+                <input id="adminCouponValue" type="number" min="0" max="100" step="0.1" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-bold">Status</label>
+                <button id="adminCouponToggle" type="button" onclick="toggleCouponActive()" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm font-bold"></button>
+              </div>
+            </div>
+            <button type="button" onclick="saveCouponSettings()" class="mt-3 rounded-full gold-gradient-bg px-5 py-2 text-sm font-bold text-onyx">Salvar cupom</button>
+          </section>
+          <section data-admin-section="banners" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+            <h3 class="font-serif text-lg font-bold">Banners do site</h3>
+            <p class="mt-1 text-xs text-neutral-600">Até 3 imagens. O banner passa automaticamente a cada 5 segundos.</p>
+            <div class="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-3">
+              <div class="space-y-2"><span class="block text-xs font-bold">Banner 1</span><input id="adminBanner1File" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner1Image" type="url" placeholder="Ou URL da imagem 1" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner1Link" placeholder="Link opcional" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
+              <div class="space-y-2"><span class="block text-xs font-bold">Banner 2</span><input id="adminBanner2File" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner2Image" type="url" placeholder="Ou URL da imagem 2" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner2Link" placeholder="Link opcional" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
+              <div class="space-y-2"><span class="block text-xs font-bold">Banner 3</span><input id="adminBanner3File" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner3Image" type="url" placeholder="Ou URL da imagem 3" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner3Link" placeholder="Link opcional" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
+            </div>
+            <button type="button" onclick="saveBannerSettings()" class="mt-3 rounded-full gold-gradient-bg px-5 py-2 text-sm font-bold text-onyx">Salvar banners</button>
+          </section>
+          <section data-admin-section="shipping" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+            <h3 class="font-serif text-lg font-bold">Frete</h3>
+            <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label for="adminShippingValue" class="mb-1 block text-xs font-bold">Valor do frete (R$)</label>
+                <input id="adminShippingValue" type="number" min="0" step="0.01" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="adminFreeShippingMinimum" class="mb-1 block text-xs font-bold">Frete grátis a partir de (R$)</label>
+                <input id="adminFreeShippingMinimum" type="number" min="0" step="0.01" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-bold">Status</label>
+                <button id="adminShippingToggle" type="button" onclick="toggleShippingActive()" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm font-bold"></button>
+              </div>
+            </div>
+            <button type="button" onclick="saveShippingSettings()" class="mt-3 rounded-full gold-gradient-bg px-5 py-2 text-sm font-bold text-onyx">Salvar frete</button>
+          </section>
+          <section data-admin-section="products" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="font-serif text-lg font-bold">Produtos cadastrados</h3>
+              <span id="adminProductCount" class="text-xs text-[var(--muted)]"></span>
+            </div>
+            <div id="adminProductsList" class="grid grid-cols-1 gap-2 xl:grid-cols-2"></div>
+          </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICAÇÃO -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] hidden items-center gap-2.5 px-5 py-3 rounded-full bg-onyx border border-gold text-cream text-sm shadow-2xl"
+  >
+    <i class="fa-solid fa-check-circle text-gold"></i>
+    <span id="toastMessage">Item adicionado ao carrinho!</span>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://ofpmvubwbvfhhbkqcfeo.supabase.co';
+    const SUPABASE_PUBLIC_KEY = 'sb_publishable_nlMOmw2Nx34UmTVfJkv4Vw_IBm1FoWt';
+    const hasSupabaseConfig = SUPABASE_URL.startsWith('https://') && Boolean(SUPABASE_PUBLIC_KEY);
+    const hasSupabaseSdk = window.supabase && typeof window.supabase.createClient === 'function';
+    const supabaseClient = hasSupabaseConfig && hasSupabaseSdk
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY)
+      : null;
+    let isAdmin = false;
+    let customerUser = null;
+    let customerAuthMode = 'login';
+
+    // Catálogo com 12 produtos variados da SOL VARIEDADES
+    let products = [
+      {
+        id: 1,
+        name: 'Vestido Midi Dourado Elegante',
+        category: 'Roupas',
+        price: 189.9,
+        oldPrice: 239.9,
+        badge: 'Oferta',
+        sizes: ['P', 'M', 'G', 'GG'],
+        colors: [{ name: 'Dourado', hex: '#C9A227' }, { name: 'Preto', hex: '#111111' }],
+        stock: 18,
+        image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=80',
+      },
+      {
+        id: 2,
+        name: 'Camisa Social Slim Bege',
+        category: 'Roupas',
+        price: 119.9,
+        oldPrice: null,
+        badge: 'Novo',
+        sizes: ['P', 'M', 'G', 'GG'],
+        colors: [{ name: 'Bege', hex: '#C8B79A' }, { name: 'Branco', hex: '#FFFFFF' }],
+        stock: 24,
+        image: 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=700&q=80',
+      },
+      {
+        id: 3,
+        name: 'Blazer Alfaiataria Preto Ônix',
+        category: 'Roupas',
+        price: 259.9,
+        oldPrice: 319.9,
+        badge: 'Oferta',
+        sizes: ['P', 'M', 'G', 'GG'],
+        colors: [{ name: 'Preto', hex: '#111111' }, { name: 'Grafite', hex: '#555555' }],
+        stock: 9,
+        image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=80',
+      },
+      {
+        id: 4,
+        name: 'Tênis Casual Branco Premium',
+        category: 'Calçados',
+        price: 179.9,
+        oldPrice: 219.9,
+        badge: 'Oferta',
+        sizes: ['36', '37', '38', '39', '40', '41', '42'],
+        colors: [{ name: 'Branco', hex: '#FFFFFF' }, { name: 'Preto', hex: '#111111' }],
+        stock: 32,
+        image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=80',
+      },
+      {
+        id: 5,
+        name: 'Sandália Salto Bloco Nude',
+        category: 'Calçados',
+        price: 149.9,
+        oldPrice: null,
+        badge: 'Novo',
+        sizes: ['34', '35', '36', '37', '38', '39'],
+        colors: [{ name: 'Nude', hex: '#CFAF99' }, { name: 'Preto', hex: '#111111' }],
+        stock: 15,
+        image: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=700&q=80',
+      },
+      {
+        id: 6,
+        name: 'Sapato Social Couro Masculino',
+        category: 'Calçados',
+        price: 229.9,
+        oldPrice: 279.9,
+        badge: 'Oferta',
+        sizes: ['39', '40', '41', '42', '43'],
+        colors: [{ name: 'Preto', hex: '#111111' }, { name: 'Marrom', hex: '#5C4033' }],
+        stock: 11,
+        image: 'https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&w=700&q=80',
+      },
+      {
+        id: 7,
+        name: 'Bolsa Tiracolo Couro Sintético',
+        category: 'Acessórios',
+        price: 139.9,
+        oldPrice: 169.9,
+        badge: 'Oferta',
+        sizes: ['Único'],
+        colors: [{ name: 'Caramelo', hex: '#A66B38' }, { name: 'Preto', hex: '#111111' }],
+        stock: 21,
+        image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=80',
+      },
+      {
+        id: 8,
+        name: 'Relógio Clássico Dourado',
+        category: 'Acessórios',
+        price: 199.9,
+        oldPrice: null,
+        badge: 'Novo',
+        sizes: ['Único'],
+        colors: [{ name: 'Dourado', hex: '#C9A227' }, { name: 'Prata', hex: '#C0C0C0' }],
+        stock: 7,
+        image: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=700&q=80',
+      },
+      {
+        id: 9,
+        name: 'Óculos de Sol Armação Gold',
+        category: 'Acessórios',
+        price: 89.9,
+        oldPrice: 129.9,
+        badge: 'Oferta',
+        sizes: ['Único'],
+        colors: [{ name: 'Dourado', hex: '#C9A227' }, { name: 'Preto', hex: '#111111' }],
+        stock: 27,
+        image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=700&q=80',
+      },
+      {
+        id: 10,
+        name: 'Kit Velas Aromáticas Champanhe',
+        category: 'Variedades',
+        price: 69.9,
+        oldPrice: null,
+        badge: 'Novo',
+        sizes: ['Único'],
+        colors: [{ name: 'Champanhe', hex: '#F6E6D2' }, { name: 'Branco', hex: '#FFFFFF' }],
+        stock: 14,
+        image: 'https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=700&q=80',
+      },
+      {
+        id: 11,
+        name: 'Carteira Minimalista Executiva',
+        category: 'Variedades',
+        price: 79.9,
+        oldPrice: 99.9,
+        badge: 'Oferta',
+        sizes: ['Único'],
+        colors: [{ name: 'Preto', hex: '#111111' }, { name: 'Marrom', hex: '#5C4033' }],
+        stock: 19,
+        image: 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=700&q=80',
+      },
+      {
+        id: 12,
+        name: 'Perfume Floral Âmbar 100ml',
+        category: 'Variedades',
+        price: 159.9,
+        oldPrice: 199.9,
+        badge: 'Oferta',
+        sizes: ['100ml'],
+        colors: [{ name: 'Âmbar', hex: '#D08C30' }, { name: 'Transparente', hex: '#EDEDED' }],
+        stock: 8,
+        image: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=700&q=80',
+      },
+    ];
+    products.forEach((product) => {
+      if (!product.colors) product.colors = [];
+      const hasStocks = product.colors.every((color) => Number.isFinite(Number(color.stock)));
+      if (!hasStocks) {
+        const count = product.colors.length || 1;
+        const base = Math.floor(Number(product.stock || 0) / count);
+        let remainder = Number(product.stock || 0) - base * count;
+        product.colors.forEach((color) => {
+          color.stock = base + (remainder > 0 ? 1 : 0);
+          if (remainder > 0) remainder -= 1;
+        });
+      }
+      product.stock = product.colors.reduce((sum, color) => sum + Number(color.stock || 0), 0);
+    });
+
+    async function loadProductsFromSupabase() {
+      const { data, error } = await supabaseClient
+        .from('products')
+        .select('*')
+        .order('id');
+      if (error) throw error;
+
+      products = data.map((row) => {
+        const colors = Array.isArray(row.colors)
+          ? row.colors.map((color) => ({
+              name: String(color.name || 'Cor'),
+              hex: String(color.hex || '#000000'),
+              stock: Math.max(0, Number(color.stock || 0)),
+            }))
+          : [];
+        return {
+          id: Number(row.id),
+          name: String(row.name),
+          category: String(row.category),
+          price: Number(row.price),
+          oldPrice: row.old_price === null ? null : Number(row.old_price),
+          badge: String(row.badge || 'Novo'),
+          sizes: Array.isArray(row.sizes) ? row.sizes.map(String) : [],
+          colors,
+          stock: colors.reduce((sum, color) => sum + color.stock, 0),
+          image: String(row.image),
+        };
+      });
+    }
+
+    async function loadStoreSettingsFromSupabase() {
+      const { data, error } = await supabaseClient
+        .from('store_settings')
+        .select('key, value');
+      if (error) throw error;
+
+      const settings = Object.fromEntries(data.map((row) => [row.key, row.value]));
+      const coupon = settings.coupon || {};
+      const shipping = settings.shipping || {};
+      const banners = settings.banners || {};
+      if (typeof coupon !== 'object' || Array.isArray(coupon) ||
+          typeof shipping !== 'object' || Array.isArray(shipping)) {
+        throw new Error('Configuração inválida recebida do banco de dados.');
+      }
+      couponSettings = { ...defaultCoupon, ...coupon };
+      shippingSettings = { ...defaultShipping, ...shipping };
+      if (typeof banners === 'object' && !Array.isArray(banners) && Array.isArray(banners.items) && banners.items.length) {
+        bannerSettings = { ...defaultBanners, ...banners, items: banners.items.slice(0, 3) };
+      } else {
+        bannerSettings = { ...defaultBanners, items: [...defaultBanners.items] };
+      }
+      loadBannerSettings();
+    }
+
+    async function saveStoreSetting(key, value) {
+      if (!supabaseClient || !isAdmin) {
+        throw new Error('É necessário estar autenticado como administrador.');
+      }
+      const { error } = await supabaseClient
+        .from('store_settings')
+        .upsert({ key, value, updated_at: new Date().toISOString() });
+      if (error) throw error;
+    }
+
+    const categories = ['Todos', 'Roupas', 'Calçados', 'Acessórios', 'Variedades', 'Ofertas'];
+    let activeCategory = 'Todos';
+    let searchTerm = '';
+    let selectedSizes = {};
+    let selectedColors = {};
+    let cart = [];
+    let appliedCoupon = null;
+    const defaultCoupon = { name: 'SOL10', value: 10, active: true };
+    let couponSettings = { ...defaultCoupon };
+
+    const defaultShipping = { value: 15, freeMinimum: 199, active: true };
+    let shippingSettings = { ...defaultShipping };
+
+    const defaultBanners = {
+      items: [{
+        image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80',
+        link: '#catalogo'
+      }]
+    };
+    let bannerSettings = { ...defaultBanners, items: [...defaultBanners.items] };
+    let bannerIndex = 0;
+    let bannerTimer = null;
+
+    function loadBannerSettings() {
+      const items = Array.isArray(bannerSettings.items)
+        ? bannerSettings.items.filter((item) => item && typeof item.image === 'string' && item.image.trim())
+        : [];
+      bannerSettings.items = items;
+
+      for (let index = 0; index < 3; index += 1) {
+        const item = items[index] || { image: '', link: '' };
+        document.getElementById(`adminBanner${index + 1}Image`).value = item.image;
+        document.getElementById(`adminBanner${index + 1}Link`).value = item.link || '';
+      }
+
+      bannerIndex = 0;
+      renderBanner();
+      if (bannerTimer) clearInterval(bannerTimer);
+      if (items.length > 1) {
+        bannerTimer = setInterval(() => {
+          bannerIndex = (bannerIndex + 1) % items.length;
+          renderBanner();
+        }, 5000);
+      }
+    }
+
+    function renderBanner() {
+      const items = bannerSettings.items;
+      const image = document.getElementById('bannerImage');
+      const link = document.getElementById('bannerLink');
+      const dots = document.getElementById('bannerDots');
+      if (!image || !link || !dots) return;
+
+      if (!items.length) {
+        image.src = 'https://placehold.co/900x450/262720/F2D57E?text=SOL+VARIEDADES';
+        link.href = '#catalogo';
+        dots.innerHTML = '';
+        return;
+      }
+
+      const current = items[bannerIndex] || items[0];
+      image.style.opacity = '0';
+      window.setTimeout(() => {
+        image.src = current.image;
+        link.href = current.link || '#catalogo';
+        image.style.opacity = '1';
+      }, 180);
+
+      dots.innerHTML = items.map((item, index) => `
+        <button type="button" onclick="goToBanner(${index})" aria-label="Mostrar banner ${index + 1}"
+          class="h-1.5 rounded-full transition-all ${index === bannerIndex ? 'w-5 bg-gold-light' : 'w-1.5 bg-white/70'}"></button>
+      `).join('');
+    }
+
+    function goToBanner(index) {
+      bannerIndex = index;
+      renderBanner();
+    }
+
+    async function saveBannerSettings() {
+      const items = [];
+      for (let index = 1; index <= 3; index += 1) {
+        const file = document.getElementById(`adminBanner${index}File`)?.files[0];
+        let image = document.getElementById(`adminBanner${index}Image`).value.trim();
+        if (file) {
+          image = await uploadProductImage(file);
+        }
+        if (!image) continue;
+        const link = document.getElementById(`adminBanner${index}Link`).value.trim();
+        items.push({ image, link });
+      }
+
+      const updatedSettings = { items };
+      try {
+        await saveStoreSetting('banners', updatedSettings);
+        bannerSettings = updatedSettings;
+        loadBannerSettings();
+        showToast('Banners salvos!');
+      } catch (error) {
+        console.error('Erro ao salvar banners:', error);
+        showToast('Não foi possível salvar os banners.');
+      }
+    }
+
+    function updateShippingToggleButton() {
+      const button = document.getElementById('adminShippingToggle');
+      if (!button) return;
+      button.textContent = shippingSettings.active ? 'Ativado' : 'Desativado';
+      button.className = shippingSettings.active
+        ? 'w-full rounded-lg border border-emerald-500 bg-emerald-100 px-3 py-2 text-sm font-bold text-emerald-700'
+        : 'w-full rounded-lg border border-rose-400 bg-rose-100 px-3 py-2 text-sm font-bold text-rose-700';
+    }
+
+    function toggleShippingActive() {
+      shippingSettings.active = !shippingSettings.active;
+      updateShippingToggleButton();
+      const topMessage = document.getElementById('topShippingMessage');
+      if (topMessage) topMessage.classList.toggle('hidden', !shippingSettings.active);
+    }
+
+    function loadShippingSettings() {
+      document.getElementById('adminShippingValue').value = shippingSettings.value;
+      document.getElementById('adminFreeShippingMinimum').value = shippingSettings.freeMinimum;
+      const topMessage = document.getElementById('topShippingMessage');
+      const topMinimum = document.getElementById('topFreeShippingMinimum');
+      if (topMinimum) topMinimum.textContent = formatBRL(shippingSettings.freeMinimum);
+      if (topMessage) topMessage.classList.toggle('hidden', !shippingSettings.active);
+      updateShippingToggleButton();
+    }
+
+    async function saveShippingSettings() {
+      const value = Number(document.getElementById('adminShippingValue').value);
+      const freeMinimum = Number(document.getElementById('adminFreeShippingMinimum').value);
+      if (!Number.isFinite(value) || value < 0 || !Number.isFinite(freeMinimum) || freeMinimum < 0) {
+        showToast('Informe valores de frete válidos.');
+        return;
+      }
+      const updatedSettings = { ...shippingSettings, value, freeMinimum };
+      try {
+        await saveStoreSetting('shipping', updatedSettings);
+      } catch (error) {
+        console.error('Erro ao salvar configuração de frete:', error);
+        showToast('Não foi possível salvar o frete. Confira sua conexão e permissão.');
+        return;
+      }
+      shippingSettings = updatedSettings;
+      loadShippingSettings();
+      updateCartUI();
+      showToast('Configuração de frete salva!');
+    }
+
+    function loadCouponSettings() {
+      const saved = couponSettings;
+      const nameInput = document.getElementById('adminCouponName');
+      const valueInput = document.getElementById('adminCouponValue');
+      if (nameInput) nameInput.value = saved.name;
+      if (valueInput) valueInput.value = saved.value;
+      updateCouponPublicLabels();
+      updateCouponToggleButton();
+    }
+
+    function updateCouponPublicLabels() {
+      const topMessage = document.getElementById('topCouponMessage');
+      const topName = document.getElementById('topCouponName');
+      const topValue = document.getElementById('topCouponValue');
+      const hint = document.getElementById('cartCouponHint');
+      const discountLabel = document.getElementById('cartCouponDiscountLabel');
+      if (topName) topName.textContent = couponSettings.name;
+      if (topValue) topValue.textContent = couponSettings.value;
+      if (hint) hint.textContent = couponSettings.name;
+      if (discountLabel) discountLabel.textContent = `Desconto (${couponSettings.name} - ${couponSettings.value}%)`;
+      if (topMessage) topMessage.classList.toggle('hidden', !couponSettings.active);
+    }
+
+    function updateCouponToggleButton() {
+      const button = document.getElementById('adminCouponToggle');
+      if (!button) return;
+      button.textContent = couponSettings.active ? 'Ativado' : 'Desativado';
+      button.className = couponSettings.active
+        ? 'w-full rounded-lg border border-emerald-500 bg-emerald-100 px-3 py-2 text-sm font-bold text-emerald-700'
+        : 'w-full rounded-lg border border-rose-400 bg-rose-100 px-3 py-2 text-sm font-bold text-rose-700';
+    }
+
+    function toggleCouponActive() {
+      couponSettings.active = !couponSettings.active;
+      updateCouponToggleButton();
+      updateCouponPublicLabels();
+    }
+
+    async function saveCouponSettings() {
+      const name = document.getElementById('adminCouponName').value.trim().toUpperCase();
+      const value = Number(document.getElementById('adminCouponValue').value);
+      if (!name) {
+        showToast('Informe o nome do cupom.');
+        return;
+      }
+      if (!Number.isFinite(value) || value < 0 || value > 100) {
+        showToast('Informe um percentual entre 0 e 100.');
+        return;
+      }
+      const updatedSettings = { ...couponSettings, name, value };
+      try {
+        await saveStoreSetting('coupon', updatedSettings);
+      } catch (error) {
+        console.error('Erro ao salvar configuração de cupom:', error);
+        showToast('Não foi possível salvar o cupom. Confira sua conexão e permissão.');
+        return;
+      }
+      couponSettings = updatedSettings;
+      appliedCoupon = null;
+      updateCouponPublicLabels();
+      updateCartUI();
+      showToast('Configuração do cupom salva!');
+    }
+
+    // Formata moeda em Real (R$)
+    function formatBRL(value) {
+      return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (character) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      })[character]);
+    }
+
+    function safeImageUrl(value) {
+      const fallback = 'https://placehold.co/600x600/F6E6D2/9A7221?text=SOL+VARIEDADES';
+      try {
+        const url = new URL(String(value || ''), window.location.href);
+        return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : fallback;
+      } catch (error) {
+        return fallback;
+      }
+    }
+
+    // Exibe toast discreto
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+      const toggle = document.getElementById('themeToggle');
+      const icon = document.getElementById('themeToggleIcon');
+      const action = isDark ? 'Ativar modo claro' : 'Ativar modo escuro';
+      toggle.setAttribute('aria-label', action);
+      toggle.setAttribute('aria-pressed', String(isDark));
+      toggle.title = action;
+      icon.className = `fa-solid ${isDark ? 'fa-sun' : 'fa-moon'} text-base`;
+    }
+
+    function toggleTheme() {
+      const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(nextTheme);
+      try {
+        localStorage.setItem('sol-variedades-theme', nextTheme);
+      } catch (error) {
+        console.error('Não foi possível salvar a preferência de tema:', error);
+        showToast('O tema mudou, mas não foi possível salvar sua preferência.');
+      }
+    }
+
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+
+    // Renderiza abas de categoria
+    function renderCategoryTabs() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = categories
+        .map((cat) => {
+          const isActive = activeCategory === cat;
+          return `
+            <button
+              type="button"
+              onclick="setCategory('${cat}')"
+              class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition ${
+                isActive
+                  ? 'gold-gradient-bg text-onyx shadow-md'
+                  : 'bg-white/80 text-onyx hover:bg-white border border-gold/30'
+              }"
+            >
+              ${cat}
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategoryTabs();
+      renderProducts();
+    }
+
+    function filtrarPeloMenu(cat) {
+      setCategory(cat);
+      document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function limparFiltros() {
+      activeCategory = 'Todos';
+      searchTerm = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchInputMobile').value = '';
+      document.getElementById('sortSelect').value = 'featured';
+      renderCategoryTabs();
+      renderProducts();
+    }
+
+    // Seleciona tamanho do produto
+    function selectSize(productId, size) {
+      selectedSizes[productId] = size;
+      renderProducts();
+    }
+
+    function selectColor(productId, colorName) {
+      selectedColors[productId] = colorName;
+      renderProducts();
+    }
+
+    // Renderiza os produtos filtrados e ordenados
+    function renderProducts() {
+      const sortValue = document.getElementById('sortSelect').value;
+      const grid = document.getElementById('productsGrid');
+      const countEl = document.getElementById('resultsCount');
+      const clearBtn = document.getElementById('clearSearchBtn');
+
+      let filtered = products.filter((p) => {
+        const matchesCat =
+          activeCategory === 'Todos'
+            ? true
+            : activeCategory === 'Ofertas'
+            ? p.category === 'Ofertas' || Boolean(p.oldPrice)
+            : p.category === activeCategory;
+        const matchesSearch =
+          p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          p.category.toLowerCase().includes(searchTerm.toLowerCase());
+        return matchesCat && matchesSearch;
+      });
+
+      if (sortValue === 'price-asc') {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (sortValue === 'price-desc') {
+        filtered.sort((a, b) => b.price - a.price);
+      } else if (sortValue === 'discount') {
+        filtered.sort((a, b) => {
+          const discA = a.oldPrice ? (a.oldPrice - a.price) / a.oldPrice : 0;
+          const discB = b.oldPrice ? (b.oldPrice - b.price) / b.oldPrice : 0;
+          return discB - discA;
+        });
+      }
+
+      countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'produto encontrado' : 'produtos encontrados'}`;
+      if (activeCategory !== 'Todos' || searchTerm) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-16 bg-champagne/40 rounded-3xl border border-gold/30">
+            <i class="fa-solid fa-magnifying-glass text-gold text-3xl mb-3"></i>
+            <h3 class="font-serif text-xl font-bold text-onyx">Nenhum produto encontrado</h3>
+            <p class="text-sm text-neutral-600 mt-1">${products.length ? 'Tente buscar por outro termo ou limpar os filtros.' : 'Cadastre os produtos pelo painel administrativo.'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((product) => {
+          const currentSize = selectedSizes[product.id] || product.sizes[0] || '';
+          const currentColor = selectedColors[product.id] || product.colors[0]?.name || '';
+          const currentColorStock = product.colors.find((color) => color.name === currentColor)?.stock || 0;
+          const badgeClass =
+            product.badge === 'Oferta'
+              ? 'bg-onyx text-gold-light border border-gold/60'
+              : 'gold-gradient-bg text-onyx';
+
+          return `
+            <article class="bg-white rounded-xl sm:rounded-2xl border border-gold/25 overflow-hidden flex flex-col card-hover">
+              <div class="relative aspect-square sm:aspect-[4/4] bg-champagne/40 overflow-hidden group">
+                <img
+                  src="${escapeHtml(safeImageUrl(product.image))}"
+                  alt="${escapeHtml(product.name)}"
+                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  loading="lazy"
+                  onerror="this.src='https://placehold.co/600x600/F6E6D2/9A7221?text=SOL+VARIEDADES'"
+                />
+                <span class="absolute top-2 left-2 sm:top-3 sm:left-3 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[8px] sm:text-[11px] font-bold uppercase tracking-wider shadow-sm ${badgeClass}">
+                  ${escapeHtml(product.badge)}
+                </span>
+              </div>
+
+              <div class="p-2.5 sm:p-5 flex-1 flex flex-col justify-between gap-2 sm:gap-4">
+                <div>
+                  <span class="hidden sm:inline text-[11px] uppercase tracking-widest text-gold-dark font-semibold">${escapeHtml(product.category)}</span>
+                  <h3 class="font-serif text-xs sm:text-lg font-bold text-onyx mt-0.5 leading-tight sm:leading-snug line-clamp-2">${escapeHtml(product.name)}</h3>
+
+                  <div class="mt-1.5 sm:mt-2.5 flex items-baseline gap-1 sm:gap-2 flex-wrap">
+                    <span class="text-sm sm:text-xl font-bold text-onyx">${formatBRL(product.price)}</span>
+                    ${
+                      product.oldPrice
+                        ? `<span class="text-[9px] sm:text-xs text-neutral-400 line-through">${formatBRL(product.oldPrice)}</span>`
+                        : ''
+                    }
+                  </div>
+                  <p class="hidden sm:block text-[11px] text-neutral-500 mt-0.5">ou até 6x de ${formatBRL(product.price / 6)} sem juros</p>
+                  <p class="mt-1 text-[9px] sm:text-[11px] font-semibold ${currentColorStock > 5 ? 'text-emerald-700' : 'text-rose-600'}">
+                    <i class="fa-solid fa-box text-[8px] sm:text-[10px]"></i>
+                    ${currentColorStock > 0 ? `${escapeHtml(currentColor)}: ${currentColorStock} unidades em estoque` : `${escapeHtml(currentColor)}: esgotada`}
+                  </p>
+                </div>
+
+                <!-- Seleção de Tamanho -->
+                <div class="space-y-2 sm:space-y-3">
+                  <div>
+                    <span class="block text-[9px] sm:text-[11px] font-semibold text-neutral-600 mb-1">Tamanho:</span>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${product.sizes
+                        .map((size) => {
+                          const selected = size === currentSize;
+                          return `
+                            <button
+                              type="button"
+                              data-product-action="size"
+                              data-product-id="${Number(product.id)}"
+                              data-value="${escapeHtml(size)}"
+                              class="min-w-[32px] px-2 py-1 rounded-lg text-xs font-semibold border transition ${
+                                selected
+                                  ? 'bg-onyx text-gold-light border-onyx'
+                                  : 'bg-cream text-onyx border-gold/30 hover:border-gold'
+                              }"
+                            >
+                              ${escapeHtml(size)}
+                            </button>
+                          `;
+                        })
+                        .join('')}
+                    </div>
+                  </div>
+
+                  <div>
+                    <span class="block text-[9px] sm:text-[11px] font-semibold text-neutral-600 mb-1">Cor:</span>
+                    <div class="flex flex-wrap gap-2">
+                      ${product.colors
+                        .map((color) => {
+                          const selected = color.name === currentColor;
+                          const colorHex = /^#[0-9a-f]{6}$/i.test(color.hex) ? color.hex : '#000000';
+                          return `
+                            <button
+                              type="button"
+                              data-product-action="color"
+                              data-product-id="${Number(product.id)}"
+                              data-value="${escapeHtml(color.name)}"
+                              title="${escapeHtml(color.name)}"
+                              aria-label="Cor ${escapeHtml(color.name)}"
+                              class="w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 transition ${selected ? 'ring-2 ring-gold ring-offset-1 border-onyx' : 'border-neutral-300'}"
+                              style="background-color:${colorHex}"
+                            ></button>
+                          `;
+                        })
+                        .join('')}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onclick="addToCart(${product.id})"
+                    class="w-full py-2 sm:py-3 rounded-full bg-onyx hover:bg-onyxLight text-gold-light border border-gold/40 font-semibold text-[10px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 transition"
+                  >
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="sm:hidden">Adicionar</span>
+                    <span class="hidden sm:inline">Adicionar ao Carrinho</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    // Adiciona item ao carrinho
+    function addToCart(productId) {
+      const product = products.find((p) => p.id === productId);
+      if (!product || !product.sizes.length || !product.colors.length) {
+        showToast('Este produto ainda não tem tamanhos e cores cadastrados.');
+        return;
+      }
+      const size = selectedSizes[productId] || product.sizes[0];
+      const color = selectedColors[productId] || product.colors[0].name;
+      const colorStock = product.colors.find((item) => item.name === color)?.stock || 0;
+      if (colorStock <= 0) {
+        showToast(`Cor ${color} esgotada.`);
+        return;
+      }
+      const existing = cart.find((item) => item.id === productId && item.size === size && item.color === color);
+
+      if (existing && existing.qty >= colorStock) {
+        showToast(`Limite disponível da cor ${color}: ${colorStock} unidades.`);
+        return;
+      }
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          image: product.image,
+          size,
+          color,
+          qty: 1,
+        });
+      }
+
+      updateCartUI();
+      showToast(`"${product.name}" (${size}, ${color}) adicionado!`);
+    }
+
+    function changeQty(index, delta) {
+      if (delta > 0) {
+        const product = products.find((p) => p.id === cart[index].id);
+        const colorStock = product.colors.find((color) => color.name === cart[index].color)?.stock || 0;
+        if (cart[index].qty >= colorStock) {
+          showToast(`Limite disponível da cor ${cart[index].color}: ${colorStock} unidades.`);
+          return;
+        }
+      }
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      updateCartUI();
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCartUI();
+    }
+
+    function aplicarCupom() {
+      const input = document.getElementById('couponInput');
+      const msg = document.getElementById('couponMsg');
+      const code = input.value.trim().toUpperCase();
+
+      msg.classList.remove('hidden', 'text-emerald-400', 'text-rose-400');
+      if (!couponSettings.active) {
+        appliedCoupon = null;
+        msg.textContent = 'Cupons estão desativados no momento.';
+        msg.classList.add('text-rose-400');
+      } else if (code === couponSettings.name) {
+        appliedCoupon = couponSettings.name;
+        msg.textContent = `Cupom ${couponSettings.name} aplicado! ${couponSettings.value}% de desconto.`;
+        msg.classList.add('text-emerald-400');
+      } else {
+        appliedCoupon = null;
+        msg.textContent = 'Cupom inválido.';
+        msg.classList.add('text-rose-400');
+      }
+      updateCartUI();
+    }
+
+    function getCartTotals() {
+      const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const discount = appliedCoupon === couponSettings.name && couponSettings.active
+        ? subtotal * (couponSettings.value / 100)
+        : 0;
+      const discountedSubtotal = subtotal - discount;
+      const shipping = shippingSettings.active && discountedSubtotal < shippingSettings.freeMinimum
+        ? shippingSettings.value
+        : 0;
+      const total = discountedSubtotal + shipping;
+      return { subtotal, discount, shipping, total };
+    }
+
+    function updateCartUI() {
+      const badge = document.getElementById('cartBadge');
+      const itemsContainer = document.getElementById('cartItems');
+      const subtotalEl = document.getElementById('cartSubtotal');
+      const discountRow = document.getElementById('discountRow');
+      const discountEl = document.getElementById('cartDiscount');
+      const shippingEl = document.getElementById('cartShipping');
+      const shippingRow = document.getElementById('cartShippingRow');
+      const totalEl = document.getElementById('cartTotal');
+
+      const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+      badge.textContent = totalQty;
+
+      if (cart.length === 0) {
+        itemsContainer.innerHTML = `
+          <div class="text-center py-16 space-y-3 text-champagne/60">
+            <i class="fa-solid fa-bag-shopping text-4xl text-gold/40"></i>
+            <p class="font-serif text-lg text-cream">Seu carrinho está vazio</p>
+            <p class="text-xs">Adicione produtos da nossa coleção para continuar.</p>
+          </div>
+        `;
+      } else {
+        itemsContainer.innerHTML = cart
+          .map(
+            (item, idx) => `
+              <div class="flex gap-3 p-3 rounded-2xl bg-onyxLight border gold-border">
+                <img
+                  src="${escapeHtml(safeImageUrl(item.image))}"
+                  alt="${escapeHtml(item.name)}"
+                  class="w-20 h-20 rounded-xl object-cover shrink-0 border border-gold/25"
+                  onerror="this.src='https://placehold.co/150x150/161A20/F2D57E?text=SOL'"
+                />
+                <div class="flex-1 min-w-0 flex flex-col justify-between">
+                  <div>
+                    <div class="flex justify-between items-start gap-2">
+                      <h4 class="font-serif text-sm font-semibold text-cream truncate">${escapeHtml(item.name)}</h4>
+                      <button type="button" onclick="removeFromCart(${idx})" class="text-champagne/50 hover:text-rose-400 text-xs" aria-label="Remover item">
+                        <i class="fa-solid fa-trash-can"></i>
+                      </button>
+                    </div>
+                    <p class="text-xs text-champagne/65">Tamanho: ${escapeHtml(item.size)} · Cor: ${escapeHtml(item.color)}</p>
+                  </div>
+                  <div class="flex items-center justify-between mt-2">
+                    <span class="text-sm font-bold text-gold-light">${formatBRL(item.price * item.qty)}</span>
+                    <div class="flex items-center gap-2 bg-onyx rounded-full border gold-border px-2 py-0.5">
+                      <button type="button" onclick="changeQty(${idx}, -1)" class="w-5 h-5 text-gold-light hover:text-white">-</button>
+                      <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                      <button type="button" onclick="changeQty(${idx}, 1)" class="w-5 h-5 text-gold-light hover:text-white">+</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `
+          )
+          .join('');
+      }
+
+      const { subtotal, discount, shipping, total } = getCartTotals();
+      subtotalEl.textContent = formatBRL(subtotal);
+      shippingEl.textContent = shipping === 0 ? 'Grátis' : formatBRL(shipping);
+      shippingRow.classList.toggle('hidden', !shippingSettings.active);
+      if (discount > 0) {
+        discountRow.classList.remove('hidden');
+        discountEl.textContent = `- ${formatBRL(discount)}`;
+      } else {
+        discountRow.classList.add('hidden');
+      }
+      totalEl.textContent = formatBRL(total);
+    }
+
+    function toggleCart(open) {
+      const overlay = document.getElementById('cartOverlay');
+      const drawer = document.getElementById('cartDrawer');
+      if (open) {
+        overlay.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        overlay.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+
+    function finalizarPedido() {
+      if (cart.length === 0) {
+        showToast('Seu carrinho está vazio!');
+        return;
+      }
+
+      const { subtotal, discount, shipping, total } = getCartTotals();
+      let summary = `Olá, SOL VARIEDADES! Gostaria de finalizar meu pedido:\n\n`;
+      cart.forEach((item) => {
+        summary += `• ${item.qty}x ${item.name} (Tam: ${item.size}, Cor: ${item.color}) - ${formatBRL(item.price * item.qty)}\n`;
+        summary += `Foto: ${item.image}\n\n`;
+      });
+      summary += `\nSubtotal: ${formatBRL(subtotal)}`;
+      if (discount > 0) {
+        summary += `\nCupom ${couponSettings.name}: -${formatBRL(discount)}`;
+      }
+      summary += `\nFrete: ${shipping === 0 ? 'Grátis' : formatBRL(shipping)}`;
+      summary += `\nTotal: ${formatBRL(total)}\nForma de pagamento: ${getSelectedPaymentMethod()}`;
+
+      updateOrderPaymentSummary(summary);
+      const metadata = customerUser?.user_metadata || {};
+      const customerValues = {
+        customerName: metadata.name || customerUser?.email?.split('@')[0] || '',
+        customerPhone: metadata.phone || '',
+        customerStreet: metadata.street || '',
+        customerHouseNumber: metadata.houseNumber || '',
+        customerComplement: metadata.complement || ''
+      };
+      Object.entries(customerValues).forEach(([id, value]) => {
+        const input = document.getElementById(id);
+        if (input) input.value = value;
+      });
+
+      toggleCart(false);
+      const modal = document.getElementById('checkoutModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function getSelectedPaymentMethod() {
+      const selected = document.querySelector('input[name="paymentMethod"]:checked');
+      return selected ? selected.value : 'Pix';
+    }
+
+    function updateOrderPaymentSummary(baseSummary) {
+      const summary = baseSummary.replace(/\nForma de pagamento: .*$/, `\nForma de pagamento: ${getSelectedPaymentMethod()}`);
+      document.getElementById('orderSummaryText').textContent = summary;
+      const wpUrl = `https://wa.me/5582993869836?text=${encodeURIComponent(summary)}`;
+      document.getElementById('whatsappOrderLink').href = wpUrl;
+    }
+
+    function updateSelectedPaymentMethod() {
+      const summaryText = document.getElementById('orderSummaryText');
+      const summary = summaryText.textContent.replace(
+        /Forma de pagamento: [^\n]*/,
+        `Forma de pagamento: ${getSelectedPaymentMethod()}`
+      );
+      summaryText.textContent = summary;
+      const wpUrl = `https://wa.me/5582993869836?text=${encodeURIComponent(summary)}`;
+      document.getElementById('whatsappOrderLink').href = wpUrl;
+    }
+
+    function updateCustomerSummary() {
+      const summaryText = document.getElementById('orderSummaryText');
+      const baseSummary = summaryText.textContent.replace(/\nCliente:.*$/s, '');
+      const name = document.getElementById('customerName').value.trim();
+      const street = document.getElementById('customerStreet').value.trim();
+      const houseNumber = document.getElementById('customerHouseNumber').value.trim();
+      const complement = document.getElementById('customerComplement').value.trim();
+      const phone = document.getElementById('customerPhone').value.trim();
+      const customerBlock = name || street || houseNumber || complement || phone
+        ? `\nCliente: ${name || '-'}${phone ? `\nTelefone/WhatsApp: ${phone}` : ''}\nRua: ${street || '-'}\nNúmero da casa: ${houseNumber || '-'}${complement ? `\nComplemento: ${complement}` : ''}`
+        : '';
+      const summary = baseSummary + customerBlock;
+      summaryText.textContent = summary;
+      const wpUrl = `https://wa.me/5582993869836?text=${encodeURIComponent(summary)}`;
+      document.getElementById('whatsappOrderLink').href = wpUrl;
+    }
+
+    ['customerName', 'customerStreet', 'customerHouseNumber', 'customerComplement', 'customerPhone'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateCustomerSummary);
+    });
+
+    function validateCustomerBeforeWhatsApp(event) {
+      const name = document.getElementById('customerName').value.trim();
+      const street = document.getElementById('customerStreet').value.trim();
+      const houseNumber = document.getElementById('customerHouseNumber').value.trim();
+      if (!name || !street || !houseNumber) {
+        event.preventDefault();
+        showToast('Preencha nome, rua e número da casa.');
+        return false;
+      }
+      updateCustomerSummary();
+      cart = [];
+      updateCartUI();
+      renderProducts();
+      return true;
+    }
+
+    document.querySelectorAll('.payment-option').forEach((option) => {
+      option.addEventListener('change', updateSelectedPaymentMethod);
+    });
+
+    document.getElementById('productsGrid').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-product-action]');
+      if (!button) return;
+      const productId = Number(button.dataset.productId);
+      if (button.dataset.productAction === 'size') {
+        selectSize(productId, button.dataset.value);
+      } else if (button.dataset.productAction === 'color') {
+        selectColor(productId, button.dataset.value);
+      }
+    });
+
+    function fecharModalPedido() {
+      const modal = document.getElementById('checkoutModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Eventos de busca em tempo real
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchTerm = e.target.value;
+      document.getElementById('searchInputMobile').value = searchTerm;
+      renderProducts();
+    });
+    document.getElementById('searchInputMobile').addEventListener('input', (e) => {
+      searchTerm = e.target.value;
+      document.getElementById('searchInput').value = searchTerm;
+      renderProducts();
+    });
+
+    function showAdminView(view) {
+      document.getElementById('adminPanel')?.setAttribute('data-admin-view', view);
+      document.querySelectorAll('[data-admin-section]').forEach((section) => {
+        section.classList.toggle('hidden', section.dataset.adminSection !== view);
+      });
+      document.querySelectorAll('[data-admin-view]').forEach((button) => {
+        button.classList.toggle('active', button.dataset.adminView === view);
+      });
+      if (view === 'overview') renderAdminOverview();
+      const activeButton = document.querySelector(`[data-admin-view="${view}"]`);
+      activeButton?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      if (view === 'product') {
+        document.getElementById('adminName')?.focus();
+      }
+    }
+
+    function renderAdminOverview() {
+      const productCount = document.getElementById('overviewProductCount');
+      const couponStatus = document.getElementById('overviewCouponStatus');
+      const shippingStatus = document.getElementById('overviewShippingStatus');
+      if (productCount) productCount.textContent = products.length;
+      if (couponStatus) couponStatus.textContent = couponSettings.active ? 'Ativo' : 'Inativo';
+      if (shippingStatus) shippingStatus.textContent = shippingSettings.active ? 'Ativo' : 'Inativo';
+    }
+
+    function toggleAdmin(open) {
+      if (open && !isAdmin) {
+        openAdminLogin();
+        return;
+      }
+      const panel = document.getElementById('adminPanel');
+      panel.classList.toggle('hidden', !open);
+      panel.classList.toggle('flex', open);
+      if (open) {
+        renderAdminProducts();
+        showAdminView('overview');
+      }
+    }
+
+    function openAdminLogin() {
+      const modal = document.getElementById('adminLoginModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('adminEmail').value = '';
+      document.getElementById('adminPassword').value = '';
+      const feedback = document.getElementById('adminLoginFeedback');
+      feedback.textContent = '';
+      feedback.classList.add('hidden');
+      document.getElementById('adminEmail').focus();
+    }
+
+    function togglePasswordVisibility(inputId, button) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+      button.textContent = isPassword ? 'Ocultar' : 'Mostrar';
+      input.focus();
+    }
+
+    async function sendPasswordReset() {
+      const email = document.getElementById('adminEmail')?.value.trim();
+      const feedback = document.getElementById('adminLoginFeedback');
+      if (!supabaseClient) {
+        if (feedback) {
+          feedback.textContent = 'Configure o Supabase antes de solicitar a redefinição.';
+          feedback.classList.remove('hidden');
+        }
+        return;
+      }
+      if (!email) {
+        if (feedback) {
+          feedback.textContent = 'Informe seu e-mail para receber o link de redefinição.';
+          feedback.classList.remove('hidden');
+        }
+        document.getElementById('adminEmail')?.focus();
+        return;
+      }
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+      if (feedback) {
+        const detail = error?.message ? ` (${error.message})` : '';
+        feedback.textContent = error
+          ? `Não foi possível enviar o link.${detail}`
+          : 'Link de redefinição enviado para seu e-mail.';
+        feedback.classList.remove('hidden');
+      }
+    }
+
+    function setCustomerAuthMode(mode) {
+      customerAuthMode = mode;
+      const isLogin = mode === 'login';
+      document.getElementById('customerNameField')?.classList.toggle('hidden', isLogin);
+      document.getElementById('customerResetButton')?.classList.toggle('hidden', !isLogin);
+      document.getElementById('customerAuthSubmit').textContent = isLogin ? 'Entrar' : 'Criar conta';
+      document.getElementById('customerLoginTab')?.classList.toggle('bg-[var(--surface)]', isLogin);
+      document.getElementById('customerLoginTab')?.classList.toggle('text-[var(--accent)]', isLogin);
+      document.getElementById('customerSignupTab')?.classList.toggle('bg-[var(--surface)]', !isLogin);
+      document.getElementById('customerSignupTab')?.classList.toggle('text-[var(--accent)]', !isLogin);
+      document.getElementById('customerAuthPassword').autocomplete = isLogin ? 'current-password' : 'new-password';
+    }
+
+    function openCustomerAccount() {
+      const modal = document.getElementById('customerAccountModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (customerUser) {
+        showCustomerProfile();
+      } else {
+        document.getElementById('customerAuthForm').classList.remove('hidden');
+        document.getElementById('customerProfile').classList.add('hidden');
+        setCustomerAuthMode('login');
+        document.getElementById('customerAuthEmail')?.focus();
+      }
+    }
+
+    function closeCustomerAccount() {
+      const modal = document.getElementById('customerAccountModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showCustomerProfile() {
+      document.getElementById('customerAuthForm').classList.add('hidden');
+      document.getElementById('customerProfile').classList.remove('hidden');
+      document.getElementById('customerAccountTitle').textContent = 'Meu perfil';
+      document.getElementById('customerAccountSubtitle').textContent = 'Dados da sua conta';
+      const email = customerUser?.email || '';
+      const name = customerUser?.user_metadata?.name || email.split('@')[0] || 'Cliente';
+      document.getElementById('customerProfileName').textContent = name;
+      document.getElementById('customerProfileEmail').textContent = email;
+      document.getElementById('customerProfileAvatar').textContent = name.charAt(0).toUpperCase();
+      const metadata = customerUser?.user_metadata || {};
+      document.getElementById('customerProfilePhone').value = metadata.phone || '';
+      document.getElementById('customerProfileStreet').value = metadata.street || '';
+      document.getElementById('customerProfileHouseNumber').value = metadata.houseNumber || '';
+      document.getElementById('customerProfileComplement').value = metadata.complement || '';
+    }
+
+    async function sendCustomerPasswordReset() {
+      const email = document.getElementById('customerAuthEmail')?.value.trim();
+      const feedback = document.getElementById('customerAuthFeedback');
+      if (!email) {
+        feedback.textContent = 'Informe seu e-mail para receber o link.';
+        feedback.classList.remove('hidden');
+        return;
+      }
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+      const detail = error?.message ? ` (${error.message})` : '';
+      feedback.textContent = error ? `Não foi possível enviar o link.${detail}` : 'Link de redefinição enviado para seu e-mail.';
+      feedback.classList.remove('hidden');
+    }
+
+    document.getElementById('customerAddressForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = {
+        phone: document.getElementById('customerProfilePhone').value.trim(),
+        street: document.getElementById('customerProfileStreet').value.trim(),
+        houseNumber: document.getElementById('customerProfileHouseNumber').value.trim(),
+        complement: document.getElementById('customerProfileComplement').value.trim()
+      };
+      const feedback = document.getElementById('customerAddressFeedback');
+      if (!supabaseClient) {
+        feedback.textContent = 'Não foi possível salvar os dados.';
+        feedback.className = 'text-xs font-bold text-rose-600';
+        feedback.classList.remove('hidden');
+        return;
+      }
+      const currentMetadata = customerUser?.user_metadata || {};
+      const { data: updated, error } = await supabaseClient.auth.updateUser({
+        data: { ...currentMetadata, ...data }
+      });
+      if (error) {
+        feedback.textContent = 'Não foi possível salvar os dados.';
+        feedback.className = 'text-xs font-bold text-rose-600';
+      } else {
+        customerUser = updated.user;
+        feedback.textContent = 'Dados de entrega salvos.';
+        feedback.className = 'text-xs font-bold text-emerald-700';
+      }
+      feedback.classList.remove('hidden');
+    });
+
+    async function logoutCustomer() {
+      await supabaseClient.auth.signOut();
+      customerUser = null;
+      closeCustomerAccount();
+      showToast('Você saiu da sua conta.');
+    }
+
+    function closeAdminLogin() {
+      const modal = document.getElementById('adminLoginModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      const feedback = document.getElementById('adminLoginFeedback');
+      feedback.textContent = '';
+      feedback.classList.add('hidden');
+    }
+
+    async function verifyAdminMembership() {
+      if (!supabaseClient) return false;
+      const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+      if (userError) throw userError;
+      if (!userData.user) return false;
+
+      const { data, error } = await supabaseClient
+        .from('admin_users')
+        .select('user_id')
+        .eq('user_id', userData.user.id)
+        .maybeSingle();
+      if (error) throw error;
+      return Boolean(data);
+    }
+
+    document.getElementById('customerAuthForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient) {
+        document.getElementById('customerAuthFeedback').textContent = 'Configure o Supabase para usar contas de clientes.';
+        document.getElementById('customerAuthFeedback').classList.remove('hidden');
+        return;
+      }
+      const email = document.getElementById('customerAuthEmail').value.trim();
+      const password = document.getElementById('customerAuthPassword').value;
+      const name = document.getElementById('customerAuthName').value.trim();
+      const feedback = document.getElementById('customerAuthFeedback');
+      let result;
+      if (customerAuthMode === 'signup') {
+        if (!name) {
+          feedback.textContent = 'Informe seu nome.';
+          feedback.classList.remove('hidden');
+          return;
+        }
+        result = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: { data: { name, phone: '', street: '', houseNumber: '', complement: '' } }
+        });
+      } else {
+        result = await supabaseClient.auth.signInWithPassword({ email, password });
+      }
+      if (result.error) {
+        feedback.textContent = customerAuthMode === 'signup'
+          ? 'Não foi possível criar a conta.'
+          : 'E-mail ou senha incorretos.';
+        feedback.classList.remove('hidden');
+        return;
+      }
+      customerUser = result.data.user || result.data.session?.user || null;
+      if (customerAuthMode === 'signup' && !customerUser) {
+        feedback.textContent = 'Conta criada. Confira seu e-mail para confirmar o cadastro.';
+        feedback.classList.remove('hidden');
+        return;
+      }
+      showCustomerProfile();
+    });
+
+    function openPasswordRecovery() {
+      const modal = document.getElementById('passwordRecoveryModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('recoveryPassword')?.focus();
+    }
+
+    function closePasswordRecovery() {
+      const modal = document.getElementById('passwordRecoveryModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+    }
+
+    document.getElementById('passwordRecoveryForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const password = document.getElementById('recoveryPassword').value;
+      const confirmation = document.getElementById('recoveryPasswordConfirm').value;
+      const feedback = document.getElementById('passwordRecoveryFeedback');
+      if (password.length < 6) {
+        feedback.textContent = 'Use pelo menos 6 caracteres.';
+        feedback.className = 'mt-3 text-xs font-bold text-rose-600';
+        feedback.classList.remove('hidden');
+        return;
+      }
+      if (password !== confirmation) {
+        feedback.textContent = 'As senhas não coincidem.';
+        feedback.className = 'mt-3 text-xs font-bold text-rose-600';
+        feedback.classList.remove('hidden');
+        return;
+      }
+      const { error } = await supabaseClient.auth.updateUser({ password });
+      if (error) {
+        feedback.textContent = 'Não foi possível redefinir a senha.';
+        feedback.className = 'mt-3 text-xs font-bold text-rose-600';
+        feedback.classList.remove('hidden');
+        return;
+      }
+      feedback.textContent = 'Senha redefinida com sucesso.';
+      feedback.className = 'mt-3 text-xs font-bold text-emerald-700';
+      feedback.classList.remove('hidden');
+      document.getElementById('recoveryPassword').value = '';
+      document.getElementById('recoveryPasswordConfirm').value = '';
+      window.setTimeout(closePasswordRecovery, 900);
+    });
+
+    supabaseClient?.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') openPasswordRecovery();
+      if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') customerUser = session?.user || null;
+      if (event === 'SIGNED_OUT') customerUser = null;
+    });
+
+    document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const feedback = document.getElementById('adminLoginFeedback');
+      const showFeedback = (message) => {
+        feedback.textContent = message;
+        feedback.classList.remove('hidden');
+      };
+      if (!supabaseClient) {
+        showFeedback('Configure o Supabase e verifique se a biblioteca carregou corretamente.');
+        return;
+      }
+
+      const email = document.getElementById('adminEmail').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      const { error: signInError } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (signInError) {
+        console.error('Erro ao entrar no painel:', signInError);
+        showFeedback('Não foi possível entrar. Confira o e-mail e a senha.');
+        return;
+      }
+
+      try {
+        isAdmin = await verifyAdminMembership();
+      } catch (error) {
+        console.error('Erro ao verificar permissão administrativa:', error);
+        const { error: signOutError } = await supabaseClient.auth.signOut();
+        if (signOutError) console.error('Erro ao encerrar sessão sem permissão:', signOutError);
+        showFeedback('Não foi possível verificar seu acesso. Tente novamente.');
+        return;
+      }
+
+      if (!isAdmin) {
+        const { error: signOutError } = await supabaseClient.auth.signOut();
+        if (signOutError) console.error('Erro ao encerrar sessão sem permissão:', signOutError);
+        showFeedback('Este usuário não tem permissão de administrador.');
+        return;
+      }
+
+      closeAdminLogin();
+      document.getElementById('adminButton').classList.remove('hidden');
+      toggleAdmin(true);
+    });
+
+    const wantsAdminAccess = new URLSearchParams(window.location.search).has('admin') || window.location.hash === '#admin';
+
+    async function restoreAdminSession() {
+      if (!supabaseClient) {
+        if (wantsAdminAccess) openAdminLogin();
+        return;
+      }
+      try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        if (data.session) {
+          customerUser = data.session.user;
+          isAdmin = await verifyAdminMembership();
+        }
+        if (isAdmin) {
+          document.getElementById('adminButton').classList.remove('hidden');
+          if (wantsAdminAccess) toggleAdmin(true);
+        } else if (wantsAdminAccess) {
+          openAdminLogin();
+        }
+      } catch (error) {
+        console.error('Erro ao restaurar sessão administrativa:', error);
+        showToast('Não foi possível verificar o acesso administrativo.');
+        if (wantsAdminAccess) openAdminLogin();
+      }
+    }
+
+    async function logoutAdmin() {
+      if (!supabaseClient) return;
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) {
+        console.error('Erro ao sair do painel:', error);
+        showToast('Não foi possível encerrar a sessão. Tente novamente.');
+        return;
+      }
+      isAdmin = false;
+      document.getElementById('adminButton').classList.add('hidden');
+      toggleAdmin(false);
+      showToast('Sessão encerrada.');
+    }
+
+    function resetAdminForm() {
+      document.getElementById('adminProductForm').reset();
+      if (document.getElementById('adminImageFile')) {
+        document.getElementById('adminImageFile').value = '';
+      }
+      document.getElementById('adminProductId').value = '';
+      document.getElementById('adminFormTitle').textContent = 'Novo produto';
+    }
+
+    function parseColors(value) {
+      return value.split(',').map((part) => part.trim()).filter(Boolean).map((part) => {
+        const [name, hex, stock] = part.split(':').map((item) => item.trim());
+        return { name: name || 'Cor', hex: hex || '', stock: stock ? Number(stock) : 0 };
+      });
+    }
+
+    function renderStoreProducts() {
+      renderCategoryTabs();
+      renderProducts();
+      renderAdminProducts();
+    }
+
+    function renderAdminProducts() {
+      const count = document.getElementById('adminProductCount');
+      if (count) count.textContent = `${products.length} ${products.length === 1 ? 'produto' : 'produtos'}`;
+      document.getElementById('adminProductsList').innerHTML = products.map((product) => `
+        <div class="flex min-w-0 items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] p-3">
+          <img src="${escapeHtml(safeImageUrl(product.image))}" alt="" class="h-14 w-14 rounded-lg object-cover" onerror="this.src='https://placehold.co/100x100/F6E6D2/9A7221?text=SOL'" />
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-bold">${escapeHtml(product.name)}</p>
+            <p class="text-xs text-neutral-600">${escapeHtml(product.category)} · ${formatBRL(product.price)} · Estoque: ${product.stock}</p>
+          </div>
+          <button type="button" onclick="editAdminProduct(${product.id})" class="rounded-lg border border-gold/40 px-2 py-1 text-xs font-bold">Editar</button>
+          <button type="button" onclick="deleteAdminProduct(${product.id})" class="rounded-lg border border-rose-300 px-2 py-1 text-xs font-bold text-rose-600">Excluir</button>
+        </div>
+      `).join('');
+    }
+
+    function editAdminProduct(id) {
+      showAdminView('product');
+      const product = products.find((item) => item.id === id);
+      if (!product) return;
+      document.getElementById('adminProductId').value = product.id;
+      document.getElementById('adminFormTitle').textContent = 'Editar produto';
+      document.getElementById('adminName').value = product.name;
+      document.getElementById('adminCategory').value = product.category;
+      document.getElementById('adminPrice').value = product.price;
+      document.getElementById('adminOldPrice').value = product.oldPrice || '';
+      document.getElementById('adminSizes').value = product.sizes.join(', ');
+      document.getElementById('adminColors').value = product.colors.map((color) => `${color.name}:${color.hex}:${Number(color.stock || 0)}`).join(', ');
+      document.getElementById('adminImage').value = product.image;
+    }
+
+    function getStorageObjectPath(imageUrl) {
+      try {
+        const url = new URL(imageUrl);
+        const marker = '/storage/v1/object/public/product-images/';
+        const markerIndex = url.pathname.indexOf(marker);
+        return markerIndex >= 0 ? decodeURIComponent(url.pathname.slice(markerIndex + marker.length)) : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    async function deleteProductImage(imageUrl) {
+      const objectPath = getStorageObjectPath(imageUrl);
+      if (!objectPath) return;
+      const { error } = await supabaseClient.storage.from('product-images').remove([objectPath]);
+      if (error) throw error;
+    }
+
+    async function uploadProductImage(file) {
+      if (!file) return null;
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        throw new Error('Formato de imagem inválido. Use JPG, PNG ou WEBP.');
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error('A imagem deve ter no máximo 5 MB.');
+      }
+      const extension = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+      const fileName = `${Date.now()}-${crypto.randomUUID()}.${extension}`;
+      const { error } = await supabaseClient.storage.from('product-images').upload(fileName, file, {
+        cacheControl: '3600',
+        upsert: false
+      });
+      if (error) throw error;
+      const { data } = supabaseClient.storage.from('product-images').getPublicUrl(fileName);
+      return data.publicUrl;
+    }
+
+    async function deleteAdminProduct(id) {
+      if (!confirm('Excluir este produto e sua foto?')) return;
+      try {
+        const product = products.find((item) => item.id === id);
+        const { error } = await supabaseClient
+          .from('products')
+          .delete()
+          .eq('id', id);
+        if (error) throw error;
+        if (product) await deleteProductImage(product.image);
+        await loadProductsFromSupabase();
+        renderStoreProducts();
+        showToast('Produto excluído!');
+      } catch (error) {
+        console.error('Erro ao excluir produto:', error);
+        showToast('Não foi possível excluir o produto. Confira sua conexão e permissão.');
+      }
+    }
+
+    document.getElementById('adminProductForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const idValue = document.getElementById('adminProductId').value;
+      const category = document.getElementById('adminCategory').value;
+      const oldPriceValue = document.getElementById('adminOldPrice').value;
+      const sizes = document.getElementById('adminSizes').value.split(',').map((item) => item.trim()).filter(Boolean);
+      const colors = parseColors(document.getElementById('adminColors').value);
+      let imageUrl;
+      const uploadedFile = document.getElementById('adminImageFile')?.files[0];
+      try {
+        if (uploadedFile) {
+          const uploadedUrl = await uploadProductImage(uploadedFile);
+          imageUrl = new URL(uploadedUrl);
+        } else {
+          imageUrl = new URL(document.getElementById('adminImage').value.trim());
+        }
+      } catch (error) {
+        showToast(error.message || 'Informe uma URL de imagem válida ou envie uma foto.');
+        return;
+      }
+      if (imageUrl.protocol !== 'https:') {
+        showToast('A imagem precisa usar uma URL HTTPS.');
+        return;
+      }
+      if (!sizes.length || !colors.length) {
+        showToast('Informe pelo menos um tamanho e uma cor.');
+        return;
+      }
+      if (colors.some((color) =>
+        !/^#[0-9a-f]{6}$/i.test(color.hex) || !Number.isFinite(color.stock) || color.stock < 0
+      )) {
+        showToast('Informe cores em formato #HEX e estoques válidos.');
+        return;
+      }
+      const product = {
+        name: document.getElementById('adminName').value.trim(),
+        category,
+        price: Number(document.getElementById('adminPrice').value),
+        oldPrice: oldPriceValue ? Number(oldPriceValue) : null,
+        badge: category === 'Ofertas' || oldPriceValue ? 'Oferta' : 'Novo',
+        sizes,
+        colors,
+        stock: 0,
+        image: imageUrl.href,
+      };
+      product.stock = product.colors.reduce((sum, color) => sum + Number(color.stock || 0), 0);
+      const databaseProduct = {
+        name: product.name,
+        category: product.category,
+        price: product.price,
+        old_price: product.oldPrice,
+        badge: product.badge,
+        sizes: product.sizes,
+        colors: product.colors,
+        image: product.image,
+      };
+
+      try {
+        const previousProduct = idValue ? products.find((item) => item.id === Number(idValue)) : null;
+        const query = idValue
+          ? supabaseClient.from('products').update(databaseProduct).eq('id', Number(idValue))
+          : supabaseClient.from('products').insert(databaseProduct);
+        const { error } = await query;
+        if (error) throw error;
+        if (uploadedFile && previousProduct && previousProduct.image !== imageUrl.href) {
+          await deleteProductImage(previousProduct.image);
+        }
+        await loadProductsFromSupabase();
+        renderStoreProducts();
+        resetAdminForm();
+        showToast('Produto salvo!');
+      } catch (error) {
+        console.error('Erro ao salvar produto:', error);
+        showToast('Não foi possível salvar o produto. Confira sua conexão e permissão.');
+      }
+    });
+
+    async function initializePage() {
+      const recoveryUrl = `${window.location.search}${window.location.hash}`;
+      if (recoveryUrl.includes('type=recovery') || recoveryUrl.includes('code=')) {
+        window.setTimeout(openPasswordRecovery, 300);
+      }
+      if (hasSupabaseConfig && !supabaseClient) {
+        console.error('A biblioteca Supabase JS não foi carregada.');
+        showToast('A biblioteca do Supabase não carregou. Recarregue a página.');
+      }
+      if (supabaseClient) {
+        products = [];
+        document.getElementById('resultsCount').textContent = 'Carregando produtos...';
+        try {
+          await loadProductsFromSupabase();
+        } catch (error) {
+          products = [];
+          console.error('Erro ao carregar produtos do Supabase:', error);
+          showToast('Não foi possível carregar os produtos. Confira a configuração do Supabase.');
+        }
+        try {
+          await loadStoreSettingsFromSupabase();
+        } catch (error) {
+          console.error('Erro ao carregar configurações do Supabase:', error);
+          showToast('Não foi possível carregar cupom e frete do Supabase.');
+        }
+      }
+
+      loadCouponSettings();
+      loadShippingSettings();
+      loadBannerSettings();
+      renderCategoryTabs();
+      renderProducts();
+      updateCartUI();
+      await restoreAdminSession();
+    }
+
+    initializePage();
+  </script>
+</body>
+</html>
