@@ -72,6 +72,8 @@
       --border: #e5e2d9;
       --button-text: #262720;
       --button-hover: #414239;
+      --stock: #047857;
+      --danger: #be123c;
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
@@ -86,6 +88,8 @@
       --border: #3a3b33;
       --button-text: #24251f;
       --button-hover: #d8d4c8;
+      --stock: #34d399;
+      --danger: #fb7185;
     }
 
     .gold-gradient-text {
@@ -350,14 +354,58 @@
       color: var(--accent) !important;
       -webkit-text-fill-color: currentColor;
     }
+    #productDetailModal > div {
+      background: var(--surface) !important;
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    #productDetailModal > div > div:first-child {
+      background: var(--surface) !important;
+      color: var(--ink);
+      border-color: var(--border) !important;
+      box-shadow: none !important;
+    }
+    #productDetailModal > div > div:first-child button {
+      background: var(--surface-soft);
+      border-color: var(--border);
+      color: var(--muted);
+    }
+    #productDetailModal > div > div:last-child {
+      background: var(--surface);
+    }
+    #productDetailModal > div > div:last-child > div:first-child > div:first-child {
+      background: var(--surface-soft);
+      border-color: var(--border);
+    }
+    #productDetailModal #productDetailName {
+      color: var(--ink);
+    }
+    #productDetailModal #productDetailCategory {
+      color: var(--accent);
+    }
+    #productDetailModal #productDetailStock.text-emerald-700 {
+      color: var(--stock) !important;
+    }
+    #productDetailModal #productDetailStock.text-rose-600 {
+      color: var(--danger) !important;
+    }
+    #productDetailModal #productDetailQuantity {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    #productDetailModal #productDetailColors button {
+      --tw-ring-offset-color: var(--surface);
+    }
+    #productDetailModal #productDetailAddButton:not(:disabled):hover {
+      background: var(--accent-hover);
+    }
     @media (max-width: 639px) {
       #productDetailModal > div {
         height: 100dvh !important;
-        background: #1A1A17 !important;
         border-radius: 0;
       }
       #productDetailModal > div > div:last-child {
-        background: #1A1A17;
         display: block !important;
         overflow-y: auto;
         padding-bottom: 5.25rem;
@@ -392,11 +440,9 @@
       }
       #productDetailModal #productDetailCategory {
         display: block;
-        color: #C8B07E;
         font-size: 0.68rem;
       }
       #productDetailModal #productDetailName {
-        color: #FFFFFF;
         margin-top: 0.375rem;
         overflow: hidden;
         display: -webkit-box;
@@ -1457,29 +1503,29 @@
     id="productDetailModal"
     class="fixed inset-0 z-[65] hidden items-center justify-center bg-black/80 p-0 backdrop-blur-sm sm:p-4"
   >
-    <div class="flex h-full w-full flex-col overflow-hidden bg-[#1A1A17] text-white sm:h-[88vh] sm:max-w-5xl sm:rounded-[28px] sm:border sm:border-[#33332E]">
-      <div class="flex shrink-0 items-center justify-between border-b border-[#33332E] px-5 py-4">
+    <div class="flex h-full w-full flex-col overflow-hidden bg-[var(--surface)] text-[var(--ink)] sm:h-[88vh] sm:max-w-5xl sm:rounded-[28px] sm:border sm:border-[var(--border)]">
+      <div class="flex shrink-0 items-center justify-between border-b border-[var(--border)] px-5 py-4">
         <h2 class="font-serif text-[17px] font-semibold">Detalhes do produto</h2>
-        <button type="button" onclick="closeProductDetail()" class="flex h-9 w-9 items-center justify-center rounded-full border border-[#33332E] bg-[#22221E] text-neutral-300" aria-label="Fechar detalhes">
+        <button type="button" onclick="closeProductDetail()" class="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-soft)] text-[var(--muted)]" aria-label="Fechar detalhes">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <div class="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto md:grid-cols-[minmax(280px,1fr)_minmax(320px,1fr)]">
-        <div class="min-h-0 border-b border-[#33332E] p-4 md:border-b-0 md:border-r sm:p-5">
-          <div class="relative aspect-square overflow-hidden rounded-2xl border border-[#33332E] bg-[#22221E] shadow-lg">
+        <div class="min-h-0 border-b border-[var(--border)] p-4 md:border-b-0 md:border-r sm:p-5">
+          <div class="relative aspect-square overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-soft)] shadow-lg">
             <img id="productDetailMainImage" src="" alt="" class="h-full w-full object-contain" />
           </div>
           <div id="productDetailThumbnails" class="mt-3 grid grid-cols-3 gap-3"></div>
         </div>
-        <div class="flex flex-col p-5 text-white sm:p-6">
-          <span id="productDetailCategory" class="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#C8B07E]"></span>
+        <div class="flex flex-col p-5 text-[var(--ink)] sm:p-6">
+          <span id="productDetailCategory" class="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent)]"></span>
           <h3 id="productDetailName" class="mt-1 font-serif text-[28px] leading-tight font-bold"></h3>
           <div class="mt-3 flex items-baseline gap-2">
             <strong id="productDetailPrice" class="text-[24px] font-bold tracking-tight"></strong>
-            <span id="productDetailOldPrice" class="text-[15px] text-neutral-400 line-through"></span>
+            <span id="productDetailOldPrice" class="text-[15px] text-[var(--muted)] line-through"></span>
           </div>
           <p id="productDetailStock" class="mt-2 text-xs font-bold"></p>
-          <hr class="mt-5 border-[#33332E]" />
+          <hr class="mt-5 border-[var(--border)]" />
           <div class="mt-5">
             <span class="mb-2 block text-xs font-bold">Tamanho</span>
             <div id="productDetailSizes" class="flex flex-wrap gap-2"></div>
@@ -1496,7 +1542,7 @@
               <button type="button" onclick="changeDetailQuantity(1)" class="h-10 text-lg">+</button>
             </div>
           </div>
-          <button id="productDetailAddButton" type="button" class="mt-auto w-full rounded-xl bg-[#D8C292] py-3.5 text-[15px] font-semibold text-[#1A1814] shadow-lg sm:mt-6">
+          <button id="productDetailAddButton" type="button" class="mt-auto w-full rounded-xl bg-[var(--accent)] py-3.5 text-[15px] font-semibold text-[var(--button-text)] shadow-lg sm:mt-6">
             <i class="fa-solid fa-bag-shopping mr-2"></i>Adicionar ao carrinho
           </button>
         </div>
@@ -1625,8 +1671,30 @@
           <button id="customerSignupTab" type="button" onclick="setCustomerAuthMode('signup')" class="rounded-md px-3 py-2 text-sm font-bold">Cadastrar</button>
         </div>
         <div id="customerNameField" class="mb-3 hidden">
-          <label for="customerAuthName" class="mb-1.5 block text-xs font-bold">Nome</label>
+          <label for="customerAuthName" class="mb-1.5 block text-xs font-bold">Nome *</label>
           <input id="customerAuthName" type="text" autocomplete="name" placeholder="Seu nome" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+        </div>
+        <div id="customerSignupAddressFields" class="mb-3 hidden space-y-3">
+          <h3 class="text-xs font-bold">Endereço para entrega</h3>
+          <p class="text-[11px] text-[var(--muted)]">Rua e número são obrigatórios; telefone e complemento são opcionais.</p>
+          <div>
+            <label for="customerAuthPhone" class="mb-1.5 block text-xs font-bold">Telefone / WhatsApp</label>
+            <input id="customerAuthPhone" type="tel" autocomplete="tel" placeholder="(82) 99999-9999" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="customerAuthStreet" class="mb-1.5 block text-xs font-bold">Rua *</label>
+              <input id="customerAuthStreet" type="text" autocomplete="address-line1" placeholder="Nome da rua" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+            </div>
+            <div>
+              <label for="customerAuthHouseNumber" class="mb-1.5 block text-xs font-bold">Número *</label>
+              <input id="customerAuthHouseNumber" type="text" placeholder="Número da casa" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+            </div>
+          </div>
+          <div>
+            <label for="customerAuthComplement" class="mb-1.5 block text-xs font-bold">Complemento (opcional)</label>
+            <input id="customerAuthComplement" type="text" placeholder="Apartamento, bloco, referência" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+          </div>
         </div>
         <div class="mb-3">
           <label for="customerAuthEmail" class="mb-1.5 block text-xs font-bold">E-mail</label>
@@ -1661,11 +1729,11 @@
             </div>
             <div>
               <label for="customerProfileStreet" class="mb-1 block text-xs font-bold">Rua</label>
-              <input id="customerProfileStreet" type="text" autocomplete="address-line1" placeholder="Nome da rua" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3 py-2.5 text-sm" />
+              <input id="customerProfileStreet" type="text" autocomplete="address-line1" required placeholder="Nome da rua" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3 py-2.5 text-sm" />
             </div>
             <div>
               <label for="customerProfileHouseNumber" class="mb-1 block text-xs font-bold">Número</label>
-              <input id="customerProfileHouseNumber" type="text" autocomplete="address-line2" placeholder="Número da casa" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3 py-2.5 text-sm" />
+              <input id="customerProfileHouseNumber" type="text" autocomplete="address-line2" required placeholder="Número da casa" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3 py-2.5 text-sm" />
             </div>
             <div>
               <label for="customerProfileComplement" class="mb-1 block text-xs font-bold">Complemento</label>
@@ -2582,7 +2650,7 @@
       if (quantity) quantity.max = String(stock);
       const addButton = document.getElementById('productDetailAddButton');
       addButton.disabled = stock <= 0;
-      addButton.className = `mt-auto w-full rounded-lg py-3 text-sm font-bold sm:mt-6 ${stock <= 0 ? 'cursor-not-allowed bg-neutral-300 text-neutral-500' : 'bg-[var(--accent)] text-[var(--button-text)]'}`;
+      addButton.className = `mt-auto w-full rounded-lg py-3 text-sm font-bold sm:mt-6 ${stock <= 0 ? 'cursor-not-allowed bg-[var(--surface-soft)] text-[var(--muted)]' : 'bg-[var(--accent)] text-[var(--button-text)]'}`;
       addButton.onclick = () => addDetailToCart();
     }
 
@@ -2806,7 +2874,7 @@
       }
 
       updateCartUI();
-      showToast(`"${product.name}" (${size}, ${color}) adicionado!`);
+      showToast(`"${product.name}" adicionado ao carrinho! (${size}, ${color})`);
     }
 
     function changeQty(index, delta) {
@@ -3109,6 +3177,10 @@
     }
 
     function toggleAdmin(open) {
+      if (open && !wantsAdminAccess) {
+        window.location.assign(`${window.location.pathname}?admin`);
+        return;
+      }
       if (open && !isAdmin) {
         openAdminLogin();
         return;
@@ -3175,6 +3247,7 @@
       customerAuthMode = mode;
       const isLogin = mode === 'login';
       document.getElementById('customerNameField')?.classList.toggle('hidden', isLogin);
+      document.getElementById('customerSignupAddressFields')?.classList.toggle('hidden', isLogin);
       document.getElementById('customerResetButton')?.classList.toggle('hidden', !isLogin);
       document.getElementById('customerAuthSubmit').textContent = isLogin ? 'Entrar' : 'Criar conta';
       document.getElementById('customerLoginTab')?.classList.toggle('bg-[var(--surface)]', isLogin);
@@ -3182,6 +3255,9 @@
       document.getElementById('customerSignupTab')?.classList.toggle('bg-[var(--surface)]', !isLogin);
       document.getElementById('customerSignupTab')?.classList.toggle('text-[var(--accent)]', !isLogin);
       document.getElementById('customerAuthPassword').autocomplete = isLogin ? 'current-password' : 'new-password';
+      document.getElementById('customerAuthName').required = !isLogin;
+      document.getElementById('customerAuthStreet').required = !isLogin;
+      document.getElementById('customerAuthHouseNumber').required = !isLogin;
     }
 
     function openCustomerAccount() {
@@ -3202,6 +3278,12 @@
       const modal = document.getElementById('customerAccountModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+    }
+
+    function returnCustomerToHome(message) {
+      closeCustomerAccount();
+      showToast(message);
+      document.getElementById('inicio')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function showCustomerProfile() {
@@ -3259,8 +3341,8 @@
         feedback.className = 'text-xs font-bold text-rose-600';
       } else {
         customerUser = updated.user;
-        feedback.textContent = 'Dados de entrega salvos.';
-        feedback.className = 'text-xs font-bold text-emerald-700';
+        returnCustomerToHome('Dados de entrega salvos no seu perfil.');
+        return;
       }
       feedback.classList.remove('hidden');
     });
@@ -3309,15 +3391,22 @@
       const feedback = document.getElementById('customerAuthFeedback');
       let result;
       if (customerAuthMode === 'signup') {
-        if (!name) {
-          feedback.textContent = 'Informe seu nome.';
+        const signupData = {
+          name,
+          phone: document.getElementById('customerAuthPhone').value.trim(),
+          street: document.getElementById('customerAuthStreet').value.trim(),
+          houseNumber: document.getElementById('customerAuthHouseNumber').value.trim(),
+          complement: document.getElementById('customerAuthComplement').value.trim()
+        };
+        if (!signupData.name || !signupData.street || !signupData.houseNumber) {
+          feedback.textContent = 'Informe seu nome, rua e número da casa.';
           feedback.classList.remove('hidden');
           return;
         }
         result = await supabaseClient.auth.signUp({
           email,
           password,
-          options: { data: { name, phone: '', street: '', houseNumber: '', complement: '' } }
+          options: { data: signupData }
         });
       } else {
         result = await supabaseClient.auth.signInWithPassword({ email, password });
@@ -3329,9 +3418,24 @@
         feedback.classList.remove('hidden');
         return;
       }
-      customerUser = result.data.user || result.data.session?.user || null;
-      if (customerAuthMode === 'signup' && !customerUser) {
-        feedback.textContent = 'Conta criada. Confira seu e-mail para confirmar o cadastro.';
+      if (customerAuthMode === 'signup') {
+        if (!result.data.user) {
+          feedback.textContent = 'Não foi possível confirmar a criação da conta. Tente novamente.';
+          feedback.classList.remove('hidden');
+          return;
+        }
+        if (!result.data.session) {
+          customerUser = null;
+          returnCustomerToHome('Conta criada! Confira seu e-mail para confirmar o cadastro.');
+          return;
+        }
+        customerUser = result.data.session.user;
+        returnCustomerToHome('Cadastro concluído! Endereço salvo no seu perfil.');
+        return;
+      }
+      customerUser = result.data.session?.user || result.data.user || null;
+      if (!customerUser) {
+        feedback.textContent = 'Não foi possível entrar na conta. Tente novamente.';
         feedback.classList.remove('hidden');
         return;
       }
@@ -3445,7 +3549,10 @@
       if (wantsAdminAccess) {
         document.getElementById('adminButton')?.classList.remove('hidden');
       }
-      if (!supabaseClient) return;
+      if (!supabaseClient) {
+        if (wantsAdminAccess) openAdminLogin();
+        return;
+      }
       try {
         const { data, error } = await supabaseClient.auth.getSession();
         if (error) throw error;
@@ -3453,12 +3560,12 @@
           customerUser = data.session.user;
           isAdmin = await verifyAdminMembership();
         }
-        if (isAdmin) {
-          document.getElementById('adminButton')?.classList.remove('hidden');
-        }
+        if (wantsAdminAccess && isAdmin) toggleAdmin(true);
+        else if (wantsAdminAccess) openAdminLogin();
       } catch (error) {
         console.error('Erro ao restaurar sessão administrativa:', error);
         showToast('Não foi possível verificar o acesso administrativo.');
+        if (wantsAdminAccess) openAdminLogin();
       }
     }
 
