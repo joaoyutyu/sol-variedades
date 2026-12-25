@@ -1639,8 +1639,6 @@
                 </div>
               </div>
               <p class="mt-1 text-[10px] text-neutral-600">Escolha uma foto em cada posição. A foto 1 será a principal.</p>
-              <label for="adminImage" class="mb-1 mt-2 block text-xs font-bold">Ou informe URL da imagem</label>
-              <input id="adminImage" type="url" placeholder="https://..." class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
               <p class="mt-1 text-[10px] text-neutral-600">Ao excluir o produto, a foto enviada será removida do banco de arquivos.</p>
             </div>
             <p id="adminProductFeedback" class="hidden text-xs font-bold md:col-span-2"></p>
@@ -1675,17 +1673,28 @@
                 <button id="adminCouponToggle" type="button" onclick="toggleCouponActive()" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm font-bold"></button>
               </div>
             </div>
+            <p id="couponSaveFeedback" class="mt-2 hidden text-xs font-bold"></p>
             <button type="button" onclick="saveCouponSettings()" class="mt-3 rounded-full gold-gradient-bg px-5 py-2 text-sm font-bold text-onyx">Salvar cupom</button>
           </section>
           <section data-admin-section="banners" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
             <h3 class="font-serif text-lg font-bold">Banners do site</h3>
-            <p class="mt-1 text-xs text-neutral-600">Até 3 imagens. Tamanho recomendado: <strong>900 x 450 px</strong> (proporção 2:1). O banner passa automaticamente a cada 5 segundos.</p>
-            <div class="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-3">
-              <div class="space-y-2"><span class="block text-xs font-bold">Banner 1 · 900 × 450 px</span><input id="adminBanner1File" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner1Image" type="url" placeholder="Ou URL da imagem 1" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner1Link" placeholder="Link opcional" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
-              <div class="space-y-2"><span class="block text-xs font-bold">Banner 2 · 900 × 450 px</span><input id="adminBanner2File" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner2Image" type="url" placeholder="Ou URL da imagem 2" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner2Link" placeholder="Link opcional" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
-              <div class="space-y-2"><span class="block text-xs font-bold">Banner 3 · 900 × 450 px</span><input id="adminBanner3File" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner3Image" type="url" placeholder="Ou URL da imagem 3" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner3Link" placeholder="Link opcional" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
+            <p class="mt-1 text-xs text-neutral-600">Carrossel com até 3 imagens. Tamanho recomendado: <strong>900 x 450 px</strong> (proporção 2:1). Troca automática a cada 5 segundos.</p>
+            <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div class="space-y-2">
+                <span class="block text-xs font-bold">Imagem 1 · 900 × 450 px</span>
+                <input id="adminBanner1File" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
+              </div>
+              <div class="space-y-2">
+                <span class="block text-xs font-bold">Imagem 2 · 900 × 450 px</span>
+                <input id="adminBanner2File" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
+              </div>
+              <div class="space-y-2">
+                <span class="block text-xs font-bold">Imagem 3 · 900 × 450 px</span>
+                <input id="adminBanner3File" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
+              </div>
             </div>
-            <button type="button" onclick="saveBannerSettings()" class="mt-3 rounded-full gold-gradient-bg px-5 py-2 text-sm font-bold text-onyx">Salvar banners</button>
+            <p id="bannerSaveFeedback" class="mt-2 hidden text-xs font-bold"></p>
+            <button type="button" onclick="saveBannerSettings()" class="mt-3 rounded-full gold-gradient-bg px-5 py-2 text-sm font-bold text-onyx">Salvar carrossel</button>
           </section>
           <section data-admin-section="shipping" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
             <h3 class="font-serif text-lg font-bold">Frete</h3>
@@ -1703,6 +1712,7 @@
                 <button id="adminShippingToggle" type="button" onclick="toggleShippingActive()" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm font-bold"></button>
               </div>
             </div>
+            <p id="shippingSaveFeedback" class="mt-2 hidden text-xs font-bold"></p>
             <button type="button" onclick="saveShippingSettings()" class="mt-3 rounded-full gold-gradient-bg px-5 py-2 text-sm font-bold text-onyx">Salvar frete</button>
           </section>
           <section data-admin-section="products" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
@@ -2064,7 +2074,13 @@
         await saveStoreSetting('banners', updatedSettings);
         bannerSettings = updatedSettings;
         loadBannerSettings();
-        showToast('Banners salvos!');
+        const feedback = document.getElementById('bannerSaveFeedback');
+        if (feedback) {
+          feedback.textContent = 'Carrossel salvo com sucesso.';
+          feedback.className = 'mt-2 text-xs font-bold text-emerald-700';
+          feedback.classList.remove('hidden');
+        }
+        showToast('Carrossel salvo com sucesso!');
       } catch (error) {
         console.error('Erro ao salvar banners:', error);
         showToast('Não foi possível salvar os banners.');
@@ -2110,11 +2126,23 @@
       } catch (error) {
         console.error('Erro ao salvar configuração de frete:', error);
         showToast('Não foi possível salvar o frete. Confira sua conexão e permissão.');
+        const feedback = document.getElementById('shippingSaveFeedback');
+        if (feedback) {
+          feedback.textContent = 'Não foi possível salvar o frete.';
+          feedback.className = 'mt-2 text-xs font-bold text-rose-600';
+          feedback.classList.remove('hidden');
+        }
         return;
       }
       shippingSettings = updatedSettings;
       loadShippingSettings();
       updateCartUI();
+      const feedback = document.getElementById('shippingSaveFeedback');
+      if (feedback) {
+        feedback.textContent = 'Frete salvo com sucesso.';
+        feedback.className = 'mt-2 text-xs font-bold text-emerald-700';
+        feedback.classList.remove('hidden');
+      }
       showToast('Configuração de frete salva!');
     }
 
@@ -3353,7 +3381,6 @@
 
     document.getElementById('adminImage').addEventListener('input', (event) => {
       const url = event.target.value.trim();
-      if (url) renderAdminImagePreviews([url]);
       else if (![1, 2, 3].some((index) => {
         const inputId = index === 1 ? 'adminImageFile' : `adminImageFile${index}`;
         return document.getElementById(inputId)?.files?.length;
@@ -3398,8 +3425,7 @@
           productImages = await Promise.all(uploadedFiles.map((file) => uploadProductImage(file)));
           imageUrl = new URL(productImages[0]);
         } else {
-          imageUrl = new URL(document.getElementById('adminImage').value.trim());
-          productImages = [imageUrl.href];
+          throw new Error('Selecione pelo menos uma foto do produto.');
         }
       } catch (error) {
         showAdminProductFeedback(error.message || 'Informe uma URL de imagem válida ou envie uma foto.');
