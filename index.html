@@ -1052,13 +1052,14 @@
           </div>
 
           <button
+            id="desktopAccountButton"
             type="button"
             onclick="openCustomerAccount()"
             class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border gold-border bg-onyxLight text-gold transition hover:bg-cream md:flex"
             aria-label="Minha conta"
             title="Minha conta"
           >
-            <i class="fa-solid fa-user text-base"></i>
+            <i id="desktopAccountIcon" class="fa-solid fa-user text-base"></i>
           </button>
 
           <button
@@ -1640,20 +1641,13 @@
     <button type="button" onclick="toggleCart(true)" class="relative flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold">
       <i class="fa-solid fa-bag-shopping text-base"></i> Carrinho
     </button>
-    <button id="mobileAdminButton" type="button" onclick="toggleAdmin(true)" class="flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold">
+    <button id="mobileAccountButton" type="button" onclick="openCustomerAccount()" class="flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold">
+      <i class="fa-solid fa-user text-base"></i> Minha conta
+    </button>
+    <button id="mobileAdminButton" type="button" onclick="toggleAdmin(true)" class="hidden flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold">
       <i class="fa-solid fa-gear text-base"></i> Admin
     </button>
   </nav>
-
-  <!-- BOTÃO PAINEL ADMINISTRATIVO -->
-  <button
-    id="adminButton"
-    type="button"
-    onclick="toggleAdmin(true)"
-    class="hidden fixed bottom-5 left-5 z-[55] rounded-full bg-onyx border border-gold text-gold-light shadow-xl px-4 py-3 text-sm font-bold max-md:hidden"
-  >
-    <i class="fa-solid fa-gear mr-2"></i> Admin
-  </button>
 
   <div id="customerAccountModal" class="fixed inset-0 z-[96] hidden items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-4">
     <div class="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] shadow-2xl sm:rounded-2xl">
@@ -3533,11 +3527,20 @@
       }
 
       closeAdminLogin();
-      document.getElementById('adminButton').classList.remove('hidden');
       toggleAdmin(true);
     });
 
     const wantsAdminAccess = new URLSearchParams(window.location.search).has('admin') || window.location.hash === '#admin';
+    document.getElementById('mobileAccountButton')?.classList.toggle('hidden', wantsAdminAccess);
+    document.getElementById('mobileAdminButton')?.classList.toggle('hidden', !wantsAdminAccess);
+    const desktopAccountButton = document.getElementById('desktopAccountButton');
+    const desktopAccountIcon = document.getElementById('desktopAccountIcon');
+    if (wantsAdminAccess && desktopAccountButton && desktopAccountIcon) {
+      desktopAccountButton.setAttribute('aria-label', 'Admin');
+      desktopAccountButton.title = 'Admin';
+      desktopAccountButton.onclick = () => toggleAdmin(true);
+      desktopAccountIcon.className = 'fa-solid fa-gear text-base';
+    }
 
     async function restoreAdminSession() {
       const panel = document.getElementById('adminPanel');
@@ -3546,9 +3549,6 @@
       panel?.classList.remove('flex');
       loginModal?.classList.add('hidden');
       loginModal?.classList.remove('flex');
-      if (wantsAdminAccess) {
-        document.getElementById('adminButton')?.classList.remove('hidden');
-      }
       if (!supabaseClient) {
         if (wantsAdminAccess) openAdminLogin();
         return;
@@ -3578,7 +3578,6 @@
         return;
       }
       isAdmin = false;
-      document.getElementById('adminButton').classList.add('hidden');
       toggleAdmin(false);
       showToast('Sessão encerrada.');
     }
