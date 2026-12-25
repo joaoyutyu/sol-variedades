@@ -1572,30 +1572,8 @@
       </div>
       <div class="p-6 space-y-4">
         <p class="text-sm text-neutral-700">
-          Confira os detalhes e confirme seu pedido pelo <strong class="text-onyx">WhatsApp</strong> da SOL VARIEDADES:
+          Confira seu pedido, escolha a forma de pagamento e confirme pelo <strong class="text-onyx">WhatsApp</strong>. Os dados da sua conta serão enviados junto com o pedido.
         </p>
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label for="customerName" class="mb-1 block text-xs font-bold text-neutral-700">Nome do cliente</label>
-            <input id="customerName" type="text" required placeholder="Seu nome" class="w-full rounded-xl border border-gold/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50" />
-          </div>
-          <div>
-            <label for="customerHouseNumber" class="mb-1 block text-xs font-bold text-neutral-700">Número da casa</label>
-            <input id="customerHouseNumber" type="text" required placeholder="Número" class="w-full rounded-xl border border-gold/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50" />
-          </div>
-          <div class="sm:col-span-2">
-            <label for="customerStreet" class="mb-1 block text-xs font-bold text-neutral-700">Rua</label>
-            <input id="customerStreet" type="text" required placeholder="Nome da rua" class="w-full rounded-xl border border-gold/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50" />
-          </div>
-          <div>
-            <label for="customerComplement" class="mb-1 block text-xs font-bold text-neutral-700">Complemento</label>
-            <input id="customerComplement" type="text" placeholder="Apartamento, bloco, referência" class="w-full rounded-xl border border-gold/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50" />
-          </div>
-          <div>
-            <label for="customerPhone" class="mb-1 block text-xs font-bold text-neutral-700">Telefone / WhatsApp</label>
-            <input id="customerPhone" type="tel" autocomplete="tel" placeholder="(82) 99999-9999" class="w-full rounded-xl border border-gold/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50" />
-          </div>
-        </div>
         <div>
           <label class="block text-xs font-bold text-neutral-700 mb-2">Forma de pagamento:</label>
           <div class="grid grid-cols-3 gap-2">
@@ -1973,6 +1951,7 @@
     let isAdmin = false;
     let customerUser = null;
     let customerAuthMode = 'login';
+    let checkoutPendingAuthentication = false;
 
     // Catálogo com 12 produtos variados da SOL VARIEDADES
     let products = [
@@ -3013,9 +2992,22 @@
       document.getElementById('mobileMenu').classList.toggle('hidden');
     }
 
+    function requestCustomerLoginForCheckout() {
+      checkoutPendingAuthentication = true;
+      toggleCart(false);
+      openCustomerAccount();
+      const feedback = document.getElementById('customerAuthFeedback');
+      feedback.textContent = 'Entre na sua conta para continuar com o pedido.';
+      feedback.classList.remove('hidden');
+    }
+
     function finalizarPedido() {
       if (cart.length === 0) {
         showToast('Seu carrinho está vazio!');
+        return;
+      }
+      if (!customerUser) {
+        requestCustomerLoginForCheckout();
         return;
       }
 
@@ -3031,20 +3023,15 @@
       }
       summary += `\nFrete: ${shipping === 0 ? 'Grátis' : formatBRL(shipping)}`;
       summary += `\nTotal: ${formatBRL(total)}\nForma de pagamento: ${getSelectedPaymentMethod()}`;
-
-      updateOrderPaymentSummary(summary);
       const metadata = customerUser?.user_metadata || {};
-      const customerValues = {
-        customerName: metadata.name || customerUser?.email?.split('@')[0] || '',
-        customerPhone: metadata.phone || '',
-        customerStreet: metadata.street || '',
-        customerHouseNumber: metadata.houseNumber || '',
-        customerComplement: metadata.complement || ''
-      };
-      Object.entries(customerValues).forEach(([id, value]) => {
-        const input = document.getElementById(id);
-        if (input) input.value = value;
-      });
+      const customerDetails = [
+        `Cliente: ${metadata.name || customerUser.email?.split('@')[0] || '-'}`,
+        metadata.phone ? `Telefone/WhatsApp: ${metadata.phone}` : '',
+        metadata.street || metadata.houseNumber
+          ? `Endereço: ${metadata.street || '-'}, ${metadata.houseNumber || '-'}${metadata.complement ? ` - ${metadata.complement}` : ''}`
+          : ''
+      ].filter(Boolean).join('\n');
+      updateOrderPaymentSummary(`${summary}\n\n${customerDetails}`);
 
       toggleCart(false);
       const modal = document.getElementById('checkoutModal');
@@ -3075,37 +3062,14 @@
       document.getElementById('whatsappOrderLink').href = wpUrl;
     }
 
-    function updateCustomerSummary() {
-      const summaryText = document.getElementById('orderSummaryText');
-      const baseSummary = summaryText.textContent.replace(/\nCliente:.*$/s, '');
-      const name = document.getElementById('customerName').value.trim();
-      const street = document.getElementById('customerStreet').value.trim();
-      const houseNumber = document.getElementById('customerHouseNumber').value.trim();
-      const complement = document.getElementById('customerComplement').value.trim();
-      const phone = document.getElementById('customerPhone').value.trim();
-      const customerBlock = name || street || houseNumber || complement || phone
-        ? `\nCliente: ${name || '-'}${phone ? `\nTelefone/WhatsApp: ${phone}` : ''}\nRua: ${street || '-'}\nNúmero da casa: ${houseNumber || '-'}${complement ? `\nComplemento: ${complement}` : ''}`
-        : '';
-      const summary = baseSummary + customerBlock;
-      summaryText.textContent = summary;
-      const wpUrl = `https://wa.me/5582993869836?text=${encodeURIComponent(summary)}`;
-      document.getElementById('whatsappOrderLink').href = wpUrl;
-    }
-
-    ['customerName', 'customerStreet', 'customerHouseNumber', 'customerComplement', 'customerPhone'].forEach((id) => {
-      document.getElementById(id).addEventListener('input', updateCustomerSummary);
-    });
-
     function validateCustomerBeforeWhatsApp(event) {
-      const name = document.getElementById('customerName').value.trim();
-      const street = document.getElementById('customerStreet').value.trim();
-      const houseNumber = document.getElementById('customerHouseNumber').value.trim();
-      if (!name || !street || !houseNumber) {
+      if (!customerUser) {
         event.preventDefault();
-        showToast('Preencha nome, rua e número da casa.');
+        fecharModalPedido();
+        requestCustomerLoginForCheckout();
         return false;
       }
-      updateCustomerSummary();
+      updateSelectedPaymentMethod();
       cart = [];
       updateCartUI();
       renderProducts();
@@ -3269,9 +3233,18 @@
     }
 
     function closeCustomerAccount() {
+      checkoutPendingAuthentication = false;
       const modal = document.getElementById('customerAccountModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+    }
+
+    function continuePendingCheckout() {
+      if (!checkoutPendingAuthentication || !customerUser) return false;
+      checkoutPendingAuthentication = false;
+      closeCustomerAccount();
+      finalizarPedido();
+      return true;
     }
 
     function returnCustomerToHome(message) {
@@ -3424,6 +3397,7 @@
           return;
         }
         customerUser = result.data.session.user;
+        if (continuePendingCheckout()) return;
         returnCustomerToHome('Cadastro concluído! Endereço salvo no seu perfil.');
         return;
       }
@@ -3433,6 +3407,7 @@
         feedback.classList.remove('hidden');
         return;
       }
+      if (continuePendingCheckout()) return;
       showCustomerProfile();
     });
 
@@ -3549,23 +3524,17 @@
       panel?.classList.remove('flex');
       loginModal?.classList.add('hidden');
       loginModal?.classList.remove('flex');
-      if (!supabaseClient) {
-        if (wantsAdminAccess) openAdminLogin();
-        return;
-      }
+      if (!supabaseClient) return;
       try {
         const { data, error } = await supabaseClient.auth.getSession();
         if (error) throw error;
         if (data.session) {
           customerUser = data.session.user;
-          isAdmin = await verifyAdminMembership();
+          if (wantsAdminAccess) isAdmin = await verifyAdminMembership();
         }
-        if (wantsAdminAccess && isAdmin) toggleAdmin(true);
-        else if (wantsAdminAccess) openAdminLogin();
       } catch (error) {
         console.error('Erro ao restaurar sessão administrativa:', error);
-        showToast('Não foi possível verificar o acesso administrativo.');
-        if (wantsAdminAccess) openAdminLogin();
+        if (wantsAdminAccess) showToast('Não foi possível verificar o acesso administrativo.');
       }
     }
 
