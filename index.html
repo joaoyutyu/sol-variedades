@@ -1025,7 +1025,7 @@
   <div class="bg-[#12151B] border-b border-gold/20 text-xs sm:text-sm py-2 px-4 text-center text-champagne">
     <span class="inline-flex items-center gap-2 flex-wrap justify-center">
       <span id="topShippingMessage">Frete Grátis para compras acima de <strong id="topFreeShippingMinimum" class="text-gold-light">R$ 199,00</strong></span>
-      <span id="topCouponMessage" class="hidden">Use o cupom <strong id="topCouponName" class="px-2 py-0.5 rounded bg-gold/15 border border-gold/40 text-gold-light tracking-wider">SOL10</strong> e ganhe <span id="topCouponValue">10</span>% OFF!</span>
+      <span id="topCouponMessage" class="hidden">Use o cupom <strong id="topCouponName" class="px-2 py-0.5 rounded bg-gold/15 border border-gold/40 text-gold-light tracking-wider">SOL10</strong> e ganhe <span id="topCouponValue">10</span>% OFF<span id="topCouponScope"></span>!</span>
     </span>
   </div>
 
@@ -1937,7 +1937,7 @@
                   <div id="adminImagePreview3" class="aspect-square overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-soft)]"></div>
                 </div>
               </div>
-              <p class="mt-1 text-[10px] text-neutral-600">Escolha uma foto em cada posição. A foto 1 será a principal.</p>
+              <p class="mt-1 text-[10px] text-neutral-600">Em um produto novo, escolha pelo menos uma foto. Ao editar, as fotos atuais são mantidas se você não selecionar outras. A foto 1 será a principal.</p>
               <p class="mt-1 text-[10px] text-neutral-600">Ao excluir o produto, a foto enviada será removida do banco de arquivos.</p>
             </div>
             <p id="adminProductFeedback" class="hidden text-xs font-bold md:col-span-2"></p>
@@ -1958,10 +1958,16 @@
           </section>
           <section data-admin-section="coupon" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
             <h3 class="font-serif text-lg font-bold">Cupom de desconto</h3>
-            <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
               <div>
                 <label for="adminCouponName" class="mb-1 block text-xs font-bold">Nome do cupom</label>
                 <input id="adminCouponName" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm uppercase" />
+              </div>
+              <div>
+                <label for="adminCouponCategory" class="mb-1 block text-xs font-bold">Aplicação</label>
+                <select id="adminCouponCategory" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm">
+                  <option value="all">Toda a loja</option>
+                </select>
               </div>
               <div>
                 <label for="adminCouponValue" class="mb-1 block text-xs font-bold">Desconto (%)</label>
@@ -2269,7 +2275,11 @@
       if (maxUses !== null && (!Number.isSafeInteger(maxUses) || maxUses < 1 || maxUses > 2147483647)) {
         throw new Error('Limite de usos do cupom inválido.');
       }
-      couponSettings = { ...defaultCoupon, ...coupon, maxUses };
+      const category = coupon.category ?? defaultCoupon.category;
+      if (!isValidCouponCategory(category)) {
+        throw new Error('Categoria de cupom inválida.');
+      }
+      couponSettings = { ...defaultCoupon, ...coupon, maxUses, category };
       couponUsageStatusKnown = maxUses === null;
       shippingSettings = { ...defaultShipping, ...shipping };
       if (typeof banners === 'object' && !Array.isArray(banners) && Array.isArray(banners.items) && banners.items.length) {
@@ -2291,6 +2301,7 @@
     }
 
     const categories = ['Todos', 'Roupas', 'Calçados', 'Acessórios', 'Material Escolar', 'Variedades', 'Ofertas'];
+    const couponCategories = categories.filter((category) => category !== 'Todos' && category !== 'Ofertas');
     let activeCategory = 'Todos';
     let searchTerm = '';
     let selectedSizes = {};
@@ -2302,7 +2313,7 @@
     let couponUsePending = false;
     let couponUsageRefreshTimer = null;
     let couponStatusErrorNotified = false;
-    const defaultCoupon = { name: 'SOL10', value: 10, active: true, maxUses: null };
+    const defaultCoupon = { name: 'SOL10', value: 10, active: true, maxUses: null, category: 'all' };
     let couponSettings = { ...defaultCoupon };
 
     const defaultShipping = { value: 15, freeMinimum: 199, active: true };
@@ -2480,12 +2491,31 @@
       showToast('Configuração de frete salva!');
     }
 
+    function isValidCouponCategory(category) {
+      return category === 'all' || couponCategories.includes(category);
+    }
+
+    function getCouponScopeLabel() {
+      return couponSettings.category === 'all' ? 'toda a loja' : couponSettings.category;
+    }
+
     function loadCouponSettings() {
       const saved = couponSettings;
       const nameInput = document.getElementById('adminCouponName');
+      const categoryInput = document.getElementById('adminCouponCategory');
       const valueInput = document.getElementById('adminCouponValue');
       const maxUsesInput = document.getElementById('adminCouponMaxUses');
       if (nameInput) nameInput.value = saved.name;
+      if (categoryInput) {
+        categoryInput.innerHTML = '<option value="all">Toda a loja</option>';
+        couponCategories.forEach((category) => {
+          const option = document.createElement('option');
+          option.value = category;
+          option.textContent = category;
+          categoryInput.appendChild(option);
+        });
+        categoryInput.value = saved.category;
+      }
       if (valueInput) valueInput.value = saved.value;
       if (maxUsesInput) maxUsesInput.value = saved.maxUses ?? '';
       updateCouponPublicLabels();
@@ -2504,6 +2534,7 @@
       const cartCouponSection = document.getElementById('cartCouponSection');
       const topName = document.getElementById('topCouponName');
       const topValue = document.getElementById('topCouponValue');
+      const topScope = document.getElementById('topCouponScope');
       const hint = document.getElementById('cartCouponHint');
       const discountLabel = document.getElementById('cartCouponDiscountLabel');
       const usageStatus = document.getElementById('adminCouponUsageStatus');
@@ -2514,8 +2545,12 @@
       }
       if (topName) topName.textContent = couponSettings.name;
       if (topValue) topValue.textContent = couponSettings.value;
+      if (topScope) topScope.textContent = couponSettings.category === 'all' ? '' : ` em ${couponSettings.category}`;
       if (hint) hint.textContent = couponSettings.name;
-      if (discountLabel) discountLabel.textContent = `Desconto (${couponSettings.name} - ${couponSettings.value}%)`;
+      if (discountLabel) {
+        const scope = couponSettings.category === 'all' ? '' : ` em ${couponSettings.category}`;
+        discountLabel.textContent = `Desconto (${couponSettings.name} - ${couponSettings.value}%${scope})`;
+      }
       if (topMessage) topMessage.classList.toggle('hidden', !available);
       if (cartCouponSection) cartCouponSection.classList.toggle('hidden', !available);
       if (usageStatus) {
@@ -2546,6 +2581,7 @@
       if (!data || typeof data !== 'object' || Array.isArray(data) ||
           data.name !== couponSettings.name ||
           data.maxUses !== couponSettings.maxUses ||
+          (data.category ?? 'all') !== couponSettings.category ||
           typeof data.active !== 'boolean' ||
           !Number.isSafeInteger(data.usedCount)) {
         throw new Error('Resposta inválida ao consultar o limite do cupom.');
@@ -2578,11 +2614,16 @@
 
     async function saveCouponSettings() {
       const name = document.getElementById('adminCouponName').value.trim().toUpperCase();
+      const category = document.getElementById('adminCouponCategory').value;
       const value = Number(document.getElementById('adminCouponValue').value);
       const maxUsesText = document.getElementById('adminCouponMaxUses').value.trim();
       const maxUses = maxUsesText === '' ? null : Number(maxUsesText);
       if (!name) {
         showToast('Informe o nome do cupom.');
+        return;
+      }
+      if (!isValidCouponCategory(category)) {
+        showToast('Selecione uma categoria válida para o cupom.');
         return;
       }
       if (!Number.isFinite(value) || value < 0 || value > 100) {
@@ -2593,7 +2634,7 @@
         showToast('Informe uma quantidade inteira de usos maior que zero.');
         return;
       }
-      const updatedSettings = { ...couponSettings, name, value, maxUses };
+      const updatedSettings = { ...couponSettings, name, category, value, maxUses };
       try {
         await saveStoreSetting('coupon', updatedSettings);
       } catch (error) {
@@ -3041,6 +3082,7 @@
         cart.push({
           id: product.id,
           name: product.name,
+          category: product.category,
           price: product.price,
           image: product.image,
           size,
@@ -3074,6 +3116,15 @@
       updateCartUI();
     }
 
+    function getCouponEligibleSubtotal() {
+      return cart.reduce((subtotal, item) => {
+        if (couponSettings.category !== 'all' && item.category !== couponSettings.category) {
+          return subtotal;
+        }
+        return subtotal + item.price * item.qty;
+      }, 0);
+    }
+
     async function aplicarCupom() {
       const input = document.getElementById('couponInput');
       const msg = document.getElementById('couponMsg');
@@ -3091,9 +3142,14 @@
             appliedCoupon = null;
             msg.textContent = 'Este cupom promocional já esgotou.';
             msg.classList.add('text-rose-400');
+          } else if (couponSettings.category !== 'all' && getCouponEligibleSubtotal() <= 0) {
+            appliedCoupon = null;
+            msg.textContent = `Este cupom vale apenas para produtos da categoria ${couponSettings.category}.`;
+            msg.classList.add('text-rose-400');
           } else {
             appliedCoupon = couponSettings.name;
-            msg.textContent = `Cupom ${couponSettings.name} aplicado! ${couponSettings.value}% de desconto.`;
+            const scope = couponSettings.category === 'all' ? '' : ` nos produtos de ${couponSettings.category}`;
+            msg.textContent = `Cupom ${couponSettings.name} aplicado! ${couponSettings.value}% de desconto${scope}.`;
             msg.classList.add('text-emerald-400');
           }
         } catch (error) {
@@ -3112,8 +3168,9 @@
 
     function getCartTotals() {
       const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const eligibleSubtotal = getCouponEligibleSubtotal();
       const discount = appliedCoupon === couponSettings.name && isCouponAvailable()
-        ? subtotal * (couponSettings.value / 100)
+        ? eligibleSubtotal * (couponSettings.value / 100)
         : 0;
       const discountedSubtotal = subtotal - discount;
       const shipping = shippingSettings.active && discountedSubtotal < shippingSettings.freeMinimum
@@ -3270,7 +3327,8 @@
       });
       summary += `\nSubtotal: ${formatBRL(subtotal)}`;
       if (discount > 0) {
-        summary += `\nCupom ${couponSettings.name}: -${formatBRL(discount)}`;
+        const scope = couponSettings.category === 'all' ? '' : ` (${couponSettings.category})`;
+        summary += `\nCupom ${couponSettings.name}${scope}: -${formatBRL(discount)}`;
       }
       summary += `\nFrete: ${shipping === 0 ? 'Grátis' : formatBRL(shipping)}`;
       summary += `\nTotal: ${formatBRL(total)}\nForma de pagamento: ${getSelectedPaymentMethod()}`;
@@ -3323,7 +3381,8 @@
       updateSelectedPaymentMethod();
       if (appliedCoupon === couponSettings.name &&
           couponSettings.active &&
-          couponSettings.maxUses !== null) {
+          couponSettings.maxUses !== null &&
+          getCouponEligibleSubtotal() > 0) {
         event.preventDefault();
         if (couponUsePending) return false;
         const whatsappWindow = window.open('about:blank', '_blank');
@@ -3346,6 +3405,7 @@
       try {
         const { data, error } = await supabaseClient.rpc('consume_promotional_coupon_use', {
           p_coupon_name: couponSettings.name,
+          p_coupon_category: couponSettings.category,
         });
         if (error) throw error;
         if (!data || typeof data !== 'object' || Array.isArray(data) ||
@@ -3942,18 +4002,50 @@
 
     function renderAdminProducts() {
       const count = document.getElementById('adminProductCount');
+      const list = document.getElementById('adminProductsList');
       if (count) count.textContent = `${products.length} ${products.length === 1 ? 'produto' : 'produtos'}`;
-      document.getElementById('adminProductsList').innerHTML = products.map((product) => `
-        <div class="flex min-w-0 items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] p-3">
-          <img src="${escapeHtml(safeImageUrl(product.image))}" alt="" class="h-14 w-14 rounded-lg object-cover" onerror="this.src='https://placehold.co/100x100/F6E6D2/9A7221?text=SOL'" />
-          <div class="min-w-0 flex-1">
-            <p class="truncate text-sm font-bold">${escapeHtml(product.name)}</p>
-            <p class="text-xs text-neutral-600">${escapeHtml(product.category)} · ${formatBRL(product.price)} · Estoque: ${product.stock}</p>
-          </div>
-          <button type="button" onclick="editAdminProduct(${product.id})" class="rounded-lg border border-gold/40 px-2 py-1 text-xs font-bold">Editar</button>
-          <button type="button" onclick="deleteAdminProduct(${product.id})" class="rounded-lg border border-rose-300 px-2 py-1 text-xs font-bold text-rose-600">Excluir</button>
-        </div>
-      `).join('');
+      if (!products.length) {
+        list.innerHTML = '<p class="col-span-full rounded-xl border border-[var(--border)] p-4 text-sm text-[var(--muted)]">Nenhum produto cadastrado.</p>';
+        return;
+      }
+
+      const productsByCategory = new Map();
+      products.forEach((product) => {
+        const category = product.category || 'Sem categoria';
+        if (!productsByCategory.has(category)) productsByCategory.set(category, []);
+        productsByCategory.get(category).push(product);
+      });
+      const orderedCategories = [
+        ...categories.filter((category) => category !== 'Todos' && productsByCategory.has(category)),
+        ...[...productsByCategory.keys()].filter((category) =>
+          !categories.includes(category)
+        ),
+      ];
+
+      list.innerHTML = orderedCategories.map((category) => {
+        const categoryProducts = productsByCategory.get(category);
+        return `
+          <section class="col-span-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
+            <div class="mb-2 flex items-center justify-between border-b border-[var(--border)] pb-2">
+              <h4 class="text-sm font-bold">${escapeHtml(category)}</h4>
+              <span class="text-xs text-[var(--muted)]">${categoryProducts.length} ${categoryProducts.length === 1 ? 'produto' : 'produtos'}</span>
+            </div>
+            <div class="grid grid-cols-1 gap-2 xl:grid-cols-2">
+              ${categoryProducts.map((product) => `
+                <div class="flex min-w-0 items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] p-3">
+                  <img src="${escapeHtml(safeImageUrl(product.image))}" alt="" class="h-14 w-14 rounded-lg object-cover" onerror="this.src='https://placehold.co/100x100/F6E6D2/9A7221?text=SOL'" />
+                  <div class="min-w-0 flex-1">
+                    <p class="truncate text-sm font-bold">${escapeHtml(product.name)}</p>
+                    <p class="text-xs text-neutral-600">${formatBRL(product.price)} · Estoque: ${product.stock}</p>
+                  </div>
+                  <button type="button" onclick="editAdminProduct(${product.id})" class="rounded-lg border border-gold/40 px-2 py-1 text-xs font-bold">Editar</button>
+                  <button type="button" onclick="deleteAdminProduct(${product.id})" class="rounded-lg border border-rose-300 px-2 py-1 text-xs font-bold text-rose-600">Excluir</button>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
     }
 
     function editAdminProduct(id) {
@@ -4082,23 +4174,34 @@
         return;
       }
       const idValue = document.getElementById('adminProductId').value;
+      const previousProduct = idValue ? products.find((item) => item.id === Number(idValue)) : null;
       const category = document.getElementById('adminCategory').value;
       const oldPriceValue = document.getElementById('adminOldPrice').value;
       const sizes = document.getElementById('adminSizes').value.split(',').map((item) => item.trim()).filter(Boolean);
       const colors = parseColors(document.getElementById('adminColors').value);
       let imageUrl;
       let productImages = [];
-      const uploadedFiles = [1, 2, 3].map((index) => {
+      const selectedFiles = [1, 2, 3].map((index) => {
         const inputId = index === 1 ? 'adminImageFile' : `adminImageFile${index}`;
         return document.getElementById(inputId)?.files?.[0] || null;
-      }).filter(Boolean);
+      });
+      const uploadedFiles = selectedFiles.filter(Boolean);
+      const existingImages = previousProduct
+        ? (Array.isArray(previousProduct.images) && previousProduct.images.length
+          ? previousProduct.images.slice(0, 3)
+          : [previousProduct.image])
+        : [];
       try {
-        if (uploadedFiles.length) {
-          productImages = await Promise.all(uploadedFiles.map((file) => uploadProductImage(file)));
-          imageUrl = new URL(productImages[0]);
-        } else {
+        const uploadedImageUrls = await Promise.all(selectedFiles.map((file) =>
+          file ? uploadProductImage(file) : Promise.resolve(null)
+        ));
+        productImages = selectedFiles
+          .map((_, index) => uploadedImageUrls[index] || existingImages[index] || null)
+          .filter(Boolean);
+        if (!productImages.length) {
           throw new Error('Selecione pelo menos uma foto do produto.');
         }
+        imageUrl = new URL(productImages[0]);
       } catch (error) {
         showAdminProductFeedback(error.message || 'Selecione pelo menos uma foto do produto.');
         showToast(error.message || 'Informe uma URL de imagem válida ou envie uma foto.');
@@ -4146,7 +4249,6 @@
       };
 
       try {
-        const previousProduct = idValue ? products.find((item) => item.id === Number(idValue)) : null;
         let query = idValue
           ? supabaseClient.from('products').update(databaseProduct).eq('id', Number(idValue))
           : supabaseClient.from('products').insert(databaseProduct);
@@ -4162,8 +4264,13 @@
           if (!error) showToast('Produto salvo! Execute o SQL atualizado para habilitar várias fotos.');
         }
         if (error) throw error;
-        if (uploadedFiles.length && previousProduct && previousProduct.image !== imageUrl.href) {
-          await deleteProductImage(previousProduct.image);
+        if (uploadedFiles.length && previousProduct) {
+          const retainedImages = new Set(productImages);
+          const oldImages = [previousProduct.image, ...(previousProduct.images || [])]
+            .filter((url, index, list) => url && list.indexOf(url) === index);
+          for (const oldImage of oldImages) {
+            if (!retainedImages.has(oldImage)) await deleteProductImage(oldImage);
+          }
         }
         await loadProductsFromSupabase();
         renderStoreProducts();

@@ -82,7 +82,7 @@ grant usage, select on sequence public.products_id_seq to authenticated;
 
 insert into public.store_settings (key, value)
 values
-  ('coupon', '{"name":"SOL10","value":10,"active":true}'::jsonb),
+  ('coupon', '{"name":"SOL10","value":10,"active":true,"category":"all"}'::jsonb),
   ('shipping', '{"value":15,"freeMinimum":199,"active":true}'::jsonb),
   ('banners', '{"items":[{"image":"https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80","link":"#catalogo"}]}'::jsonb)
 on conflict (key) do nothing;
@@ -106,6 +106,7 @@ as $$
 declare
   v_coupon jsonb;
   v_name text;
+  v_category text;
   v_active boolean;
   v_max_uses integer;
   v_used_count integer := 0;
@@ -117,6 +118,7 @@ begin
   if v_coupon is null then
     return jsonb_build_object(
       'name', '',
+      'category', 'all',
       'active', false,
       'maxUses', null,
       'usedCount', 0,
@@ -126,6 +128,7 @@ begin
   end if;
 
   v_name := coalesce(v_coupon->>'name', '');
+  v_category := coalesce(v_coupon->>'category', 'all');
   v_active := coalesce((v_coupon->>'active')::boolean, false);
   v_max_uses := nullif(v_coupon->>'maxUses', '')::integer;
 
@@ -140,6 +143,7 @@ begin
 
   return jsonb_build_object(
     'name', v_name,
+    'category', v_category,
     'active', v_active,
     'maxUses', v_max_uses,
     'usedCount', v_used_count,
@@ -152,7 +156,12 @@ begin
 end;
 $$;
 
-create or replace function public.consume_promotional_coupon_use(p_coupon_name text)
+drop function if exists public.consume_promotional_coupon_use(text);
+
+create or replace function public.consume_promotional_coupon_use(
+  p_coupon_name text,
+  p_coupon_category text
+)
 returns jsonb
 language plpgsql
 security definer
@@ -161,6 +170,7 @@ as $$
 declare
   v_coupon jsonb;
   v_name text;
+  v_category text;
   v_active boolean;
   v_max_uses integer;
   v_used_count integer := 0;
@@ -179,10 +189,13 @@ begin
   end if;
 
   v_name := upper(btrim(coalesce(v_coupon->>'name', '')));
+  v_category := coalesce(v_coupon->>'category', 'all');
   v_active := coalesce((v_coupon->>'active')::boolean, false);
   v_max_uses := nullif(v_coupon->>'maxUses', '')::integer;
 
-  if not v_active or v_name = '' or v_name <> upper(btrim(coalesce(p_coupon_name, ''))) then
+  if not v_active or v_name = '' or
+     v_name <> upper(btrim(coalesce(p_coupon_name, ''))) or
+     v_category <> coalesce(p_coupon_category, 'all') then
     return jsonb_build_object('ok', false, 'reason', 'unavailable', 'usedCount', 0);
   end if;
 
@@ -237,8 +250,8 @@ $$;
 
 revoke all on function public.get_promotional_coupon_status() from public;
 grant execute on function public.get_promotional_coupon_status() to anon, authenticated;
-revoke all on function public.consume_promotional_coupon_use(text) from public;
-grant execute on function public.consume_promotional_coupon_use(text) to authenticated;
+revoke all on function public.consume_promotional_coupon_use(text, text) from public;
+grant execute on function public.consume_promotional_coupon_use(text, text) to authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
