@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>SOL VARIEDADES | Roupas, Calçados, Acessórios & Variedades</title>
+  <title>SOL VARIEDADES | Roupas, Calçados, Acessórios, Material Escolar & Variedades</title>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Playfair Display (Serif) & Plus Jakarta Sans (Sans) -->
@@ -698,7 +698,7 @@
       header [aria-label="Abrir menu"] {
         border: 0;
       }
-      header .md\:hidden.pb-3 {
+      header .xl\:hidden.pb-3 {
         padding-bottom: 0.5rem;
       }
       #searchInputMobile {
@@ -955,12 +955,12 @@
         padding: 0.75rem;
       }
     }
-    @media (min-width: 640px) and (max-width: 1023px) {
+    @media (min-width: 640px) and (max-width: 1279px) {
       body {
         padding-bottom: 3.75rem;
       }
     }
-    @media (max-width: 1023px) {
+    @media (max-width: 1279px) {
       #customerAccountModal {
         align-items: center !important;
         padding: 0 !important;
@@ -1024,9 +1024,7 @@
   <!-- Barra de aviso superior -->
   <div class="bg-[#12151B] border-b border-gold/20 text-xs sm:text-sm py-2 px-4 text-center text-champagne">
     <span class="inline-flex items-center gap-2 flex-wrap justify-center">
-      <i class="fa-solid fa-sun text-gold text-xs"></i>
       <span id="topShippingMessage">Frete Grátis para compras acima de <strong id="topFreeShippingMinimum" class="text-gold-light">R$ 199,00</strong></span>
-      <span class="hidden sm:inline text-gold/50">•</span>
       <span id="topCouponMessage">Use o cupom <strong id="topCouponName" class="px-2 py-0.5 rounded bg-gold/15 border border-gold/40 text-gold-light tracking-wider">SOL10</strong> e ganhe <span id="topCouponValue">10</span>% OFF!</span>
     </span>
   </div>
@@ -1086,11 +1084,12 @@
         </a>
 
         <!-- Menu de Navegação (Desktop) -->
-        <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-champagne/90">
+        <nav class="hidden xl:flex items-center gap-4 text-sm font-medium text-champagne/90">
           <a href="#inicio" class="hover:text-gold-light transition-colors">Início</a>
           <button type="button" onclick="filtrarPeloMenu('Roupas')" class="hover:text-gold-light transition-colors">Roupas</button>
           <button type="button" onclick="filtrarPeloMenu('Calçados')" class="hover:text-gold-light transition-colors">Calçados</button>
           <button type="button" onclick="filtrarPeloMenu('Acessórios')" class="hover:text-gold-light transition-colors">Acessórios</button>
+          <button type="button" onclick="filtrarPeloMenu('Material Escolar')" class="hover:text-gold-light transition-colors whitespace-nowrap">Material Escolar</button>
           <button type="button" onclick="filtrarPeloMenu('Ofertas')" class="text-gold-light hover:text-white transition-colors flex items-center gap-1.5">
             <i class="fa-solid fa-tag text-xs"></i> Ofertas
           </button>
@@ -1098,11 +1097,11 @@
 
         <!-- Busca & Carrinho -->
         <div class="flex items-center gap-3 flex-1 lg:flex-none justify-end">
-          <div class="relative hidden md:block w-60 lg:w-64">
+          <div class="relative hidden xl:block w-60 lg:w-64">
             <input
               id="searchInput"
               type="text"
-              placeholder="Buscar roupas, tênis, bolsas..."
+              placeholder="Buscar roupas, tênis, bolsas, material escolar..."
               class="w-full bg-onyxLight border gold-border rounded-full py-2 pl-4 pr-10 text-sm text-cream placeholder-champagne/50 focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition"
             />
             <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-gold text-sm pointer-events-none"></i>
@@ -1112,11 +1111,22 @@
             id="desktopAccountButton"
             type="button"
             onclick="openCustomerAccount()"
-            class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border gold-border bg-onyxLight text-gold transition hover:bg-cream md:flex"
+            class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border gold-border bg-onyxLight text-gold transition hover:bg-cream xl:flex"
             aria-label="Minha conta"
             title="Minha conta"
           >
             <i id="desktopAccountIcon" class="fa-solid fa-user text-base"></i>
+          </button>
+
+          <button
+            id="desktopHelpButton"
+            type="button"
+            onclick="openHelpModal()"
+            class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border gold-border bg-onyxLight text-gold transition hover:bg-cream xl:flex"
+            aria-label="Ajuda e dúvidas"
+            title="Ajuda e dúvidas"
+          >
+            <i class="fa-regular fa-circle-question text-base" aria-hidden="true"></i>
           </button>
 
           <button
@@ -1134,7 +1144,7 @@
           <button
             type="button"
             onclick="toggleCart(true)"
-            class="relative hidden lg:flex items-center gap-2 bg-onyxLight hover:bg-[#1e232b] border gold-border rounded-full px-4 py-2 text-champagne transition"
+            class="relative hidden xl:flex items-center gap-2 bg-onyxLight hover:bg-[#1e232b] border gold-border rounded-full px-4 py-2 text-champagne transition"
             aria-label="Abrir carrinho de compras"
           >
             <i class="fa-solid fa-bag-shopping text-gold text-base"></i>
@@ -1149,7 +1159,7 @@
           <button
             type="button"
             onclick="toggleMobileMenu()"
-            class="lg:hidden p-2 rounded-lg border gold-border text-gold hover:bg-onyxLight transition"
+            class="xl:hidden p-2 rounded-lg border gold-border text-gold hover:bg-onyxLight transition"
             aria-label="Abrir menu"
           >
             <i class="fa-solid fa-bars text-lg"></i>
@@ -1158,12 +1168,12 @@
       </div>
 
       <!-- Busca Mobile -->
-      <div class="md:hidden pb-3">
+      <div class="xl:hidden pb-3">
         <div class="relative w-full">
           <input
             id="searchInputMobile"
             type="text"
-            placeholder="Buscar roupas, calçados, acessórios..."
+              placeholder="Buscar roupas, calçados, acessórios, material escolar..."
             class="w-full bg-onyxLight border gold-border rounded-full py-2 pl-4 pr-10 text-sm text-cream placeholder-champagne/50 focus:outline-none focus:border-gold"
           />
           <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-gold text-sm pointer-events-none"></i>
@@ -1171,11 +1181,12 @@
       </div>
 
       <!-- Menu Mobile Dropdown -->
-      <div id="mobileMenu" class="hidden lg:hidden border-t gold-border py-3 space-y-1">
+      <div id="mobileMenu" class="hidden xl:hidden border-t gold-border py-3 space-y-1">
         <a href="#inicio" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-champagne hover:bg-onyxLight hover:text-gold-light">Início</a>
         <button type="button" onclick="filtrarPeloMenu('Roupas'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-champagne hover:bg-onyxLight hover:text-gold-light">Roupas</button>
         <button type="button" onclick="filtrarPeloMenu('Calçados'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-champagne hover:bg-onyxLight hover:text-gold-light">Calçados</button>
         <button type="button" onclick="filtrarPeloMenu('Acessórios'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-champagne hover:bg-onyxLight hover:text-gold-light">Acessórios</button>
+        <button type="button" onclick="filtrarPeloMenu('Material Escolar'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-champagne hover:bg-onyxLight hover:text-gold-light">Material Escolar</button>
         <button type="button" onclick="filtrarPeloMenu('Variedades'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-champagne hover:bg-onyxLight hover:text-gold-light">Variedades</button>
         <button type="button" onclick="filtrarPeloMenu('Ofertas'); toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-gold-light font-medium hover:bg-onyxLight">Ofertas Especiais</button>
       </div>
@@ -1198,7 +1209,7 @@
           </h1>
 
           <p class="text-champagne/80 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-            Descubra roupas femininas e masculinas, calçados confortáveis, acessórios sofisticados e variedades selecionadas com o brilho e a qualidade que você merece.
+            Descubra roupas, calçados, acessórios, material escolar e variedades selecionadas com o brilho e a qualidade que você merece.
           </p>
 
           <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
@@ -1407,7 +1418,7 @@
             </svg>
           </div>
           <p class="text-sm text-champagne/65 leading-relaxed">
-            Sua loja completa de roupas, calçados, acessórios e variedades para todas as ocasiões. Entregamos com carinho para todo o Brasil.
+          Sua loja completa de roupas, calçados, acessórios, material escolar e variedades para todas as ocasiões. Entregamos com carinho para todo o Brasil.
           </p>
         </div>
 
@@ -1419,6 +1430,7 @@
             <li><button type="button" onclick="filtrarPeloMenu('Roupas')" class="hover:text-gold-light transition">Roupas</button></li>
             <li><button type="button" onclick="filtrarPeloMenu('Calçados')" class="hover:text-gold-light transition">Calçados</button></li>
             <li><button type="button" onclick="filtrarPeloMenu('Acessórios')" class="hover:text-gold-light transition">Acessórios</button></li>
+            <li><button type="button" onclick="filtrarPeloMenu('Material Escolar')" class="hover:text-gold-light transition">Material Escolar</button></li>
             <li><button type="button" onclick="filtrarPeloMenu('Variedades')" class="hover:text-gold-light transition">Variedades</button></li>
           </ul>
         </div>
@@ -1665,13 +1677,44 @@
     </div>
   </div>
 
+  <div id="helpModal" class="fixed inset-0 z-[98] hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <section role="dialog" aria-modal="true" aria-labelledby="helpModalTitle" class="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] shadow-2xl">
+      <header class="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
+        <div>
+          <h2 id="helpModalTitle" class="font-serif text-xl font-bold">Ajuda e dúvidas</h2>
+          <p class="mt-1 text-xs text-[var(--muted)]">Informações rápidas sobre pedidos e trocas</p>
+        </div>
+        <button type="button" onclick="closeHelpModal()" class="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-lg" aria-label="Fechar ajuda">&times;</button>
+      </header>
+      <div class="space-y-4 p-5">
+        <section>
+          <h3 class="text-sm font-bold">Como faço uma troca?</h3>
+          <p class="mt-1 text-sm text-[var(--muted)]">O prazo informado para trocas é de até 30 dias após o recebimento. Fale com a loja pelo WhatsApp para receber orientações.</p>
+        </section>
+        <section>
+          <h3 class="text-sm font-bold">Como confirmo meu pedido?</h3>
+          <p class="mt-1 text-sm text-[var(--muted)]">Finalize pelo carrinho, escolha a forma de pagamento e envie a confirmação pelo WhatsApp.</p>
+        </section>
+        <section>
+          <h3 class="text-sm font-bold">Ainda tem dúvidas?</h3>
+          <p class="mt-1 text-sm text-[var(--muted)]">Nossa equipe atende pelo WhatsApp.</p>
+        </section>
+        <a href="https://wa.me/5582993869836?text=Ol%C3%A1%2C%20tenho%20uma%20d%C3%BAvida%20sobre%20a%20loja."
+           target="_blank" rel="noopener noreferrer"
+           class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700">
+          <i class="fa-brands fa-whatsapp text-lg" aria-hidden="true"></i> Falar pelo WhatsApp
+        </a>
+      </div>
+    </section>
+  </div>
+
   <!-- NAVEGAÇÃO INFERIOR MOBILE -->
-  <nav id="mobileBottomNav" class="fixed bottom-0 left-0 right-0 z-[45] grid grid-cols-4 border-t border-[#e5e2d9] bg-white px-2 py-1 text-[#6d6e66] shadow-[0_-2px_10px_rgba(38,39,32,0.08)] lg:hidden" aria-label="Navegação principal">
+  <nav id="mobileBottomNav" class="fixed bottom-0 left-0 right-0 z-[45] grid grid-cols-4 border-t border-[#e5e2d9] bg-white px-2 py-1 text-[#6d6e66] shadow-[0_-2px_10px_rgba(38,39,32,0.08)] xl:hidden" aria-label="Navegação principal">
     <a href="#inicio" class="flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold text-[#C99A3B]">
       <i class="fa-solid fa-house text-base"></i> Início
     </a>
-    <button type="button" onclick="document.getElementById('catalogo').scrollIntoView({behavior:'smooth'})" class="flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold">
-      <i class="fa-solid fa-border-all text-base"></i> Categorias
+    <button id="mobileHelpButton" type="button" onclick="openHelpModal()" class="flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold">
+      <i class="fa-regular fa-circle-question text-base" aria-hidden="true"></i> Ajuda
     </button>
     <button type="button" onclick="toggleCart(true)" class="relative flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold">
       <i class="fa-solid fa-bag-shopping text-base"></i> Carrinho
@@ -1868,7 +1911,7 @@
           <h3 id="adminFormTitle" class="mb-4 font-serif text-lg font-bold">Novo produto</h3>
           <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div><label class="mb-1 block text-xs font-bold">Nome</label><input id="adminName" required class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
-            <div><label class="mb-1 block text-xs font-bold">Categoria</label><select id="adminCategory" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm"><option>Roupas</option><option>Calçados</option><option>Acessórios</option><option>Variedades</option><option>Ofertas</option></select></div>
+            <div><label class="mb-1 block text-xs font-bold">Categoria</label><select id="adminCategory" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm"><option>Roupas</option><option>Calçados</option><option>Acessórios</option><option>Material Escolar</option><option>Variedades</option><option>Ofertas</option></select></div>
             <div class="grid grid-cols-2 gap-2">
               <div><label class="mb-1 block text-xs font-bold">Preço</label><input id="adminPrice" type="number" min="0" step="0.01" required class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
               <div><label class="mb-1 block text-xs font-bold">Preço antigo</label><input id="adminOldPrice" type="number" min="0" step="0.01" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
@@ -2237,7 +2280,7 @@
       if (error) throw error;
     }
 
-    const categories = ['Todos', 'Roupas', 'Calçados', 'Acessórios', 'Variedades', 'Ofertas'];
+    const categories = ['Todos', 'Roupas', 'Calçados', 'Acessórios', 'Material Escolar', 'Variedades', 'Ofertas'];
     let activeCategory = 'Todos';
     let searchTerm = '';
     let selectedSizes = {};
@@ -3049,6 +3092,18 @@
       document.getElementById('mobileMenu').classList.toggle('hidden');
     }
 
+    function openHelpModal() {
+      const modal = document.getElementById('helpModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeHelpModal() {
+      const modal = document.getElementById('helpModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     function requestCustomerLoginForCheckout() {
       checkoutPendingAuthentication = true;
       toggleCart(false);
@@ -3177,9 +3232,6 @@
       if (view === 'overview') renderAdminOverview();
       const activeButton = document.querySelector(`[data-admin-view="${view}"]`);
       activeButton?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-      if (view === 'product') {
-        document.getElementById('adminName')?.focus();
-      }
     }
 
     function renderAdminOverview() {
@@ -3218,7 +3270,6 @@
       const feedback = document.getElementById('adminLoginFeedback');
       feedback.textContent = '';
       feedback.classList.add('hidden');
-      document.getElementById('adminEmail').focus();
     }
 
     function togglePasswordVisibility(inputId, button) {
@@ -3227,7 +3278,6 @@
       const isPassword = input.type === 'password';
       input.type = isPassword ? 'text' : 'password';
       button.textContent = isPassword ? 'Ocultar' : 'Mostrar';
-      input.focus();
     }
 
     function getPasswordRecoveryOptions(currentUrl = window.location.href) {
@@ -3253,7 +3303,6 @@
           feedback.textContent = 'Informe seu e-mail para receber o link de redefinição.';
           feedback.classList.remove('hidden');
         }
-        document.getElementById('adminEmail')?.focus();
         return;
       }
       const { error } = await supabaseClient.auth.resetPasswordForEmail(
@@ -3296,7 +3345,6 @@
         document.getElementById('customerAuthForm').classList.remove('hidden');
         document.getElementById('customerProfile').classList.add('hidden');
         setCustomerAuthMode('login');
-        document.getElementById('customerAuthEmail')?.focus();
       }
     }
 
@@ -3486,7 +3534,6 @@
       const modal = document.getElementById('passwordRecoveryModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      document.getElementById('recoveryPassword')?.focus();
     }
 
     function closePasswordRecovery() {
