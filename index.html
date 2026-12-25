@@ -2219,6 +2219,12 @@
         await saveStoreSetting('coupon', updatedSettings);
       } catch (error) {
         console.error('Erro ao salvar configuração de cupom:', error);
+        const feedback = document.getElementById('couponSaveFeedback');
+        if (feedback) {
+          feedback.textContent = 'Não foi possível salvar o cupom.';
+          feedback.className = 'mt-2 text-xs font-bold text-rose-600';
+          feedback.classList.remove('hidden');
+        }
         showToast('Não foi possível salvar o cupom. Confira sua conexão e permissão.');
         return;
       }
@@ -2226,6 +2232,12 @@
       appliedCoupon = null;
       updateCouponPublicLabels();
       updateCartUI();
+      const feedback = document.getElementById('couponSaveFeedback');
+      if (feedback) {
+        feedback.textContent = 'Cupom salvo com sucesso.';
+        feedback.className = 'mt-2 text-xs font-bold text-emerald-700';
+        feedback.classList.remove('hidden');
+      }
       showToast('Configuração do cupom salva!');
     }
 
@@ -3306,15 +3318,14 @@
       document.getElementById('adminOldPrice').value = product.oldPrice || '';
       document.getElementById('adminSizes').value = product.sizes.join(', ');
       document.getElementById('adminColors').value = product.colors.map((color) => `${color.name}:${String(Number(color.stock || 0)).padStart(2, '0')}`).join(', ');
-      document.getElementById('adminImage').value = product.image;
       [1, 2, 3].forEach((index) => {
         const inputId = index === 1 ? 'adminImageFile' : `adminImageFile${index}`;
         if (document.getElementById(inputId)) document.getElementById(inputId).value = '';
       });
       const existingImages = Array.isArray(product.images) && product.images.length ? product.images : [product.image];
-      existingImages.slice(0, 3).forEach((url, index) => renderAdminImagePreview(index + 1, url));
-      renderAdminImagePreviews(existingImages);
-      renderAdminImagePreviews([]);
+      for (let index = 1; index <= 3; index += 1) {
+        renderAdminImagePreview(index, existingImages[index - 1] || null);
+      }
     }
 
     function getStorageObjectPath(imageUrl) {
