@@ -1025,7 +1025,7 @@
   <div class="bg-[#12151B] border-b border-gold/20 text-xs sm:text-sm py-2 px-4 text-center text-champagne">
     <span class="inline-flex items-center gap-2 flex-wrap justify-center">
       <span id="topShippingMessage">Frete Grátis para compras acima de <strong id="topFreeShippingMinimum" class="text-gold-light">R$ 199,00</strong></span>
-      <span id="topCouponMessage">Use o cupom <strong id="topCouponName" class="px-2 py-0.5 rounded bg-gold/15 border border-gold/40 text-gold-light tracking-wider">SOL10</strong> e ganhe <span id="topCouponValue">10</span>% OFF!</span>
+      <span id="topCouponMessage" class="hidden">Use o cupom <strong id="topCouponName" class="px-2 py-0.5 rounded bg-gold/15 border border-gold/40 text-gold-light tracking-wider">SOL10</strong> e ganhe <span id="topCouponValue">10</span>% OFF!</span>
     </span>
   </div>
 
@@ -1518,7 +1518,7 @@
     <!-- Rodapé do Carrinho -->
     <div class="p-6 border-t gold-border bg-onyxLight space-y-4">
       <!-- Cupom de desconto -->
-      <div>
+      <div id="cartCouponSection" class="hidden">
         <label for="couponInput" class="block text-xs text-champagne/75 mb-1.5">Cupom de desconto (tente <strong id="cartCouponHint" class="text-gold-light">SOL10</strong>)</label>
         <div class="flex gap-2">
           <input
@@ -1677,8 +1677,8 @@
     </div>
   </div>
 
-  <div id="helpModal" class="fixed inset-0 z-[98] hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <section role="dialog" aria-modal="true" aria-labelledby="helpModalTitle" class="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] shadow-2xl">
+  <div id="helpModal" class="fixed inset-0 z-[98] hidden items-center justify-center bg-black/75 p-0 backdrop-blur-sm xl:p-4">
+    <section role="dialog" aria-modal="true" aria-labelledby="helpModalTitle" class="h-full max-h-none w-full max-w-none overflow-y-auto rounded-none border-0 bg-[var(--surface)] text-[var(--ink)] shadow-2xl xl:h-auto xl:max-h-[90dvh] xl:max-w-lg xl:rounded-2xl xl:border">
       <header class="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
         <div>
           <h2 id="helpModalTitle" class="font-serif text-xl font-bold">Ajuda e dúvidas</h2>
@@ -1958,7 +1958,7 @@
           </section>
           <section data-admin-section="coupon" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
             <h3 class="font-serif text-lg font-bold">Cupom de desconto</h3>
-            <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <div>
                 <label for="adminCouponName" class="mb-1 block text-xs font-bold">Nome do cupom</label>
                 <input id="adminCouponName" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm uppercase" />
@@ -1968,10 +1968,15 @@
                 <input id="adminCouponValue" type="number" min="0" max="100" step="0.1" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
               </div>
               <div>
+                <label for="adminCouponMaxUses" class="mb-1 block text-xs font-bold">Limite de usos</label>
+                <input id="adminCouponMaxUses" type="number" min="1" max="2147483647" step="1" placeholder="Sem limite" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
+              </div>
+              <div>
                 <label class="mb-1 block text-xs font-bold">Status</label>
                 <button id="adminCouponToggle" type="button" onclick="toggleCouponActive()" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm font-bold"></button>
               </div>
             </div>
+            <p id="adminCouponUsageStatus" class="mt-2 text-xs text-[var(--muted)]"></p>
             <p id="couponSaveFeedback" class="mt-2 hidden text-xs font-bold"></p>
             <button type="button" onclick="saveCouponSettings()" class="mt-3 rounded-full gold-gradient-bg px-5 py-2 text-sm font-bold text-onyx">Salvar cupom</button>
           </section>
@@ -2260,7 +2265,12 @@
           typeof shipping !== 'object' || Array.isArray(shipping)) {
         throw new Error('Configuração inválida recebida do banco de dados.');
       }
-      couponSettings = { ...defaultCoupon, ...coupon };
+      const maxUses = coupon.maxUses == null ? null : Number(coupon.maxUses);
+      if (maxUses !== null && (!Number.isSafeInteger(maxUses) || maxUses < 1 || maxUses > 2147483647)) {
+        throw new Error('Limite de usos do cupom inválido.');
+      }
+      couponSettings = { ...defaultCoupon, ...coupon, maxUses };
+      couponUsageStatusKnown = maxUses === null;
       shippingSettings = { ...defaultShipping, ...shipping };
       if (typeof banners === 'object' && !Array.isArray(banners) && Array.isArray(banners.items) && banners.items.length) {
         bannerSettings = { ...defaultBanners, ...banners, items: banners.items.slice(0, 3) };
@@ -2287,7 +2297,12 @@
     let selectedColors = {};
     let cart = [];
     let appliedCoupon = null;
-    const defaultCoupon = { name: 'SOL10', value: 10, active: true };
+    let couponUsageCount = 0;
+    let couponUsageStatusKnown = true;
+    let couponUsePending = false;
+    let couponUsageRefreshTimer = null;
+    let couponStatusErrorNotified = false;
+    const defaultCoupon = { name: 'SOL10', value: 10, active: true, maxUses: null };
     let couponSettings = { ...defaultCoupon };
 
     const defaultShipping = { value: 15, freeMinimum: 199, active: true };
@@ -2469,23 +2484,80 @@
       const saved = couponSettings;
       const nameInput = document.getElementById('adminCouponName');
       const valueInput = document.getElementById('adminCouponValue');
+      const maxUsesInput = document.getElementById('adminCouponMaxUses');
       if (nameInput) nameInput.value = saved.name;
       if (valueInput) valueInput.value = saved.value;
+      if (maxUsesInput) maxUsesInput.value = saved.maxUses ?? '';
       updateCouponPublicLabels();
       updateCouponToggleButton();
     }
 
+    function isCouponAvailable() {
+      return couponSettings.active && (
+        couponSettings.maxUses === null ||
+        (couponUsageStatusKnown && couponUsageCount < couponSettings.maxUses)
+      );
+    }
+
     function updateCouponPublicLabels() {
       const topMessage = document.getElementById('topCouponMessage');
+      const cartCouponSection = document.getElementById('cartCouponSection');
       const topName = document.getElementById('topCouponName');
       const topValue = document.getElementById('topCouponValue');
       const hint = document.getElementById('cartCouponHint');
       const discountLabel = document.getElementById('cartCouponDiscountLabel');
+      const usageStatus = document.getElementById('adminCouponUsageStatus');
+      const available = isCouponAvailable();
+      if (!couponSettings.active ||
+          (couponSettings.maxUses !== null && couponUsageStatusKnown && couponUsageCount >= couponSettings.maxUses)) {
+        appliedCoupon = null;
+      }
       if (topName) topName.textContent = couponSettings.name;
       if (topValue) topValue.textContent = couponSettings.value;
       if (hint) hint.textContent = couponSettings.name;
       if (discountLabel) discountLabel.textContent = `Desconto (${couponSettings.name} - ${couponSettings.value}%)`;
-      if (topMessage) topMessage.classList.toggle('hidden', !couponSettings.active);
+      if (topMessage) topMessage.classList.toggle('hidden', !available);
+      if (cartCouponSection) cartCouponSection.classList.toggle('hidden', !available);
+      if (usageStatus) {
+        if (couponSettings.maxUses === null) {
+          usageStatus.textContent = 'Este cupom não tem limite de usos.';
+        } else if (couponUsageStatusKnown) {
+          const remaining = Math.max(couponSettings.maxUses - couponUsageCount, 0);
+          usageStatus.textContent = `Usados: ${couponUsageCount} de ${couponSettings.maxUses} · Restantes: ${remaining}.`;
+        } else {
+          usageStatus.textContent = 'Não foi possível confirmar o limite de usos.';
+        }
+      }
+    }
+
+    async function refreshCouponUsageStatus() {
+      if (couponSettings.maxUses === null) {
+        couponUsageStatusKnown = true;
+        couponStatusErrorNotified = false;
+        updateCouponPublicLabels();
+        return true;
+      }
+      if (!supabaseClient) {
+        throw new Error('Supabase indisponível para consultar o limite do cupom.');
+      }
+
+      const { data, error } = await supabaseClient.rpc('get_promotional_coupon_status');
+      if (error) throw error;
+      if (!data || typeof data !== 'object' || Array.isArray(data) ||
+          data.name !== couponSettings.name ||
+          data.maxUses !== couponSettings.maxUses ||
+          typeof data.active !== 'boolean' ||
+          !Number.isSafeInteger(data.usedCount)) {
+        throw new Error('Resposta inválida ao consultar o limite do cupom.');
+      }
+
+      couponUsageCount = data.usedCount;
+      couponUsageStatusKnown = true;
+      couponStatusErrorNotified = false;
+      couponSettings.active = data.active;
+      updateCouponPublicLabels();
+      updateCartUI();
+      return isCouponAvailable();
     }
 
     function updateCouponToggleButton() {
@@ -2501,11 +2573,14 @@
       couponSettings.active = !couponSettings.active;
       updateCouponToggleButton();
       updateCouponPublicLabels();
+      updateCartUI();
     }
 
     async function saveCouponSettings() {
       const name = document.getElementById('adminCouponName').value.trim().toUpperCase();
       const value = Number(document.getElementById('adminCouponValue').value);
+      const maxUsesText = document.getElementById('adminCouponMaxUses').value.trim();
+      const maxUses = maxUsesText === '' ? null : Number(maxUsesText);
       if (!name) {
         showToast('Informe o nome do cupom.');
         return;
@@ -2514,7 +2589,11 @@
         showToast('Informe um percentual entre 0 e 100.');
         return;
       }
-      const updatedSettings = { ...couponSettings, name, value };
+      if (maxUses !== null && (!Number.isSafeInteger(maxUses) || maxUses < 1 || maxUses > 2147483647)) {
+        showToast('Informe uma quantidade inteira de usos maior que zero.');
+        return;
+      }
+      const updatedSettings = { ...couponSettings, name, value, maxUses };
       try {
         await saveStoreSetting('coupon', updatedSettings);
       } catch (error) {
@@ -2530,8 +2609,32 @@
       }
       couponSettings = updatedSettings;
       appliedCoupon = null;
+      couponUsageStatusKnown = maxUses === null;
+      if (maxUses === null) {
+        couponUsageCount = 0;
+        couponStatusErrorNotified = false;
+        if (couponUsageRefreshTimer !== null) {
+          window.clearInterval(couponUsageRefreshTimer);
+          couponUsageRefreshTimer = null;
+        }
+      }
       updateCouponPublicLabels();
       updateCartUI();
+      if (maxUses !== null) {
+        try {
+          await refreshCouponUsageStatus();
+        } catch (error) {
+          console.error('Erro ao consultar limite de uso do cupom:', error);
+          const feedback = document.getElementById('couponSaveFeedback');
+          if (feedback) {
+            feedback.textContent = 'Cupom salvo, mas não foi possível confirmar o limite. Execute o SQL atualizado do Supabase.';
+            feedback.className = 'mt-2 text-xs font-bold text-rose-600';
+            feedback.classList.remove('hidden');
+          }
+          showToast('Cupom salvo, mas não foi possível confirmar seu limite.');
+          return;
+        }
+      }
       const feedback = document.getElementById('couponSaveFeedback');
       if (feedback) {
         feedback.textContent = 'Cupom salvo com sucesso.';
@@ -2971,7 +3074,7 @@
       updateCartUI();
     }
 
-    function aplicarCupom() {
+    async function aplicarCupom() {
       const input = document.getElementById('couponInput');
       const msg = document.getElementById('couponMsg');
       const code = input.value.trim().toUpperCase();
@@ -2982,9 +3085,23 @@
         msg.textContent = 'Cupons estão desativados no momento.';
         msg.classList.add('text-rose-400');
       } else if (code === couponSettings.name) {
-        appliedCoupon = couponSettings.name;
-        msg.textContent = `Cupom ${couponSettings.name} aplicado! ${couponSettings.value}% de desconto.`;
-        msg.classList.add('text-emerald-400');
+        try {
+          const available = await refreshCouponUsageStatus();
+          if (!available) {
+            appliedCoupon = null;
+            msg.textContent = 'Este cupom promocional já esgotou.';
+            msg.classList.add('text-rose-400');
+          } else {
+            appliedCoupon = couponSettings.name;
+            msg.textContent = `Cupom ${couponSettings.name} aplicado! ${couponSettings.value}% de desconto.`;
+            msg.classList.add('text-emerald-400');
+          }
+        } catch (error) {
+          console.error('Erro ao verificar disponibilidade do cupom:', error);
+          appliedCoupon = null;
+          msg.textContent = 'Não foi possível verificar o limite do cupom. Tente novamente.';
+          msg.classList.add('text-rose-400');
+        }
       } else {
         appliedCoupon = null;
         msg.textContent = 'Cupom inválido.';
@@ -2995,7 +3112,7 @@
 
     function getCartTotals() {
       const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
-      const discount = appliedCoupon === couponSettings.name && couponSettings.active
+      const discount = appliedCoupon === couponSettings.name && isCouponAvailable()
         ? subtotal * (couponSettings.value / 100)
         : 0;
       const discountedSubtotal = subtotal - discount;
@@ -3082,10 +3199,32 @@
       if (open) {
         overlay.classList.remove('hidden');
         drawer.classList.remove('translate-x-full');
+        if (couponSettings.maxUses !== null) {
+          refreshCouponAvailabilityWithFeedback();
+          if (couponUsageRefreshTimer !== null) window.clearInterval(couponUsageRefreshTimer);
+          couponUsageRefreshTimer = window.setInterval(refreshCouponAvailabilityWithFeedback, 15000);
+        }
       } else {
         overlay.classList.add('hidden');
         drawer.classList.add('translate-x-full');
+        if (couponUsageRefreshTimer !== null) {
+          window.clearInterval(couponUsageRefreshTimer);
+          couponUsageRefreshTimer = null;
+        }
       }
+    }
+
+    function refreshCouponAvailabilityWithFeedback() {
+      refreshCouponUsageStatus().catch((error) => {
+        console.error('Erro ao atualizar disponibilidade do cupom:', error);
+        couponUsageStatusKnown = false;
+        updateCouponPublicLabels();
+        updateCartUI();
+        if (!couponStatusErrorNotified) {
+          showToast('Não foi possível verificar o limite do cupom.');
+          couponStatusErrorNotified = true;
+        }
+      });
     }
 
     function toggleMobileMenu() {
@@ -3182,10 +3321,70 @@
         return false;
       }
       updateSelectedPaymentMethod();
+      if (appliedCoupon === couponSettings.name &&
+          couponSettings.active &&
+          couponSettings.maxUses !== null) {
+        event.preventDefault();
+        if (couponUsePending) return false;
+        const whatsappWindow = window.open('about:blank', '_blank');
+        if (!whatsappWindow) {
+          showToast('Permita a abertura de uma nova aba para confirmar o pedido.');
+          return false;
+        }
+        couponUsePending = true;
+        confirmPromotionalCouponUse(whatsappWindow);
+        return false;
+      }
       cart = [];
       updateCartUI();
       renderProducts();
       return true;
+    }
+
+    async function confirmPromotionalCouponUse(whatsappWindow) {
+      const whatsappUrl = document.getElementById('whatsappOrderLink').href;
+      try {
+        const { data, error } = await supabaseClient.rpc('consume_promotional_coupon_use', {
+          p_coupon_name: couponSettings.name,
+        });
+        if (error) throw error;
+        if (!data || typeof data !== 'object' || Array.isArray(data) ||
+            typeof data.ok !== 'boolean' ||
+            !Number.isSafeInteger(data.usedCount)) {
+          throw new Error('Resposta inválida ao confirmar o cupom promocional.');
+        }
+
+        if (!data.ok) {
+          whatsappWindow.close();
+          if (data.reason === 'limit_reached') {
+            couponUsageCount = Math.max(data.usedCount, couponSettings.maxUses);
+            couponUsageStatusKnown = true;
+          } else {
+            couponUsageStatusKnown = false;
+          }
+          updateCouponPublicLabels();
+          updateCartUI();
+          document.getElementById('checkoutModal').classList.add('hidden');
+          document.getElementById('checkoutModal').classList.remove('flex');
+          toggleCart(true);
+          showToast('Os cupons promocionais acabaram ou foram alterados. Confira o carrinho e confirme novamente.');
+          return;
+        }
+
+        couponUsageCount = data.usedCount;
+        couponUsageStatusKnown = true;
+        updateCouponPublicLabels();
+        whatsappWindow.location.href = whatsappUrl;
+        cart = [];
+        updateCartUI();
+        renderProducts();
+      } catch (error) {
+        console.error('Erro ao confirmar uso do cupom promocional:', error);
+        whatsappWindow.close();
+        showToast('Não foi possível confirmar o uso do cupom. Tente novamente.');
+      } finally {
+        couponUsePending = false;
+      }
     }
 
     document.querySelectorAll('.payment-option').forEach((option) => {
@@ -3230,6 +3429,9 @@
         button.classList.toggle('active', button.dataset.adminView === view);
       });
       if (view === 'overview') renderAdminOverview();
+      if (view === 'coupon' && couponSettings.maxUses !== null) {
+        refreshCouponAvailabilityWithFeedback();
+      }
       const activeButton = document.querySelector(`[data-admin-view="${view}"]`);
       activeButton?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
     }
@@ -3239,7 +3441,13 @@
       const couponStatus = document.getElementById('overviewCouponStatus');
       const shippingStatus = document.getElementById('overviewShippingStatus');
       if (productCount) productCount.textContent = products.length;
-      if (couponStatus) couponStatus.textContent = couponSettings.active ? 'Ativo' : 'Inativo';
+      if (couponStatus) {
+        couponStatus.textContent = isCouponAvailable()
+          ? 'Ativo'
+          : couponSettings.active && couponUsageStatusKnown && couponSettings.maxUses !== null
+            ? 'Esgotado'
+            : 'Inativo';
+      }
       if (shippingStatus) shippingStatus.textContent = shippingSettings.active ? 'Ativo' : 'Inativo';
     }
 
@@ -3997,6 +4205,16 @@
         }
       }
 
+      if (couponSettings.maxUses !== null) {
+        try {
+          await refreshCouponUsageStatus();
+        } catch (error) {
+          console.error('Erro ao carregar limite de uso do cupom:', error);
+          couponUsageStatusKnown = false;
+          updateCouponPublicLabels();
+          showToast('Não foi possível verificar o limite do cupom. Execute o SQL atualizado do Supabase.');
+        }
+      }
       loadCouponSettings();
       loadShippingSettings();
       loadBannerSettings();

@@ -87,6 +87,159 @@ values
   ('banners', '{"items":[{"image":"https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80","link":"#catalogo"}]}'::jsonb)
 on conflict (key) do nothing;
 
+create table if not exists public.coupon_usage (
+  coupon_name text primary key,
+  used_count integer not null default 0 check (used_count >= 0),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.coupon_usage enable row level security;
+revoke all on table public.coupon_usage from public, anon, authenticated;
+
+create or replace function public.get_promotional_coupon_status()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_coupon jsonb;
+  v_name text;
+  v_active boolean;
+  v_max_uses integer;
+  v_used_count integer := 0;
+begin
+  select value into v_coupon
+  from public.store_settings
+  where key = 'coupon';
+
+  if v_coupon is null then
+    return jsonb_build_object(
+      'name', '',
+      'active', false,
+      'maxUses', null,
+      'usedCount', 0,
+      'remainingUses', 0,
+      'available', false
+    );
+  end if;
+
+  v_name := coalesce(v_coupon->>'name', '');
+  v_active := coalesce((v_coupon->>'active')::boolean, false);
+  v_max_uses := nullif(v_coupon->>'maxUses', '')::integer;
+
+  if v_name <> '' then
+    select coalesce((
+      select used_count
+      from public.coupon_usage
+      where coupon_name = upper(btrim(v_name))
+    ), 0)
+    into v_used_count;
+  end if;
+
+  return jsonb_build_object(
+    'name', v_name,
+    'active', v_active,
+    'maxUses', v_max_uses,
+    'usedCount', v_used_count,
+    'remainingUses', case
+      when v_max_uses is null then null
+      else greatest(v_max_uses - v_used_count, 0)
+    end,
+    'available', v_active and (v_max_uses is null or v_used_count < v_max_uses)
+  );
+end;
+$$;
+
+create or replace function public.consume_promotional_coupon_use(p_coupon_name text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_coupon jsonb;
+  v_name text;
+  v_active boolean;
+  v_max_uses integer;
+  v_used_count integer := 0;
+begin
+  if auth.uid() is null then
+    return jsonb_build_object('ok', false, 'reason', 'not_authenticated', 'usedCount', 0);
+  end if;
+
+  select value into v_coupon
+  from public.store_settings
+  where key = 'coupon'
+  for update;
+
+  if v_coupon is null then
+    return jsonb_build_object('ok', false, 'reason', 'unavailable', 'usedCount', 0);
+  end if;
+
+  v_name := upper(btrim(coalesce(v_coupon->>'name', '')));
+  v_active := coalesce((v_coupon->>'active')::boolean, false);
+  v_max_uses := nullif(v_coupon->>'maxUses', '')::integer;
+
+  if not v_active or v_name = '' or v_name <> upper(btrim(coalesce(p_coupon_name, ''))) then
+    return jsonb_build_object('ok', false, 'reason', 'unavailable', 'usedCount', 0);
+  end if;
+
+  if v_max_uses is null then
+    return jsonb_build_object('ok', true, 'usedCount', 0, 'remainingUses', null);
+  end if;
+
+  if v_max_uses < 1 then
+    return jsonb_build_object('ok', false, 'reason', 'unavailable', 'usedCount', 0);
+  end if;
+
+  select coalesce((
+    select used_count
+    from public.coupon_usage
+    where coupon_name = v_name
+  ), 0)
+  into v_used_count;
+
+  if v_used_count >= v_max_uses then
+    return jsonb_build_object(
+      'ok', false,
+      'reason', 'limit_reached',
+      'usedCount', v_used_count,
+      'remainingUses', 0
+    );
+  end if;
+
+  insert into public.coupon_usage as existing_usage (coupon_name, used_count)
+  values (v_name, 1)
+  on conflict (coupon_name) do update
+    set used_count = existing_usage.used_count + 1,
+        updated_at = now()
+    where existing_usage.used_count < v_max_uses
+  returning used_count into v_used_count;
+
+  if not found then
+    return jsonb_build_object(
+      'ok', false,
+      'reason', 'limit_reached',
+      'usedCount', v_max_uses,
+      'remainingUses', 0
+    );
+  end if;
+
+  return jsonb_build_object(
+    'ok', true,
+    'usedCount', v_used_count,
+    'remainingUses', greatest(v_max_uses - v_used_count, 0)
+  );
+end;
+$$;
+
+revoke all on function public.get_promotional_coupon_status() from public;
+grant execute on function public.get_promotional_coupon_status() to anon, authenticated;
+revoke all on function public.consume_promotional_coupon_use(text) from public;
+grant execute on function public.consume_promotional_coupon_use(text) to authenticated;
+
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'product-images',
