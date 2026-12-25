@@ -122,6 +122,17 @@
     ::-webkit-scrollbar-thumb:hover {
       background: var(--accent);
     }
+    *,
+    *::before,
+    *::after {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    *::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+      display: none;
+    }
     html,
     body {
       scrollbar-width: none;
@@ -1612,7 +1623,7 @@
               <label for="adminImageFile" class="mb-1 block text-xs font-bold">Enviar foto do produto</label>
               <input id="adminImageFile" type="file" accept="image/jpeg,image/png,image/webp" multiple class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm file:mr-2 file:rounded-full file:border-0 file:bg-gold file:px-3 file:py-1 file:text-xs file:font-bold file:text-onyx" />
               <p class="mt-1 text-[10px] text-neutral-600">Selecione até 3 fotos. A primeira será a imagem principal.</p>
-              <div id="adminImagePreviews" class="mt-3 hidden grid-cols-3 gap-2"></div>
+              <div id="adminImagePreviews" class="mt-3 hidden grid-cols-3 gap-2" aria-label="Miniaturas das fotos selecionadas"></div>
               <label for="adminImage" class="mb-1 mt-2 block text-xs font-bold">Ou informe URL da imagem</label>
               <input id="adminImage" type="url" placeholder="https://..." class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
               <p class="mt-1 text-[10px] text-neutral-600">Ao excluir o produto, a foto enviada será removida do banco de arquivos.</p>
@@ -1653,11 +1664,11 @@
           </section>
           <section data-admin-section="banners" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
             <h3 class="font-serif text-lg font-bold">Banners do site</h3>
-            <p class="mt-1 text-xs text-neutral-600">Até 3 imagens. O banner passa automaticamente a cada 5 segundos.</p>
+            <p class="mt-1 text-xs text-neutral-600">Até 3 imagens. Tamanho recomendado: <strong>900 x 450 px</strong> (proporção 2:1). O banner passa automaticamente a cada 5 segundos.</p>
             <div class="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-3">
-              <div class="space-y-2"><span class="block text-xs font-bold">Banner 1</span><input id="adminBanner1File" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner1Image" type="url" placeholder="Ou URL da imagem 1" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner1Link" placeholder="Link opcional" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
-              <div class="space-y-2"><span class="block text-xs font-bold">Banner 2</span><input id="adminBanner2File" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner2Image" type="url" placeholder="Ou URL da imagem 2" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner2Link" placeholder="Link opcional" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
-              <div class="space-y-2"><span class="block text-xs font-bold">Banner 3</span><input id="adminBanner3File" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner3Image" type="url" placeholder="Ou URL da imagem 3" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner3Link" placeholder="Link opcional" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
+              <div class="space-y-2"><span class="block text-xs font-bold">Banner 1 · 900 × 450 px</span><input id="adminBanner1File" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner1Image" type="url" placeholder="Ou URL da imagem 1" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner1Link" placeholder="Link opcional" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
+              <div class="space-y-2"><span class="block text-xs font-bold">Banner 2 · 900 × 450 px</span><input id="adminBanner2File" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner2Image" type="url" placeholder="Ou URL da imagem 2" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner2Link" placeholder="Link opcional" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
+              <div class="space-y-2"><span class="block text-xs font-bold">Banner 3 · 900 × 450 px</span><input id="adminBanner3File" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner3Image" type="url" placeholder="Ou URL da imagem 3" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /><input id="adminBanner3Link" placeholder="Link opcional" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
             </div>
             <button type="button" onclick="saveBannerSettings()" class="mt-3 rounded-full gold-gradient-bg px-5 py-2 text-sm font-bold text-onyx">Salvar banners</button>
           </section>
@@ -3187,6 +3198,9 @@
           return { name: oldFormat[0] || 'Cor', hex: oldFormat[1], stock: Number(oldFormat[2]) || 0 };
         }
 
+        if (/^#[0-9a-f]{3,8}$/i.test(part)) {
+          return { name: 'Cor', hex: /^#[0-9a-f]{6}$/i.test(part) ? part : '#000000', stock: 0 };
+        }
         const [name, stockText] = part.includes(':')
           ? part.split(':').map((item) => item.trim())
           : [part.trim(), '0'];
