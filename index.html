@@ -1346,6 +1346,56 @@
 
   <!-- MODAL RESUMO DO PEDIDO -->
   <div
+    id="productDetailModal"
+    class="fixed inset-0 z-[65] hidden items-center justify-center bg-black/75 p-0 backdrop-blur-sm sm:p-4"
+  >
+    <div class="flex h-full w-full flex-col overflow-hidden bg-[var(--surface)] text-[var(--ink)] sm:h-[88vh] sm:max-w-5xl sm:rounded-2xl sm:border sm:border-[var(--border)]">
+      <div class="flex shrink-0 items-center justify-between border-b border-[var(--border)] px-4 py-3 sm:px-5">
+        <h2 class="font-serif text-lg font-bold">Detalhes do produto</h2>
+        <button type="button" onclick="closeProductDetail()" class="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)]" aria-label="Fechar detalhes">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto md:grid-cols-[minmax(280px,1fr)_minmax(320px,1fr)]">
+        <div class="min-h-0 border-b border-[var(--border)] p-3 md:border-b-0 md:border-r sm:p-5">
+          <div class="relative aspect-square overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-soft)]">
+            <img id="productDetailMainImage" src="" alt="" class="h-full w-full object-contain" />
+          </div>
+          <div id="productDetailThumbnails" class="mt-3 grid grid-cols-4 gap-2"></div>
+        </div>
+        <div class="flex flex-col p-4 sm:p-6">
+          <span id="productDetailCategory" class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]"></span>
+          <h3 id="productDetailName" class="mt-1 font-serif text-2xl font-bold"></h3>
+          <div class="mt-3 flex items-baseline gap-2">
+            <strong id="productDetailPrice" class="text-2xl text-[var(--ink)]"></strong>
+            <span id="productDetailOldPrice" class="text-sm text-[var(--muted)] line-through"></span>
+          </div>
+          <p id="productDetailStock" class="mt-2 text-xs font-bold"></p>
+          <div class="mt-5">
+            <span class="mb-2 block text-xs font-bold">Tamanho</span>
+            <div id="productDetailSizes" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div class="mt-5">
+            <span class="mb-2 block text-xs font-bold">Cor</span>
+            <div id="productDetailColors" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div class="mt-5">
+            <span class="mb-2 block text-xs font-bold">Quantidade</span>
+            <div class="inline-grid grid-cols-[40px_52px_40px] overflow-hidden rounded-lg border border-[var(--border)]">
+              <button type="button" onclick="changeDetailQuantity(-1)" class="h-10 text-lg">−</button>
+              <input id="productDetailQuantity" type="number" min="1" value="1" readonly class="h-10 border-x border-[var(--border)] text-center text-sm" />
+              <button type="button" onclick="changeDetailQuantity(1)" class="h-10 text-lg">+</button>
+            </div>
+          </div>
+          <button id="productDetailAddButton" type="button" class="mt-auto w-full rounded-lg bg-[var(--accent)] py-3 text-sm font-bold text-[var(--button-text)] sm:mt-6">
+            <i class="fa-solid fa-bag-shopping mr-2"></i>Adicionar ao carrinho
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div
     id="checkoutModal"
     class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[60] hidden items-center justify-center p-4"
   >
@@ -2360,6 +2410,92 @@
       renderProducts();
     }
 
+    let detailProductId = null;
+    let detailSize = '';
+    let detailColor = '';
+
+    function openProductDetail(productId) {
+      const product = products.find((item) => item.id === productId);
+      if (!product) return;
+      detailProductId = productId;
+      detailSize = selectedSizes[productId] || product.sizes[0] || '';
+      detailColor = selectedColors[productId] || product.colors[0]?.name || '';
+
+      const modal = document.getElementById('productDetailModal');
+      const images = Array.isArray(product.images) && product.images.length
+        ? product.images.slice(0, 3)
+        : [safeImageUrl(product.image)];
+      document.getElementById('productDetailMainImage').src = safeImageUrl(images[0]);
+      document.getElementById('productDetailMainImage').alt = product.name;
+      document.getElementById('productDetailThumbnails').innerHTML = images.map((url, index) => `
+        <button type="button" onclick="setDetailMainImage('${escapeHtml(safeImageUrl(url))}')" class="aspect-square overflow-hidden rounded-lg border ${index === 0 ? 'border-[var(--accent)]' : 'border-[var(--border)]'}">
+          <img src="${escapeHtml(safeImageUrl(url))}" alt="Foto ${index + 1}" class="h-full w-full object-cover" />
+        </button>
+      `).join('');
+      document.getElementById('productDetailCategory').textContent = product.category;
+      document.getElementById('productDetailName').textContent = product.name;
+      document.getElementById('productDetailPrice').textContent = formatBRL(product.price);
+      document.getElementById('productDetailOldPrice').textContent = product.oldPrice ? formatBRL(product.oldPrice) : '';
+      document.getElementById('productDetailQuantity').value = '1';
+      renderDetailOptions();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeProductDetail() {
+      const modal = document.getElementById('productDetailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function setDetailMainImage(url) {
+      document.getElementById('productDetailMainImage').src = url;
+    }
+
+    function renderDetailOptions() {
+      const product = products.find((item) => item.id === detailProductId);
+      if (!product) return;
+      document.getElementById('productDetailSizes').innerHTML = product.sizes.map((size) => `
+        <button type="button" onclick="detailSize='${escapeHtml(size)}';renderDetailOptions()" class="h-9 min-w-10 rounded-lg border px-3 text-xs font-bold ${detailSize === size ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)]' : 'border-[var(--border)]'}">${escapeHtml(size)}</button>
+      `).join('');
+      document.getElementById('productDetailColors').innerHTML = product.colors.map((color) => {
+        const hex = /^#[0-9a-f]{6}$/i.test(color.hex) ? color.hex : '#000000';
+        const active = detailColor === color.name;
+        return `<button type="button" ${color.stock <= 0 ? 'disabled' : ''} onclick="detailColor='${escapeHtml(color.name)}';renderDetailOptions()" title="${escapeHtml(color.name)}" class="h-9 w-9 rounded-full border-2 ${active ? 'border-[var(--accent)] ring-2 ring-[var(--accent)] ring-offset-2' : 'border-[var(--border)]'} ${color.stock <= 0 ? 'opacity-40' : ''}" style="background:${hex}"></button>`;
+      }).join('');
+      const stock = product.colors.find((color) => color.name === detailColor)?.stock || 0;
+      const stockElement = document.getElementById('productDetailStock');
+      stockElement.textContent = stock > 0 ? `${detailColor}: ${stock} unidades em estoque` : `${detailColor}: esgotada`;
+      stockElement.className = `mt-2 text-xs font-bold ${stock > 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+      const quantity = document.getElementById('productDetailQuantity');
+      if (quantity) quantity.max = String(stock);
+      const addButton = document.getElementById('productDetailAddButton');
+      addButton.disabled = stock <= 0;
+      addButton.className = `mt-auto w-full rounded-lg py-3 text-sm font-bold sm:mt-6 ${stock <= 0 ? 'cursor-not-allowed bg-neutral-300 text-neutral-500' : 'bg-[var(--accent)] text-[var(--button-text)]'}`;
+      addButton.onclick = () => addDetailToCart();
+    }
+
+    function changeDetailQuantity(delta) {
+      const input = document.getElementById('productDetailQuantity');
+      const product = products.find((item) => item.id === detailProductId);
+      if (!input || !product) return;
+      const stock = product.colors.find((color) => color.name === detailColor)?.stock || 0;
+      const next = Math.max(1, Math.min(stock || 1, (Number(input.value) || 1) + delta));
+      input.value = String(next);
+    }
+
+    function addDetailToCart() {
+      const product = products.find((item) => item.id === detailProductId);
+      if (!product) return;
+      const quantity = Math.max(1, Number(document.getElementById('productDetailQuantity').value) || 1);
+      selectedSizes[product.id] = detailSize;
+      selectedColors[product.id] = detailColor;
+      for (let index = 0; index < quantity; index += 1) addToCart(product.id);
+      closeProductDetail();
+    }
+
     // Renderiza os produtos filtrados e ordenados
     function renderProducts() {
       const sortValue = document.getElementById('sortSelect').value;
@@ -2421,7 +2557,7 @@
               : 'gold-gradient-bg text-onyx';
 
           return `
-            <article class="bg-white rounded-xl sm:rounded-2xl border border-gold/25 overflow-hidden flex flex-col card-hover">
+            <article class="bg-white rounded-xl sm:rounded-2xl border border-gold/25 overflow-hidden flex flex-col card-hover cursor-pointer" onclick="openProductDetail(${Number(product.id)})">
               <div class="relative aspect-square sm:aspect-[4/4] bg-champagne/40 overflow-hidden group">
                 <img
                   src="${escapeHtml(safeImageUrl(product.image))}"
@@ -2466,6 +2602,7 @@
                           return `
                             <button
                               type="button"
+                              onclick="event.stopPropagation(); selectSize(${Number(product.id)}, '${escapeHtml(size)}')"
                               data-product-action="size"
                               data-product-id="${Number(product.id)}"
                               data-value="${escapeHtml(size)}"
@@ -2493,6 +2630,7 @@
                           return `
                             <button
                               type="button"
+                              onclick="event.stopPropagation(); selectColor(${Number(product.id)}, '${escapeHtml(color.name)}')"
                               data-product-action="color"
                               data-product-id="${Number(product.id)}"
                               data-value="${escapeHtml(color.name)}"
@@ -2509,7 +2647,7 @@
 
                   <button
                     type="button"
-                    onclick="addToCart(${product.id})"
+                    onclick="event.stopPropagation(); addToCart(${product.id})"
                     class="w-full py-2 sm:py-3 rounded-full bg-onyx hover:bg-onyxLight text-gold-light border border-gold/40 font-semibold text-[10px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 transition"
                   >
                     <i class="fa-solid fa-bag-shopping"></i>
