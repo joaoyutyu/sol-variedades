@@ -1435,8 +1435,8 @@
     <button type="button" onclick="toggleCart(true)" class="relative flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold">
       <i class="fa-solid fa-bag-shopping text-base"></i> Carrinho
     </button>
-    <button type="button" onclick="openCustomerAccount()" class="flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold">
-      <i class="fa-solid fa-user text-base"></i> Conta
+    <button id="mobileAdminButton" type="button" onclick="toggleAdmin(true)" class="flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold">
+      <i class="fa-solid fa-gear text-base"></i> Admin
     </button>
   </nav>
 
@@ -1445,7 +1445,7 @@
     id="adminButton"
     type="button"
     onclick="toggleAdmin(true)"
-    class="hidden fixed bottom-5 left-5 z-[55] rounded-full bg-onyx border border-gold text-gold-light shadow-xl px-4 py-3 text-sm font-bold"
+    class="hidden fixed bottom-5 left-5 z-[55] rounded-full bg-onyx border border-gold text-gold-light shadow-xl px-4 py-3 text-sm font-bold max-md:hidden"
   >
     <i class="fa-solid fa-gear mr-2"></i> Admin
   </button>
@@ -3196,7 +3196,7 @@
       loginModal?.classList.add('hidden');
       loginModal?.classList.remove('flex');
       if (wantsAdminAccess) {
-        document.getElementById('adminButton').classList.remove('hidden');
+        document.getElementById('adminButton')?.classList.remove('hidden');
       }
       if (!supabaseClient) return;
       try {
@@ -3207,7 +3207,7 @@
           isAdmin = await verifyAdminMembership();
         }
         if (isAdmin) {
-          document.getElementById('adminButton').classList.remove('hidden');
+          document.getElementById('adminButton')?.classList.remove('hidden');
         }
       } catch (error) {
         console.error('Erro ao restaurar sessão administrativa:', error);
