@@ -1620,10 +1620,25 @@
             <div><label class="mb-1 block text-xs font-bold">Tamanhos (separados por vírgula)</label><input id="adminSizes" required placeholder="P, M, G" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
             <div><label class="mb-1 block text-xs font-bold">Cores (Nome:Quantidade)</label><input id="adminColors" required placeholder="Azul:05, Verde:04" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
             <div>
-              <label for="adminImageFile" class="mb-1 block text-xs font-bold">Enviar foto do produto</label>
-              <input id="adminImageFile" type="file" accept="image/jpeg,image/png,image/webp" multiple class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm file:mr-2 file:rounded-full file:border-0 file:bg-gold file:px-3 file:py-1 file:text-xs file:font-bold file:text-onyx" />
-              <p class="mt-1 text-[10px] text-neutral-600">Selecione até 3 fotos. A primeira será a imagem principal.</p>
-              <div id="adminImagePreviews" class="mt-3 hidden grid-cols-3 gap-2" aria-label="Miniaturas das fotos selecionadas"></div>
+              <label class="mb-1 block text-xs font-bold">Fotos do produto</label>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="space-y-1">
+                  <label for="adminImageFile" class="block text-center text-[10px] font-bold text-[var(--muted)]">Foto 1 · Principal</label>
+                  <input id="adminImageFile" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-[10px] file:mr-1 file:rounded-md file:border-0 file:bg-gold file:px-2 file:py-1 file:text-[10px] file:font-bold file:text-onyx" />
+                  <div id="adminImagePreview1" class="aspect-square overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-soft)]"></div>
+                </div>
+                <div class="space-y-1">
+                  <label for="adminImageFile2" class="block text-center text-[10px] font-bold text-[var(--muted)]">Foto 2</label>
+                  <input id="adminImageFile2" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-[10px] file:mr-1 file:rounded-md file:border-0 file:bg-gold file:px-2 file:py-1 file:text-[10px] file:font-bold file:text-onyx" />
+                  <div id="adminImagePreview2" class="aspect-square overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-soft)]"></div>
+                </div>
+                <div class="space-y-1">
+                  <label for="adminImageFile3" class="block text-center text-[10px] font-bold text-[var(--muted)]">Foto 3</label>
+                  <input id="adminImageFile3" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-[10px] file:mr-1 file:rounded-md file:border-0 file:bg-gold file:px-2 file:py-1 file:text-[10px] file:font-bold file:text-onyx" />
+                  <div id="adminImagePreview3" class="aspect-square overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-soft)]"></div>
+                </div>
+              </div>
+              <p class="mt-1 text-[10px] text-neutral-600">Escolha uma foto em cada posição. A foto 1 será a principal.</p>
               <label for="adminImage" class="mb-1 mt-2 block text-xs font-bold">Ou informe URL da imagem</label>
               <input id="adminImage" type="url" placeholder="https://..." class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
               <p class="mt-1 text-[10px] text-neutral-600">Ao excluir o produto, a foto enviada será removida do banco de arquivos.</p>
@@ -3153,31 +3168,28 @@
       showToast('Sessão encerrada.');
     }
 
-    function renderAdminImagePreviews(urls) {
-      const container = document.getElementById('adminImagePreviews');
+    function renderAdminImagePreview(index, url) {
+      const container = document.getElementById(`adminImagePreview${index}`);
       if (!container) return;
+      container.innerHTML = url
+        ? `<img src="${escapeHtml(url)}" alt="Prévia da foto ${index}" class="h-full w-full object-cover" />`
+        : '';
+    }
+
+    function renderAdminImagePreviews(urls) {
       const validUrls = (urls || []).filter(Boolean).slice(0, 3);
-      if (!validUrls.length) {
-        container.innerHTML = '';
-        container.classList.add('hidden');
-        container.classList.remove('grid');
-        return;
-      }
-      container.classList.remove('hidden');
-      container.classList.add('grid');
-      container.innerHTML = validUrls.map((url, index) => `
-        <div class="relative overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] aspect-square">
-          <img src="${escapeHtml(url)}" alt="Prévia da foto ${index + 1}" class="h-full w-full object-cover" onerror="this.src='https://placehold.co/300x300/262720/F2D57E?text=Foto'" />
-          ${index === 0 ? '<span class="absolute bottom-1 left-1 rounded-full bg-[var(--ink)] px-2 py-0.5 text-[9px] font-bold text-[var(--page)]">Principal</span>' : ''}
-        </div>
-      `).join('');
+      [1, 2, 3].forEach((index) => {
+        renderAdminImagePreview(index, validUrls[index - 1] || null);
+      });
     }
 
     function resetAdminForm() {
       document.getElementById('adminProductForm').reset();
-      if (document.getElementById('adminImageFile')) {
-        document.getElementById('adminImageFile').value = '';
-      }
+      [1, 2, 3].forEach((index) => {
+        const inputId = index === 1 ? 'adminImageFile' : `adminImageFile${index}`;
+        if (document.getElementById(inputId)) document.getElementById(inputId).value = '';
+        renderAdminImagePreview(index, null);
+      });
       document.getElementById('adminProductId').value = '';
       document.getElementById('adminFormTitle').textContent = 'Novo produto';
       renderAdminImagePreviews([]);
@@ -3248,8 +3260,13 @@
       document.getElementById('adminSizes').value = product.sizes.join(', ');
       document.getElementById('adminColors').value = product.colors.map((color) => `${color.name}:${String(Number(color.stock || 0)).padStart(2, '0')}`).join(', ');
       document.getElementById('adminImage').value = product.image;
-      document.getElementById('adminImageFile').value = '';
-      renderAdminImagePreviews(Array.isArray(product.images) && product.images.length ? product.images : [product.image]);
+      [1, 2, 3].forEach((index) => {
+        const inputId = index === 1 ? 'adminImageFile' : `adminImageFile${index}`;
+        if (document.getElementById(inputId)) document.getElementById(inputId).value = '';
+      });
+      const existingImages = Array.isArray(product.images) && product.images.length ? product.images : [product.image];
+      existingImages.slice(0, 3).forEach((url, index) => renderAdminImagePreview(index + 1, url));
+      renderAdminImagePreviews(existingImages);
       renderAdminImagePreviews([]);
     }
 
@@ -3320,23 +3337,27 @@
       feedback.className = `text-xs font-bold md:col-span-2 ${success ? 'text-emerald-700' : 'text-rose-600'}`;
     }
 
-    document.getElementById('adminImageFile').addEventListener('change', (event) => {
-      const files = Array.from(event.target.files || []).slice(0, 3);
-      if (!files.length) {
-        renderAdminImagePreviews([]);
-        return;
-      }
-      Promise.all(files.map((file) => new Promise((resolve) => {
+    [1, 2, 3].forEach((index) => {
+      const inputId = index === 1 ? 'adminImageFile' : `adminImageFile${index}`;
+      document.getElementById(inputId)?.addEventListener('change', (event) => {
+        const file = event.target.files?.[0];
+        if (!file) {
+          renderAdminImagePreview(index, null);
+          return;
+        }
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
+        reader.onload = () => renderAdminImagePreview(index, reader.result);
         reader.readAsDataURL(file);
-      }))).then(renderAdminImagePreviews);
+      });
     });
 
     document.getElementById('adminImage').addEventListener('input', (event) => {
       const url = event.target.value.trim();
       if (url) renderAdminImagePreviews([url]);
-      else if (!document.getElementById('adminImageFile').files.length) renderAdminImagePreviews([]);
+      else if (![1, 2, 3].some((index) => {
+        const inputId = index === 1 ? 'adminImageFile' : `adminImageFile${index}`;
+        return document.getElementById(inputId)?.files?.length;
+      })) renderAdminImagePreviews([]);
     });
 
     document.getElementById('adminProductForm').addEventListener('submit', async (e) => {
@@ -3368,7 +3389,10 @@
       const colors = parseColors(document.getElementById('adminColors').value);
       let imageUrl;
       let productImages = [];
-      const uploadedFiles = Array.from(document.getElementById('adminImageFile')?.files || []).slice(0, 3);
+      const uploadedFiles = [1, 2, 3].map((index) => {
+        const inputId = index === 1 ? 'adminImageFile' : `adminImageFile${index}`;
+        return document.getElementById(inputId)?.files?.[0] || null;
+      }).filter(Boolean);
       try {
         if (uploadedFiles.length) {
           productImages = await Promise.all(uploadedFiles.map((file) => uploadProductImage(file)));
