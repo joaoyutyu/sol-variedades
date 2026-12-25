@@ -1683,14 +1683,17 @@
               <div class="space-y-2">
                 <span class="block text-xs font-bold">Imagem 1 · 900 × 450 px</span>
                 <input id="adminBanner1File" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
+                <div id="adminBannerPreview1" class="aspect-[2/1] overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-soft)]"></div>
               </div>
               <div class="space-y-2">
                 <span class="block text-xs font-bold">Imagem 2 · 900 × 450 px</span>
                 <input id="adminBanner2File" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
+                <div id="adminBannerPreview2" class="aspect-[2/1] overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-soft)]"></div>
               </div>
               <div class="space-y-2">
                 <span class="block text-xs font-bold">Imagem 3 · 900 × 450 px</span>
                 <input id="adminBanner3File" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
+                <div id="adminBannerPreview3" class="aspect-[2/1] overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-soft)]"></div>
               </div>
             </div>
             <p id="bannerSaveFeedback" class="mt-2 hidden text-xs font-bold"></p>
@@ -2008,8 +2011,10 @@
 
       for (let index = 0; index < 3; index += 1) {
         const item = items[index] || { image: '', link: '' };
-        document.getElementById(`adminBanner${index + 1}Image`).value = item.image;
-        document.getElementById(`adminBanner${index + 1}Link`).value = item.link || '';
+        const preview = document.getElementById(`adminBannerPreview${index + 1}`);
+        if (preview) preview.innerHTML = item.image
+          ? `<img src="${escapeHtml(item.image)}" alt="Prévia do banner ${index + 1}" class="h-full w-full object-cover" />`
+          : '';
       }
 
       bannerIndex = 0;
@@ -2056,17 +2061,31 @@
       renderBanner();
     }
 
+    [1, 2, 3].forEach((index) => {
+      document.getElementById(`adminBanner${index}File`)?.addEventListener('change', (event) => {
+        const file = event.target.files?.[0];
+        const preview = document.getElementById(`adminBannerPreview${index}`);
+        if (!preview) return;
+        if (!file) {
+          preview.innerHTML = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          preview.innerHTML = `<img src="${reader.result}" alt="Prévia do banner ${index}" class="h-full w-full object-cover" />`;
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
     async function saveBannerSettings() {
       const items = [];
       for (let index = 1; index <= 3; index += 1) {
         const file = document.getElementById(`adminBanner${index}File`)?.files[0];
-        let image = document.getElementById(`adminBanner${index}Image`).value.trim();
-        if (file) {
-          image = await uploadProductImage(file);
-        }
+        let image = bannerSettings.items[index - 1]?.image || '';
+        if (file) image = await uploadProductImage(file);
         if (!image) continue;
-        const link = document.getElementById(`adminBanner${index}Link`).value.trim();
-        items.push({ image, link });
+        items.push({ image, link: '#catalogo' });
       }
 
       const updatedSettings = { items };
@@ -3379,14 +3398,6 @@
       });
     });
 
-    document.getElementById('adminImage').addEventListener('input', (event) => {
-      const url = event.target.value.trim();
-      else if (![1, 2, 3].some((index) => {
-        const inputId = index === 1 ? 'adminImageFile' : `adminImageFile${index}`;
-        return document.getElementById(inputId)?.files?.length;
-      })) renderAdminImagePreviews([]);
-    });
-
     document.getElementById('adminProductForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       showAdminProductFeedback('Verificando acesso e dados...', false);
@@ -3428,7 +3439,7 @@
           throw new Error('Selecione pelo menos uma foto do produto.');
         }
       } catch (error) {
-        showAdminProductFeedback(error.message || 'Informe uma URL de imagem válida ou envie uma foto.');
+        showAdminProductFeedback(error.message || 'Selecione pelo menos uma foto do produto.');
         showToast(error.message || 'Informe uma URL de imagem válida ou envie uma foto.');
         return;
       }
