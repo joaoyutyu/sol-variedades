@@ -73,7 +73,9 @@ use esse nome no `git push`. Só inclua no commit os arquivos que você quer pub
 ## 4. Criar tabelas e proteger o banco
 
 O arquivo [supabase_setup.sql](./supabase_setup.sql) cria as tabelas de produtos,
-configurações e administradores, ativa RLS e define as políticas de acesso.
+configurações e administradores, ativa RLS e define as políticas de acesso. Em
+projetos existentes, execute o script novamente para adicionar a coluna `images`
+e permitir até três fotos por produto.
 Visitantes podem consultar o catálogo e as configurações públicas; somente usuários
 autenticados cadastrados como administradores podem alterá-los. O script pode ser
 usado diretamente, sem depender deste guia, mas deve ser executado uma única vez.

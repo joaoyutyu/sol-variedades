@@ -1609,10 +1609,12 @@
               <label for="adminImageFile" class="mb-1 block text-xs font-bold">Enviar foto do produto</label>
               <input id="adminImageFile" type="file" accept="image/jpeg,image/png,image/webp" multiple class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm file:mr-2 file:rounded-full file:border-0 file:bg-gold file:px-3 file:py-1 file:text-xs file:font-bold file:text-onyx" />
               <p class="mt-1 text-[10px] text-neutral-600">Selecione até 3 fotos. A primeira será a imagem principal.</p>
+              <div id="adminImagePreviews" class="mt-3 hidden grid-cols-3 gap-2"></div>
               <label for="adminImage" class="mb-1 mt-2 block text-xs font-bold">Ou informe URL da imagem</label>
               <input id="adminImage" type="url" placeholder="https://..." class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
               <p class="mt-1 text-[10px] text-neutral-600">Ao excluir o produto, a foto enviada será removida do banco de arquivos.</p>
             </div>
+            <p id="adminProductFeedback" class="hidden text-xs font-bold md:col-span-2"></p>
             <div class="grid grid-cols-2 gap-2 md:col-span-2">
               <button type="submit" class="rounded-full gold-gradient-bg py-2.5 text-sm font-bold text-onyx">Salvar</button>
               <button type="button" onclick="resetAdminForm()" class="rounded-full border border-gold/50 py-2.5 text-sm font-bold">Limpar</button>
@@ -3137,6 +3139,26 @@
       showToast('Sessão encerrada.');
     }
 
+    function renderAdminImagePreviews(urls) {
+      const container = document.getElementById('adminImagePreviews');
+      if (!container) return;
+      const validUrls = (urls || []).filter(Boolean).slice(0, 3);
+      if (!validUrls.length) {
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        container.classList.remove('grid');
+        return;
+      }
+      container.classList.remove('hidden');
+      container.classList.add('grid');
+      container.innerHTML = validUrls.map((url, index) => `
+        <div class="relative overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] aspect-square">
+          <img src="${escapeHtml(url)}" alt="Prévia da foto ${index + 1}" class="h-full w-full object-cover" onerror="this.src='https://placehold.co/300x300/262720/F2D57E?text=Foto'" />
+          ${index === 0 ? '<span class="absolute bottom-1 left-1 rounded-full bg-[var(--ink)] px-2 py-0.5 text-[9px] font-bold text-[var(--page)]">Principal</span>' : ''}
+        </div>
+      `).join('');
+    }
+
     function resetAdminForm() {
       document.getElementById('adminProductForm').reset();
       if (document.getElementById('adminImageFile')) {
@@ -3144,6 +3166,7 @@
       }
       document.getElementById('adminProductId').value = '';
       document.getElementById('adminFormTitle').textContent = 'Novo produto';
+      renderAdminImagePreviews([]);
     }
 
     function parseColors(value) {
@@ -3189,6 +3212,8 @@
       document.getElementById('adminColors').value = product.colors.map((color) => `${color.name}:${color.hex}:${Number(color.stock || 0)}`).join(', ');
       document.getElementById('adminImage').value = product.image;
       document.getElementById('adminImageFile').value = '';
+      renderAdminImagePreviews(Array.isArray(product.images) && product.images.length ? product.images : [product.image]);
+      renderAdminImagePreviews([]);
     }
 
     function getStorageObjectPath(imageUrl) {
@@ -3251,8 +3276,54 @@
       }
     }
 
+    function showAdminProductFeedback(message, success = false) {
+      const feedback = document.getElementById('adminProductFeedback');
+      if (!feedback) return;
+      feedback.textContent = message;
+      feedback.className = `text-xs font-bold md:col-span-2 ${success ? 'text-emerald-700' : 'text-rose-600'}`;
+    }
+
+    document.getElementById('adminImageFile').addEventListener('change', (event) => {
+      const files = Array.from(event.target.files || []).slice(0, 3);
+      if (!files.length) {
+        renderAdminImagePreviews([]);
+        return;
+      }
+      Promise.all(files.map((file) => new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      }))).then(renderAdminImagePreviews);
+    });
+
+    document.getElementById('adminImage').addEventListener('input', (event) => {
+      const url = event.target.value.trim();
+      if (url) renderAdminImagePreviews([url]);
+      else if (!document.getElementById('adminImageFile').files.length) renderAdminImagePreviews([]);
+    });
+
     document.getElementById('adminProductForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      showAdminProductFeedback('Verificando acesso e dados...', false);
+      if (!supabaseClient) {
+        showAdminProductFeedback('Supabase não configurado ou a biblioteca não carregou.');
+        return;
+      }
+      try {
+        const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+        if (sessionError || !sessionData.session) {
+          showAdminProductFeedback('Sua sessão expirou. Entre novamente no painel administrativo.');
+          return;
+        }
+        isAdmin = await verifyAdminMembership();
+        if (!isAdmin) {
+          showAdminProductFeedback('Esta conta não está cadastrada em admin_users e não pode cadastrar produtos.');
+          return;
+        }
+      } catch (error) {
+        showAdminProductFeedback(`Não foi possível verificar o acesso administrativo. ${error?.message || ''}`);
+        return;
+      }
       const idValue = document.getElementById('adminProductId').value;
       const category = document.getElementById('adminCategory').value;
       const oldPriceValue = document.getElementById('adminOldPrice').value;
@@ -3270,20 +3341,24 @@
           productImages = [imageUrl.href];
         }
       } catch (error) {
+        showAdminProductFeedback(error.message || 'Informe uma URL de imagem válida ou envie uma foto.');
         showToast(error.message || 'Informe uma URL de imagem válida ou envie uma foto.');
         return;
       }
       if (imageUrl.protocol !== 'https:') {
+        showAdminProductFeedback('A imagem precisa usar uma URL HTTPS.');
         showToast('A imagem precisa usar uma URL HTTPS.');
         return;
       }
       if (!sizes.length || !colors.length) {
+        showAdminProductFeedback('Informe pelo menos um tamanho e uma cor.');
         showToast('Informe pelo menos um tamanho e uma cor.');
         return;
       }
       if (colors.some((color) =>
         !/^#[0-9a-f]{6}$/i.test(color.hex) || !Number.isFinite(color.stock) || color.stock < 0
       )) {
+        showAdminProductFeedback('Informe cores em formato #HEX e estoques válidos.');
         showToast('Informe cores em formato #HEX e estoques válidos.');
         return;
       }
@@ -3334,10 +3409,12 @@
         await loadProductsFromSupabase();
         renderStoreProducts();
         resetAdminForm();
-        if (!document.querySelector('#toast')?.textContent.includes('SQL atualizado')) showToast('Produto salvo!');
+        showAdminProductFeedback('Produto salvo com sucesso.', true);
+        showToast('Produto salvo!');
       } catch (error) {
         console.error('Erro ao salvar produto:', error);
-        const detail = error?.message ? ` (${error.message})` : '';
+        const detail = error?.message ? ` Detalhe: ${error.message}` : '';
+        showAdminProductFeedback(`Não foi possível salvar o produto.${detail}`);
         showToast(`Não foi possível salvar o produto.${detail}`);
       }
     });
