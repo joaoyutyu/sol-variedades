@@ -3189,6 +3189,12 @@
     const wantsAdminAccess = new URLSearchParams(window.location.search).has('admin') || window.location.hash === '#admin';
 
     async function restoreAdminSession() {
+      const panel = document.getElementById('adminPanel');
+      const loginModal = document.getElementById('adminLoginModal');
+      panel?.classList.add('hidden');
+      panel?.classList.remove('flex');
+      loginModal?.classList.add('hidden');
+      loginModal?.classList.remove('flex');
       if (wantsAdminAccess) {
         document.getElementById('adminButton').classList.remove('hidden');
       }
