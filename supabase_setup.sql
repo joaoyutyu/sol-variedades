@@ -32,6 +32,7 @@ create table public.products (
   colors jsonb not null default '[]'::jsonb
     check (jsonb_typeof(colors) = 'array'),
   image text not null,
+  images text[] not null default '{}',
   created_at timestamptz not null default now()
 );
 
@@ -40,6 +41,8 @@ create table public.store_settings (
   value jsonb not null,
   updated_at timestamptz not null default now()
 );
+
+alter table public.products add column if not exists images text[] not null default '{}';
 
 alter table public.admin_users enable row level security;
 alter table public.products enable row level security;

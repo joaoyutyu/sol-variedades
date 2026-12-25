@@ -1607,7 +1607,8 @@
             <div><label class="mb-1 block text-xs font-bold">Cores (Nome:#HEX:Quantidade)</label><input id="adminColors" required placeholder="Vermelho:#FF0000:5, Verde:#00FF00:5" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
             <div>
               <label for="adminImageFile" class="mb-1 block text-xs font-bold">Enviar foto do produto</label>
-              <input id="adminImageFile" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm file:mr-2 file:rounded-full file:border-0 file:bg-gold file:px-3 file:py-1 file:text-xs file:font-bold file:text-onyx" />
+              <input id="adminImageFile" type="file" accept="image/jpeg,image/png,image/webp" multiple class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm file:mr-2 file:rounded-full file:border-0 file:bg-gold file:px-3 file:py-1 file:text-xs file:font-bold file:text-onyx" />
+              <p class="mt-1 text-[10px] text-neutral-600">Selecione até 3 fotos. A primeira será a imagem principal.</p>
               <label for="adminImage" class="mb-1 mt-2 block text-xs font-bold">Ou informe URL da imagem</label>
               <input id="adminImage" type="url" placeholder="https://..." class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
               <p class="mt-1 text-[10px] text-neutral-600">Ao excluir o produto, a foto enviada será removida do banco de arquivos.</p>
@@ -1896,6 +1897,7 @@
           colors,
           stock: colors.reduce((sum, color) => sum + color.stock, 0),
           image: String(row.image),
+          images: Array.isArray(row.images) ? row.images.map(String).filter(Boolean) : [],
         };
       });
     }
@@ -3186,6 +3188,7 @@
       document.getElementById('adminSizes').value = product.sizes.join(', ');
       document.getElementById('adminColors').value = product.colors.map((color) => `${color.name}:${color.hex}:${Number(color.stock || 0)}`).join(', ');
       document.getElementById('adminImage').value = product.image;
+      document.getElementById('adminImageFile').value = '';
     }
 
     function getStorageObjectPath(imageUrl) {
@@ -3234,7 +3237,11 @@
           .delete()
           .eq('id', id);
         if (error) throw error;
-        if (product) await deleteProductImage(product.image);
+        if (product) {
+          const allImages = [product.image, ...(Array.isArray(product.images) ? product.images : [])]
+            .filter((url, index, list) => url && list.indexOf(url) === index);
+          for (const imageUrl of allImages) await deleteProductImage(imageUrl);
+        }
         await loadProductsFromSupabase();
         renderStoreProducts();
         showToast('Produto excluído!');
@@ -3252,13 +3259,15 @@
       const sizes = document.getElementById('adminSizes').value.split(',').map((item) => item.trim()).filter(Boolean);
       const colors = parseColors(document.getElementById('adminColors').value);
       let imageUrl;
-      const uploadedFile = document.getElementById('adminImageFile')?.files[0];
+      let productImages = [];
+      const uploadedFiles = Array.from(document.getElementById('adminImageFile')?.files || []).slice(0, 3);
       try {
-        if (uploadedFile) {
-          const uploadedUrl = await uploadProductImage(uploadedFile);
-          imageUrl = new URL(uploadedUrl);
+        if (uploadedFiles.length) {
+          productImages = await Promise.all(uploadedFiles.map((file) => uploadProductImage(file)));
+          imageUrl = new URL(productImages[0]);
         } else {
           imageUrl = new URL(document.getElementById('adminImage').value.trim());
+          productImages = [imageUrl.href];
         }
       } catch (error) {
         showToast(error.message || 'Informe uma URL de imagem válida ou envie uma foto.');
@@ -3299,25 +3308,37 @@
         sizes: product.sizes,
         colors: product.colors,
         image: product.image,
+        images: productImages
       };
 
       try {
         const previousProduct = idValue ? products.find((item) => item.id === Number(idValue)) : null;
-        const query = idValue
+        let query = idValue
           ? supabaseClient.from('products').update(databaseProduct).eq('id', Number(idValue))
           : supabaseClient.from('products').insert(databaseProduct);
-        const { error } = await query;
+        let { error } = await query;
+        if (error && /images|column/i.test(error.message || '')) {
+          const fallbackProduct = { ...databaseProduct };
+          delete fallbackProduct.images;
+          query = idValue
+            ? supabaseClient.from('products').update(fallbackProduct).eq('id', Number(idValue))
+            : supabaseClient.from('products').insert(fallbackProduct);
+          const fallback = await query;
+          error = fallback.error;
+          if (!error) showToast('Produto salvo! Execute o SQL atualizado para habilitar várias fotos.');
+        }
         if (error) throw error;
-        if (uploadedFile && previousProduct && previousProduct.image !== imageUrl.href) {
+        if (uploadedFiles.length && previousProduct && previousProduct.image !== imageUrl.href) {
           await deleteProductImage(previousProduct.image);
         }
         await loadProductsFromSupabase();
         renderStoreProducts();
         resetAdminForm();
-        showToast('Produto salvo!');
+        if (!document.querySelector('#toast')?.textContent.includes('SQL atualizado')) showToast('Produto salvo!');
       } catch (error) {
         console.error('Erro ao salvar produto:', error);
-        showToast('Não foi possível salvar o produto. Confira sua conexão e permissão.');
+        const detail = error?.message ? ` (${error.message})` : '';
+        showToast(`Não foi possível salvar o produto.${detail}`);
       }
     });
 
