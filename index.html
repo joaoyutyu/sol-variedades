@@ -3189,10 +3189,10 @@
     const wantsAdminAccess = new URLSearchParams(window.location.search).has('admin') || window.location.hash === '#admin';
 
     async function restoreAdminSession() {
-      if (!supabaseClient) {
-        if (wantsAdminAccess) openAdminLogin();
-        return;
+      if (wantsAdminAccess) {
+        document.getElementById('adminButton').classList.remove('hidden');
       }
+      if (!supabaseClient) return;
       try {
         const { data, error } = await supabaseClient.auth.getSession();
         if (error) throw error;
@@ -3202,14 +3202,10 @@
         }
         if (isAdmin) {
           document.getElementById('adminButton').classList.remove('hidden');
-          if (wantsAdminAccess) toggleAdmin(true);
-        } else if (wantsAdminAccess) {
-          openAdminLogin();
         }
       } catch (error) {
         console.error('Erro ao restaurar sessão administrativa:', error);
         showToast('Não foi possível verificar o acesso administrativo.');
-        if (wantsAdminAccess) openAdminLogin();
       }
     }
 
