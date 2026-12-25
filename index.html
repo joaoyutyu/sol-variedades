@@ -1604,7 +1604,7 @@
               <div><label class="mb-1 block text-xs font-bold">Preço antigo</label><input id="adminOldPrice" type="number" min="0" step="0.01" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
             </div>
             <div><label class="mb-1 block text-xs font-bold">Tamanhos (separados por vírgula)</label><input id="adminSizes" required placeholder="P, M, G" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
-            <div><label class="mb-1 block text-xs font-bold">Cores (Nome:#HEX:Quantidade)</label><input id="adminColors" required placeholder="Vermelho:#FF0000:5, Verde:#00FF00:5" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
+            <div><label class="mb-1 block text-xs font-bold">Cores (Nome:Quantidade)</label><input id="adminColors" required placeholder="Azul:05, Verde:04" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
             <div>
               <label for="adminImageFile" class="mb-1 block text-xs font-bold">Enviar foto do produto</label>
               <input id="adminImageFile" type="file" accept="image/jpeg,image/png,image/webp" multiple class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm file:mr-2 file:rounded-full file:border-0 file:bg-gold file:px-3 file:py-1 file:text-xs file:font-bold file:text-onyx" />
@@ -3169,10 +3169,30 @@
       renderAdminImagePreviews([]);
     }
 
+    const colorHexMap = {
+      preto: '#111111', branco: '#FFFFFF', vermelho: '#DC2626', azul: '#2563EB',
+      verde: '#16A34A', amarelo: '#EAB308', laranja: '#F97316', rosa: '#EC4899',
+      roxo: '#7C3AED', lilas: '#A78BFA', marrom: '#78350F', bege: '#C8B79A',
+      cinza: '#6B7280', grafite: '#374151', nude: '#CFAF99', dourado: '#C9A227',
+      prata: '#C0C0C0', champanhe: '#F6E6D2', transparente: '#EDEDED'
+    };
+
     function parseColors(value) {
       return value.split(',').map((part) => part.trim()).filter(Boolean).map((part) => {
-        const [name, hex, stock] = part.split(':').map((item) => item.trim());
-        return { name: name || 'Cor', hex: hex || '', stock: stock ? Number(stock) : 0 };
+        const oldFormat = part.split(':').map((item) => item.trim());
+        if (oldFormat.length === 3 && /^#[0-9a-f]{6}$/i.test(oldFormat[1])) {
+          return { name: oldFormat[0] || 'Cor', hex: oldFormat[1], stock: Number(oldFormat[2]) || 0 };
+        }
+
+        const [name, stockText] = part.includes(':')
+          ? part.split(':').map((item) => item.trim())
+          : [part.trim(), '0'];
+        const normalizedName = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        return {
+          name: name || 'Cor',
+          hex: colorHexMap[normalizedName] || '#000000',
+          stock: Number.parseInt(String(stockText).replace(/[^0-9]/g, ''), 10) || 0
+        };
       });
     }
 
@@ -3209,7 +3229,7 @@
       document.getElementById('adminPrice').value = product.price;
       document.getElementById('adminOldPrice').value = product.oldPrice || '';
       document.getElementById('adminSizes').value = product.sizes.join(', ');
-      document.getElementById('adminColors').value = product.colors.map((color) => `${color.name}:${color.hex}:${Number(color.stock || 0)}`).join(', ');
+      document.getElementById('adminColors').value = product.colors.map((color) => `${color.name}:${String(Number(color.stock || 0)).padStart(2, '0')}`).join(', ');
       document.getElementById('adminImage').value = product.image;
       document.getElementById('adminImageFile').value = '';
       renderAdminImagePreviews(Array.isArray(product.images) && product.images.length ? product.images : [product.image]);
@@ -3356,9 +3376,9 @@
         return;
       }
       if (colors.some((color) =>
-        !/^#[0-9a-f]{6}$/i.test(color.hex) || !Number.isFinite(color.stock) || color.stock < 0
+        !color.name || !Number.isFinite(color.stock) || color.stock < 0
       )) {
-        showAdminProductFeedback('Informe cores em formato #HEX e estoques válidos.');
+        showAdminProductFeedback('Informe as cores no formato Nome:Quantidade. Exemplo: Azul:05, Verde:04.');
         showToast('Informe cores em formato #HEX e estoques válidos.');
         return;
       }
