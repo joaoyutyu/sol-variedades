@@ -955,6 +955,63 @@
         padding: 0.75rem;
       }
     }
+    @media (min-width: 640px) and (max-width: 1023px) {
+      body {
+        padding-bottom: 3.75rem;
+      }
+    }
+    @media (max-width: 1023px) {
+      #customerAccountModal {
+        align-items: center !important;
+        padding: 0 !important;
+      }
+      #customerAccountModal > div {
+        display: flex;
+        height: 100vh;
+        height: 100dvh;
+        max-height: none;
+        width: 100%;
+        max-width: none;
+        flex-direction: column;
+        justify-content: safe center;
+        overflow-y: auto;
+        border: 0;
+        border-radius: 0;
+        padding: max(env(safe-area-inset-top), 1rem) 1rem max(env(safe-area-inset-bottom), 1rem);
+      }
+      #customerAccountModal > div > div:first-child,
+      #customerAccountModal > div > form,
+      #customerAccountModal > div > #customerProfile {
+        width: 100%;
+        max-width: 28rem;
+        flex-shrink: 0;
+        margin-right: auto;
+        margin-left: auto;
+      }
+      #adminLoginModal {
+        padding: 0 !important;
+      }
+      #adminLoginModal > form {
+        display: flex;
+        height: 100vh;
+        height: 100dvh;
+        width: 100%;
+        max-width: none;
+        flex-direction: column;
+        justify-content: safe center;
+        overflow-y: auto;
+        border: 0;
+        border-radius: 0;
+        padding: max(env(safe-area-inset-top), 1rem) 1rem max(env(safe-area-inset-bottom), 1rem);
+      }
+      #adminLoginModal > form > * {
+        width: 100%;
+        max-width: 24rem;
+        flex-shrink: 0;
+        margin-right: auto;
+        margin-left: auto;
+      }
+    }
     @media (min-width: 1024px) and (max-width: 1150px) {
       header .w-60 {
         width: 12rem;
@@ -1077,7 +1134,7 @@
           <button
             type="button"
             onclick="toggleCart(true)"
-            class="relative flex items-center gap-2 bg-onyxLight hover:bg-[#1e232b] border gold-border rounded-full px-4 py-2 text-champagne transition"
+            class="relative hidden lg:flex items-center gap-2 bg-onyxLight hover:bg-[#1e232b] border gold-border rounded-full px-4 py-2 text-champagne transition"
             aria-label="Abrir carrinho de compras"
           >
             <i class="fa-solid fa-bag-shopping text-gold text-base"></i>
@@ -1609,7 +1666,7 @@
   </div>
 
   <!-- NAVEGAÇÃO INFERIOR MOBILE -->
-  <nav id="mobileBottomNav" class="fixed bottom-0 left-0 right-0 z-[45] hidden grid-cols-4 border-t border-[#e5e2d9] bg-white px-2 py-1 text-[#6d6e66] shadow-[0_-2px_10px_rgba(38,39,32,0.08)]" aria-label="Navegação principal">
+  <nav id="mobileBottomNav" class="fixed bottom-0 left-0 right-0 z-[45] grid grid-cols-4 border-t border-[#e5e2d9] bg-white px-2 py-1 text-[#6d6e66] shadow-[0_-2px_10px_rgba(38,39,32,0.08)] lg:hidden" aria-label="Navegação principal">
     <a href="#inicio" class="flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold text-[#C99A3B]">
       <i class="fa-solid fa-house text-base"></i> Início
     </a>
@@ -3173,6 +3230,14 @@
       input.focus();
     }
 
+    function getPasswordRecoveryOptions(currentUrl = window.location.href) {
+      const redirectUrl = new URL(currentUrl);
+      if (redirectUrl.protocol !== 'http:' && redirectUrl.protocol !== 'https:') return {};
+      redirectUrl.search = '';
+      redirectUrl.hash = '';
+      return { redirectTo: redirectUrl.href };
+    }
+
     async function sendPasswordReset() {
       const email = document.getElementById('adminEmail')?.value.trim();
       const feedback = document.getElementById('adminLoginFeedback');
@@ -3191,7 +3256,10 @@
         document.getElementById('adminEmail')?.focus();
         return;
       }
-      const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(
+        email,
+        getPasswordRecoveryOptions()
+      );
       if (feedback) {
         const detail = error?.message ? ` (${error.message})` : '';
         feedback.textContent = error
@@ -3278,7 +3346,10 @@
         feedback.classList.remove('hidden');
         return;
       }
-      const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(
+        email,
+        getPasswordRecoveryOptions()
+      );
       const detail = error?.message ? ` (${error.message})` : '';
       feedback.textContent = error ? `Não foi possível enviar o link.${detail}` : 'Link de redefinição enviado para seu e-mail.';
       feedback.classList.remove('hidden');
