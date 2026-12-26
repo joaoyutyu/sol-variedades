@@ -201,9 +201,10 @@ values
   ('coupon', '{"name":"SOL10","value":10,"active":true,"category":"all"}'::jsonb),
   ('shipping', '{"value":15,"freeMinimum":199,"active":true}'::jsonb),
   ('banners', '{"items":[{"image":"https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80","link":"#catalogo"}]}'::jsonb),
-  ('whatsapp', '{"number":"5582993869836"}'::jsonb),
   ('payment', '{"provider":"mercadopago","environment":"sandbox"}'::jsonb)
 on conflict (key) do nothing;
+
+delete from public.store_settings where key = 'whatsapp';
 
 update public.store_settings
 set value = '{"provider":"mercadopago","environment":"sandbox"}'::jsonb,
@@ -1071,51 +1072,7 @@ begin
 end;
 $$;
 
-create or replace function public.confirm_admin_order_payment(p_order_id bigint)
-returns jsonb
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_order_status text;
-  v_payment_provider text;
-begin
-  if not public.is_admin() then
-    return jsonb_build_object('ok', false, 'reason', 'not_admin');
-  end if;
-
-  select order_row.status, order_row.payment_provider
-  into v_order_status, v_payment_provider
-  from public.store_orders as order_row
-  where order_row.id = p_order_id
-  for update;
-
-  if not found then
-    return jsonb_build_object('ok', false, 'reason', 'order_not_found');
-  end if;
-
-  if v_payment_provider <> 'whatsapp' then
-    return jsonb_build_object('ok', false, 'reason', 'payment_must_be_confirmed_by_gateway');
-  end if;
-
-  if v_order_status <> 'awaiting_payment' then
-    return jsonb_build_object('ok', false, 'reason', 'order_not_awaiting_payment');
-  end if;
-
-  update public.store_orders
-  set status = 'paid',
-      payment_verified_at = now(),
-      payment_verified_by = auth.uid(),
-      payment_verified_via = 'admin',
-      updated_at = now()
-  where id = p_order_id
-    and payment_provider = 'whatsapp'
-    and status = 'awaiting_payment';
-
-  return jsonb_build_object('ok', true, 'status', 'paid');
-end;
-$$;
+drop function if exists public.confirm_admin_order_payment(bigint);
 
 create or replace function public.register_mercadopago_order(
   p_order_id bigint,
@@ -1670,7 +1627,7 @@ begin
     select order_row.id
     from public.store_orders as order_row
     where order_row.status = 'awaiting_payment'
-      and order_row.payment_provider = 'whatsapp'
+      and order_row.payment_provider <> 'mercadopago'
       and order_row.created_at <= now() - interval '24 hours'
     order by order_row.created_at, order_row.id
     for update skip locked
@@ -1720,8 +1677,6 @@ revoke all on function public.finalize_order(jsonb, text, text, text) from publi
 grant execute on function public.finalize_order(jsonb, text, text, text) to authenticated;
 revoke all on function public.get_admin_dashboard_summary() from public;
 grant execute on function public.get_admin_dashboard_summary() to authenticated;
-revoke all on function public.confirm_admin_order_payment(bigint) from public;
-grant execute on function public.confirm_admin_order_payment(bigint) to authenticated;
 revoke all on function public.resolve_admin_order(bigint, text, jsonb) from public;
 grant execute on function public.resolve_admin_order(bigint, text, jsonb) to authenticated;
 revoke all on function public.cancel_unpaid_admin_order(bigint) from public;

@@ -1255,7 +1255,7 @@
   <!-- FAIXA DE BENEFÍCIOS -->
   <section class="bg-champagne text-onyx border-b border-gold/30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <div class="flex items-center gap-4 p-4 rounded-2xl bg-cream/90 border border-gold/25 shadow-sm">
           <div class="w-12 h-12 rounded-xl bg-onyx flex items-center justify-center shrink-0">
             <i class="fa-solid fa-truck-fast text-gold text-lg"></i>
@@ -1286,15 +1286,6 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-4 p-4 rounded-2xl bg-cream/90 border border-gold/25 shadow-sm">
-          <div class="w-12 h-12 rounded-xl bg-onyx flex items-center justify-center shrink-0">
-            <i class="fa-brands fa-whatsapp text-gold text-xl"></i>
-          </div>
-          <div>
-            <h3 class="font-bold text-sm text-onyx">Atendimento Rápido</h3>
-            <p class="text-xs text-neutral-600">Suporte direto via WhatsApp</p>
-          </div>
-        </div>
       </div>
     </div>
   </section>
@@ -1432,7 +1423,6 @@
         <div>
           <h4 class="font-serif text-base font-semibold text-gold-light mb-4">Atendimento</h4>
           <ul class="space-y-2.5 text-sm">
-            <li class="flex items-center gap-2"><i class="fa-brands fa-whatsapp text-gold"></i> <a id="footerWhatsAppPhone" href="#" target="_blank" rel="noopener noreferrer">(82) 99386-9836</a></li>
             <li class="flex items-center gap-2"><i class="fa-regular fa-envelope text-gold"></i> contato@solvariedades.com.br</li>
             <li class="flex items-center gap-2"><i class="fa-regular fa-clock text-gold"></i> Seg a Sáb: 08h às 19h</li>
             <li class="flex items-center gap-2"><i class="fa-solid fa-location-dot text-gold"></i> Maceió - AL</li>
@@ -1461,9 +1451,6 @@
             </a>
             <a href="#" aria-label="Facebook" class="w-10 h-10 rounded-full bg-onyxLight border gold-border flex items-center justify-center text-gold hover:gold-gradient-bg hover:text-onyx transition">
               <i class="fa-brands fa-facebook-f"></i>
-            </a>
-            <a id="footerWhatsAppLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-10 h-10 rounded-full bg-onyxLight border gold-border flex items-center justify-center text-gold hover:gold-gradient-bg hover:text-onyx transition">
-              <i class="fa-brands fa-whatsapp"></i>
             </a>
           </div>
         </div>
@@ -1667,7 +1654,7 @@
       <div class="space-y-4 p-5">
         <section>
           <h3 class="text-sm font-bold">Como faço uma troca?</h3>
-          <p class="mt-1 text-sm text-[var(--muted)]">O prazo informado para trocas é de até 30 dias após o recebimento. Fale com a loja pelo WhatsApp para receber orientações.</p>
+          <p class="mt-1 text-sm text-[var(--muted)]">O prazo informado para trocas é de até 30 dias após o recebimento. Entre em contato por e-mail para receber orientações.</p>
         </section>
         <section>
           <h3 class="text-sm font-bold">Como confirmo meu pedido?</h3>
@@ -1675,13 +1662,8 @@
         </section>
         <section>
           <h3 class="text-sm font-bold">Ainda tem dúvidas?</h3>
-          <p class="mt-1 text-sm text-[var(--muted)]">Nossa equipe atende pelo WhatsApp.</p>
+          <p class="mt-1 text-sm text-[var(--muted)]">Entre em contato pelo e-mail <a href="mailto:contato@solvariedades.com.br" class="underline">contato@solvariedades.com.br</a>.</p>
         </section>
-        <a id="helpWhatsAppLink" href="#"
-           target="_blank" rel="noopener noreferrer"
-           class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700">
-          <i class="fa-brands fa-whatsapp text-lg" aria-hidden="true"></i> Falar pelo WhatsApp
-        </a>
       </div>
     </section>
   </div>
@@ -1726,9 +1708,9 @@
         </div>
         <div id="customerSignupAddressFields" class="mb-3 hidden space-y-3">
           <h3 class="text-xs font-bold">Endereço para entrega</h3>
-          <p class="text-[11px] text-[var(--muted)]">Telefone, rua, número, bairro e CEP são obrigatórios. Complemento e ponto de referência são opcionais.</p>
+          <p class="text-[11px] text-[var(--muted)]">Telefone para contato, rua, número, bairro e CEP são obrigatórios. Complemento e ponto de referência são opcionais.</p>
           <div>
-            <label for="customerAuthPhone" class="mb-1.5 block text-xs font-bold">Telefone / WhatsApp *</label>
+            <label for="customerAuthPhone" class="mb-1.5 block text-xs font-bold">Telefone para contato *</label>
             <input id="customerAuthPhone" type="tel" autocomplete="tel" required placeholder="(82) 99999-9999" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
           </div>
           <div class="grid grid-cols-2 gap-3">
@@ -1788,7 +1770,7 @@
           <h4 class="text-sm font-bold">Dados para entrega</h4>
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label for="customerProfilePhone" class="mb-1 block text-xs font-bold">Telefone / WhatsApp *</label>
+              <label for="customerProfilePhone" class="mb-1 block text-xs font-bold">Telefone para contato *</label>
               <input id="customerProfilePhone" type="tel" autocomplete="tel" required placeholder="(82) 99999-9999" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3 py-2.5 text-sm" />
             </div>
             <div>
@@ -1906,7 +1888,7 @@
             <button type="button" data-admin-view="coupon" onclick="showAdminView('coupon')" aria-label="Cupom de desconto" title="Cupom de desconto" class="admin-menu-button flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold"><i class="fa-solid fa-ticket w-4"></i><span>Cupom</span></button>
             <button type="button" data-admin-view="banners" onclick="showAdminView('banners')" aria-label="Banners do site" title="Banners do site" class="admin-menu-button flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold"><i class="fa-solid fa-images w-4"></i><span>Banners</span></button>
             <button type="button" data-admin-view="shipping" onclick="showAdminView('shipping')" aria-label="Configuração de frete" title="Configuração de frete" class="admin-menu-button flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold"><i class="fa-solid fa-truck w-4"></i><span>Frete</span></button>
-            <button type="button" data-admin-view="settings" onclick="showAdminView('settings')" aria-label="Pagamento e WhatsApp" title="Pagamento e WhatsApp" class="admin-menu-button flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold"><i class="fa-solid fa-credit-card w-4"></i><span>Pagamento</span></button>
+            <button type="button" data-admin-view="settings" onclick="showAdminView('settings')" aria-label="Pagamento" title="Pagamento" class="admin-menu-button flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold"><i class="fa-solid fa-credit-card w-4"></i><span>Pagamento</span></button>
           </nav>
         </aside>
         <main class="min-h-0 overflow-y-auto p-4 sm:p-6">
@@ -1983,11 +1965,10 @@
               <div class="mb-3 flex items-center justify-between gap-2">
                 <h4 class="font-serif text-base font-bold">Pedidos pendentes</h4>
                 <div class="flex flex-wrap justify-end gap-2">
-                  <button id="adminExpireUnpaidOrdersButton" type="button" onclick="expireUnpaidOrders(this)" class="rounded-lg border border-rose-500 px-3 py-2 text-xs font-bold text-rose-700">Expirar WhatsApp sem pagamento há 24h</button>
                   <button type="button" onclick="loadAdminDashboard()" class="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-bold">Atualizar</button>
                 </div>
               </div>
-              <p class="mb-3 text-xs text-[var(--muted)]">Vendas incluem somente pedidos com pagamento confirmado; pedidos aguardando pagamento não entram nos totais. Pedidos WhatsApp sem pagamento há 24h podem ser expirados em lote. Pedidos Mercado Pago devem ser reconciliados com o gateway antes de liberar estoque. Estoque baixo considera até 5 unidades no produto inteiro. A lista exibe até 100 pedidos aguardando confirmação ou em preparação.</p>
+              <p class="mb-3 text-xs text-[var(--muted)]">Vendas incluem somente pedidos com pagamento confirmado; pedidos aguardando pagamento não entram nos totais. Pedidos Mercado Pago devem ser reconciliados com o gateway antes de liberar estoque. Estoque baixo considera até 5 unidades no produto inteiro. A lista exibe até 100 pedidos aguardando confirmação ou em preparação.</p>
               <div id="adminPendingOrders" class="space-y-3"><p class="text-sm text-[var(--muted)]">Carregando pedidos...</p></div>
             </div>
             <div class="mt-7 border-t border-[var(--border)] pt-6">
@@ -2092,17 +2073,6 @@
             <button type="button" onclick="saveShippingSettings()" class="mt-3 rounded-full gold-gradient-bg px-5 py-2 text-sm font-bold text-onyx">Salvar frete</button>
           </section>
           <section data-admin-section="settings" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
-            <h3 class="font-serif text-lg font-bold">WhatsApp da loja</h3>
-            <p class="mt-1 text-sm text-[var(--muted)]">Esse número será usado no botão de pedidos, na ajuda e nos contatos do site.</p>
-            <div class="mt-4 max-w-md">
-              <label for="adminWhatsAppNumber" class="mb-1 block text-xs font-bold">Número com DDD</label>
-              <input id="adminWhatsAppNumber" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(82) 99386-9836" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
-              <p class="mt-1 text-xs text-[var(--muted)]">Informe o número brasileiro com DDD; o código +55 será adicionado automaticamente.</p>
-            </div>
-            <p id="whatsAppSaveFeedback" class="mt-2 hidden text-xs font-bold"></p>
-            <button type="button" onclick="saveWhatsAppSettings()" class="mt-3 rounded-full gold-gradient-bg px-5 py-2 text-sm font-bold text-onyx">Salvar número</button>
-          </section>
-          <section data-admin-section="settings" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
             <h3 class="font-serif text-lg font-bold">Checkout e pagamento</h3>
             <p class="mt-1 text-sm text-[var(--muted)]">O Checkout Pro recebe os dados de pagamento no ambiente seguro do Mercado Pago.</p>
             <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -2177,7 +2147,6 @@
     let customerUser = null;
     let customerAuthMode = 'login';
     let checkoutPendingAuthentication = false;
-    let whatsappSettings = { number: '5582993869836' };
     let paymentSettings = { provider: 'mercadopago', environment: 'sandbox' };
     let pendingMercadoPagoOrderId = null;
     let pendingMercadoPagoOrderOwnerId = null;
@@ -2434,11 +2403,9 @@
       const coupon = settings.coupon || {};
       const shipping = settings.shipping || {};
       const banners = settings.banners || {};
-      const whatsapp = settings.whatsapp || {};
       const payment = settings.payment || { provider: 'mercadopago', environment: 'sandbox' };
       if (typeof coupon !== 'object' || Array.isArray(coupon) ||
           typeof shipping !== 'object' || Array.isArray(shipping) ||
-          typeof whatsapp !== 'object' || Array.isArray(whatsapp) ||
           typeof payment !== 'object' || Array.isArray(payment)) {
         throw new Error('Configuração inválida recebida do banco de dados.');
       }
@@ -2455,11 +2422,6 @@
       couponSettings = { ...defaultCoupon, ...coupon, maxUses, category };
       couponUsageStatusKnown = maxUses === null;
       shippingSettings = { ...defaultShipping, ...shipping };
-      const configuredWhatsAppNumber = normalizeWhatsAppNumber(whatsapp.number || whatsappSettings.number);
-      if (!configuredWhatsAppNumber) {
-        throw new Error('Número de WhatsApp inválido recebido do banco de dados.');
-      }
-      whatsappSettings = { number: configuredWhatsAppNumber };
       const provider = String(payment.provider || 'mercadopago').toLowerCase();
       const environment = String(payment.environment || 'sandbox').toLowerCase();
       if (provider !== 'mercadopago' ||
@@ -2467,7 +2429,6 @@
         throw new Error('Configuração de pagamento inválida recebida do banco de dados.');
       }
       paymentSettings = { provider, environment };
-      loadWhatsAppSettings();
       loadPaymentSettings();
       if (typeof banners === 'object' && !Array.isArray(banners) && Array.isArray(banners.items) && banners.items.length) {
         bannerSettings = { ...defaultBanners, ...banners, items: banners.items.slice(0, 3) };
@@ -2485,14 +2446,6 @@
         .from('store_settings')
         .upsert({ key, value, updated_at: new Date().toISOString() });
       if (error) throw error;
-    }
-
-    function normalizeWhatsAppNumber(value) {
-      const digits = String(value || '').replace(/\D/g, '');
-      if (digits.startsWith('55')) {
-        return digits.length === 12 || digits.length === 13 ? digits : '';
-      }
-      return digits.length === 10 || digits.length === 11 ? `55${digits}` : '';
     }
 
     function normalizeBrazilianPhone(value) {
@@ -2530,66 +2483,6 @@
     function normalizeBrazilianPostalCode(value) {
       const digits = String(value || '').replace(/\D/g, '');
       return digits.length === 8 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : '';
-    }
-
-    function formatWhatsAppNumber(value) {
-      const digits = normalizeWhatsAppNumber(value);
-      if (!digits) return '';
-      const local = digits.slice(2);
-      return local.length === 11
-        ? `(${local.slice(0, 2)}) ${local.slice(2, 7)}-${local.slice(7)}`
-        : `(${local.slice(0, 2)}) ${local.slice(2, 6)}-${local.slice(6)}`;
-    }
-
-    function getWhatsAppUrl(message = '') {
-      const number = normalizeWhatsAppNumber(whatsappSettings.number) || '5582993869836';
-      return `https://wa.me/${number}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
-    }
-
-    function updateWhatsAppLinks() {
-      const displayNumber = formatWhatsAppNumber(whatsappSettings.number);
-      const helpLink = document.getElementById('helpWhatsAppLink');
-      const footerLink = document.getElementById('footerWhatsAppLink');
-      const footerPhone = document.getElementById('footerWhatsAppPhone');
-      if (helpLink) helpLink.href = getWhatsAppUrl('Olá, tenho uma dúvida sobre a loja.');
-      if (footerLink) footerLink.href = getWhatsAppUrl();
-      if (footerPhone) {
-        footerPhone.href = getWhatsAppUrl();
-        footerPhone.textContent = displayNumber;
-      }
-    }
-
-    function loadWhatsAppSettings() {
-      const input = document.getElementById('adminWhatsAppNumber');
-      if (input) input.value = formatWhatsAppNumber(whatsappSettings.number);
-      updateWhatsAppLinks();
-    }
-
-    async function saveWhatsAppSettings() {
-      const input = document.getElementById('adminWhatsAppNumber');
-      const feedback = document.getElementById('whatsAppSaveFeedback');
-      const number = normalizeWhatsAppNumber(input.value);
-      if (!number) {
-        feedback.textContent = 'Informe um número válido com DDD (10 ou 11 dígitos).';
-        feedback.className = 'mt-2 text-xs font-bold text-rose-600';
-        feedback.classList.remove('hidden');
-        return;
-      }
-      try {
-        await saveStoreSetting('whatsapp', { number });
-      } catch (error) {
-        console.error('Erro ao salvar WhatsApp da loja:', error);
-        feedback.textContent = 'Não foi possível salvar o número. Confira a conexão e a permissão.';
-        feedback.className = 'mt-2 text-xs font-bold text-rose-600';
-        feedback.classList.remove('hidden');
-        return;
-      }
-      whatsappSettings = { number };
-      loadWhatsAppSettings();
-      feedback.textContent = 'Número do WhatsApp salvo com sucesso.';
-      feedback.className = 'mt-2 text-xs font-bold text-emerald-700';
-      feedback.classList.remove('hidden');
-      showToast('WhatsApp da loja atualizado!');
     }
 
     function setPaymentSaveFeedback(message, success = false) {
@@ -3805,7 +3698,7 @@
       summary += `\nTotal: ${formatBRL(total)}\nForma de pagamento: ${getSelectedPaymentMethod()}`;
       const customerDetails = [
         `Cliente: ${metadata.name || customerUser.email?.split('@')[0] || '-'}`,
-        `Telefone/WhatsApp: ${formatBrazilianPhone(metadata.phone)}`,
+        `Telefone para contato: ${formatBrazilianPhone(metadata.phone)}`,
         metadata.street || metadata.houseNumber
           ? `Endereço: ${metadata.street || '-'}, ${metadata.houseNumber || '-'}, ${metadata.neighborhood}, CEP ${normalizeBrazilianPostalCode(metadata.postalCode)}${metadata.complement ? ` - ${metadata.complement}` : ''}${metadata.reference ? `, referência: ${metadata.reference}` : ''}`
           : ''
@@ -4005,7 +3898,7 @@
           } else if (data.reason === 'not_authenticated') {
             message = 'Sua sessão expirou. Entre novamente para confirmar o pedido.';
           } else if (data.reason === 'invalid_customer_phone') {
-            message = 'Atualize seu telefone/WhatsApp com DDD válido no perfil antes de pedir.';
+            message = 'Atualize seu telefone para contato com DDD válido no perfil antes de pedir.';
           } else if (data.reason === 'invalid_customer_address') {
             message = 'Complete rua, número, bairro e CEP válidos no perfil antes de pedir.';
           } else if (data.reason === 'rate_limited') {
@@ -4106,10 +3999,7 @@
       if (view === 'coupon' && couponSettings.maxUses !== null) {
         refreshCouponAvailabilityWithFeedback();
       }
-      if (view === 'settings') {
-        loadWhatsAppSettings();
-        loadPaymentSettings();
-      }
+      if (view === 'settings') loadPaymentSettings();
       const activeButton = document.querySelector(`[data-admin-view="${view}"]`);
       activeButton?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
     }
@@ -4266,7 +4156,7 @@
       }
       list.innerHTML = orders.map((order) => {
         const customer = escapeHtml(order.customerName || 'Cliente');
-        const phone = order.customerPhone ? `<p class="text-xs text-[var(--muted)]">WhatsApp: ${escapeHtml(order.customerPhone)}</p>` : '';
+        const phone = order.customerPhone ? `<p class="text-xs text-[var(--muted)]">Telefone para contato: ${escapeHtml(order.customerPhone)}</p>` : '';
         const email = order.customerEmail ? `<p class="text-xs text-[var(--muted)]">E-mail: ${escapeHtml(order.customerEmail)}</p>` : '';
         const addressParts = [
           order.customerAddress,
@@ -4291,14 +4181,11 @@
               </label>`}
           </div>`;
         }).join('') : '';
-        const mercadoPagoOrder = order.paymentProvider === 'mercadopago';
-        const actions = awaitingPayment && mercadoPagoOrder
-          ? `<p class="w-full text-xs text-amber-800">Confirmação automática: consulte o status diretamente no Mercado Pago. Não libere o estoque manualmente.</p>
+        const actions = awaitingPayment && order.paymentProvider === 'mercadopago'
+          ? `<p class="w-full text-xs text-amber-800">Pagamentos Mercado Pago são confirmados automaticamente. Não libere o estoque manualmente.</p>
               <button type="button" onclick="reconcileMercadoPagoOrders(this)" class="rounded-lg border border-sky-700 px-3 py-2 text-xs font-bold text-sky-800">Verificar no Mercado Pago</button>`
           : awaitingPayment
-            ? `<p class="w-full text-xs text-amber-800">Confirme somente depois de verificar o recebimento do pagamento.</p>
-              <button type="button" onclick="confirmAdminOrderPayment(${orderId}, this)" class="rounded-lg bg-amber-600 px-3 py-2 text-xs font-bold text-white">Pagamento verificado</button>
-              <button type="button" onclick="cancelAdminUnpaidOrder(${orderId}, this)" class="rounded-lg border border-rose-500 px-3 py-2 text-xs font-bold text-rose-700">Cancelar e devolver estoque</button>`
+            ? `<p class="w-full text-xs text-amber-800">Pedido anterior ao Mercado Pago; requer revisão fora do painel.</p>`
             : `<button type="button" onclick="resolveAdminOrder(${orderId}, 'completed', this)" class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white">Concluído</button>
               <button type="button" onclick="resolveAdminOrder(${orderId}, 'exchanged', this)" class="rounded-lg border border-amber-500 px-3 py-2 text-xs font-bold text-amber-800">Trocado</button>
               <button type="button" onclick="resolveAdminOrder(${orderId}, 'withdrawn', this)" class="rounded-lg border border-rose-500 px-3 py-2 text-xs font-bold text-rose-700">Desistente</button>`;
@@ -4318,69 +4205,6 @@
           </div>
         </article>`;
       }).join('');
-    }
-
-    async function confirmAdminOrderPayment(orderId, button) {
-      if (!Number.isSafeInteger(orderId) || !supabaseClient || !isAdmin) return;
-      if (!window.confirm(`Confirme que verificou o recebimento do pagamento do pedido #${orderId}.`)) return;
-      button.disabled = true;
-      button.textContent = 'Salvando...';
-      try {
-        const { data, error } = await supabaseClient.rpc('confirm_admin_order_payment', {
-          p_order_id: orderId,
-        });
-        if (error) throw error;
-        if (!data || data.ok !== true || data.status !== 'paid') {
-          const messages = {
-            order_not_awaiting_payment: 'Este pedido não está mais aguardando pagamento. Atualize a lista.',
-            order_not_found: 'Este pedido não foi encontrado. Atualize a lista.',
-          };
-          throw new Error(messages[data?.reason] || 'Não foi possível confirmar o pagamento.');
-        }
-        showToast(`Pagamento do pedido #${orderId} confirmado.`);
-        await loadAdminDashboard();
-      } catch (error) {
-        console.error('Erro ao confirmar pagamento:', error);
-        showToast(error.message || 'Não foi possível confirmar o pagamento.');
-        button.disabled = false;
-        button.textContent = 'Pagamento verificado';
-      }
-    }
-
-    async function cancelAdminUnpaidOrder(orderId, button) {
-      if (!Number.isSafeInteger(orderId) || !supabaseClient || !isAdmin) return;
-      if (!window.confirm(`Cancelar o pedido #${orderId}, devolver as unidades reservadas ao estoque e liberar o uso do cupom, se houve?`)) return;
-      button.disabled = true;
-      button.textContent = 'Salvando...';
-      try {
-        const { data, error } = await supabaseClient.rpc('cancel_unpaid_admin_order', {
-          p_order_id: orderId,
-        });
-        if (error) throw error;
-        if (!data || data.ok !== true || data.status !== 'cancelled' ||
-            typeof data.couponUsageReleased !== 'boolean') {
-          const messages = {
-            order_not_awaiting_payment: 'Este pedido não está mais aguardando pagamento. Atualize a lista.',
-            order_not_found: 'Este pedido não foi encontrado. Atualize a lista.',
-          };
-          throw new Error(messages[data?.reason] || 'Não foi possível cancelar o pedido.');
-        }
-        showToast(data.couponUsageReleased
-          ? `Pedido #${orderId} cancelado; estoque devolvido e uso do cupom liberado.`
-          : `Pedido #${orderId} cancelado; estoque devolvido.`);
-        await loadAdminDashboard();
-      } catch (error) {
-        console.error('Erro ao cancelar pedido não pago:', error);
-        const detail = `${error?.message || ''} ${error?.details || ''}`;
-        const message = /Cannot return stock/i.test(detail)
-          ? 'Não foi possível devolver o estoque porque o produto ou a variação não está mais cadastrado. O pedido continua aguardando pagamento.'
-          : /Cannot release coupon|Cannot audit coupon release/i.test(detail)
-            ? 'Não foi possível liberar o uso do cupom; o cancelamento e a devolução do estoque foram revertidos.'
-            : error.message || 'Não foi possível cancelar o pedido.';
-        showToast(message);
-        button.disabled = false;
-        button.textContent = 'Cancelar e devolver estoque';
-      }
     }
 
     async function reconcileMercadoPagoOrders(button) {
@@ -4419,36 +4243,6 @@
           button.disabled = false;
           button.textContent = originalLabel;
         }
-      }
-    }
-
-    async function expireUnpaidOrders(button) {
-      if (!supabaseClient || !isAdmin) return;
-      if (!window.confirm('Expirar todos os pedidos WhatsApp que aguardam pagamento há pelo menos 24 horas? O estoque reservado e o uso do cupom serão devolvidos. Pedidos Mercado Pago não serão cancelados por esta ação.')) return;
-      button.disabled = true;
-      button.textContent = 'Processando...';
-      try {
-        const { data, error } = await supabaseClient.rpc('expire_unpaid_orders');
-        if (error) throw error;
-        if (!data || data.ok !== true ||
-            !Number.isSafeInteger(data.cancelledCount) || data.cancelledCount < 0 ||
-            !Array.isArray(data.failures)) {
-          throw new Error('Resposta inválida ao cancelar pedidos expirados.');
-        }
-        if (data.failures.length) {
-          console.error('Pedidos expirados que não puderam ser cancelados:', data.failures);
-        }
-        const failureMessage = data.failures.length
-          ? ` ${data.failures.length} pedido(s) precisam de revisão manual.`
-          : '';
-        showToast(`${data.cancelledCount} pedido(s) WhatsApp expirado(s); estoque devolvido e cupons aplicáveis liberados.${failureMessage}`);
-        await loadAdminDashboard();
-      } catch (error) {
-        console.error('Erro ao cancelar pedidos expirados:', error);
-        showToast(error.message || 'Não foi possível cancelar pedidos expirados.');
-      } finally {
-        button.disabled = false;
-        button.textContent = 'Expirar WhatsApp sem pagamento há 24h';
       }
     }
 
@@ -5443,7 +5237,6 @@
 
     async function initializePage() {
       const recoveryUrl = `${window.location.search}${window.location.hash}`;
-      loadWhatsAppSettings();
       if (recoveryUrl.includes('type=recovery') || recoveryUrl.includes('code=')) {
         window.setTimeout(openPasswordRecovery, 300);
       }
