@@ -2000,7 +2000,7 @@
                 <h4 class="font-serif text-base font-bold">Pedidos pendentes</h4>
                 <button type="button" onclick="loadAdminDashboard()" class="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-bold">Atualizar</button>
               </div>
-              <p class="mb-3 text-xs text-[var(--muted)]">O total soma pedidos registrados ao confirmar pelo WhatsApp; não significa que o pagamento foi recebido. Estoque baixo considera até 5 unidades no produto inteiro. A lista exibe os 100 pedidos pendentes mais recentes.</p>
+              <p class="mb-3 text-xs text-[var(--muted)]">O total soma pedidos registrados ao confirmar pelo WhatsApp, exceto os trocados ou desistentes; não significa que o pagamento foi recebido. Estoque baixo considera até 5 unidades no produto inteiro. A lista exibe os 100 pedidos pendentes mais recentes.</p>
               <div id="adminPendingOrders" class="space-y-3"><p class="text-sm text-[var(--muted)]">Carregando pedidos...</p></div>
             </div>
             <div class="mt-7 border-t border-[var(--border)] pt-6">
@@ -2024,6 +2024,13 @@
                 <p class="text-sm text-[var(--muted)]">Carregando produtos...</p>
               </div>
             </div>
+            <details class="mt-7 border-t border-[var(--border)] pt-5">
+              <summary class="cursor-pointer font-serif text-base font-bold">Histórico de pedidos recentes</summary>
+              <div id="adminResolvedOrders" class="mt-3 space-y-2">
+                <p class="text-sm text-[var(--muted)]">Carregando histórico...</p>
+              </div>
+              <p class="mt-2 text-[10px] text-[var(--muted)]">Mostra até 50 pedidos concluídos, trocados ou desistentes.</p>
+            </details>
           </section>
           <section data-admin-section="coupon" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
             <h3 class="font-serif text-lg font-bold">Cupom de desconto</h3>
@@ -3826,6 +3833,7 @@
             !Number.isSafeInteger(data.lowStockProducts) ||
             !Number.isSafeInteger(data.totalCustomers) ||
             !Array.isArray(data.orders) ||
+            !Array.isArray(data.recentResolvedOrders) ||
             !Array.isArray(data.salesByDay) ||
             !Array.isArray(data.salesByMonth) ||
             !Array.isArray(data.topProducts)) {
@@ -3837,6 +3845,7 @@
         document.getElementById('overviewLowStockProducts').textContent = String(data.lowStockProducts);
         document.getElementById('overviewCustomerCount').textContent = String(data.totalCustomers);
         renderAdminPendingOrders(data.orders);
+        renderAdminResolvedOrders(data.recentResolvedOrders);
         adminSalesReport = {
           week: data.salesByDay,
           month: data.salesByMonth,
@@ -3850,6 +3859,7 @@
           document.getElementById(id).textContent = '—';
         });
         if (list) list.innerHTML = '<p class="text-sm text-rose-600">Não foi possível carregar o resumo. Confira o SQL atualizado do Supabase e tente novamente.</p>';
+        document.getElementById('adminResolvedOrders').innerHTML = '<p class="text-sm text-rose-600">Não foi possível carregar o histórico.</p>';
         adminSalesReport = null;
         document.getElementById('adminSalesChart').innerHTML = '<p class="col-span-full self-center text-center text-sm text-rose-600">Não foi possível carregar o gráfico.</p>';
         document.getElementById('adminSalesBreakdown').innerHTML = '';
@@ -3947,39 +3957,138 @@
         const address = order.customerAddress ? `<p class="text-xs text-[var(--muted)]">Endereço: ${escapeHtml(order.customerAddress)}</p>` : '';
         const payment = escapeHtml(order.paymentMethod || 'Não informado');
         const createdAt = new Date(order.createdAt).toLocaleString('pt-BR');
-        const itemLines = Array.isArray(order.items) ? order.items.map((item) =>
-          `${Number(item.quantity)}x ${escapeHtml(item.name)} · ${escapeHtml(item.color)} / ${escapeHtml(item.size)}`
-        ).join('<br>') : '';
+        const orderId = Number(order.id);
+        const itemLines = Array.isArray(order.items) ? order.items.map((item) => {
+          const quantity = Number(item.quantity);
+          return `<div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] px-3 py-2">
+            <p class="min-w-0 flex-1 text-sm">${quantity}x ${escapeHtml(item.name)} · ${escapeHtml(item.color)} / ${escapeHtml(item.size)}</p>
+            <label class="flex items-center gap-2 text-xs font-semibold">
+              Voltaram
+              <input type="number" min="0" max="${quantity}" step="1" value="0" inputmode="numeric" data-return-order="${orderId}" data-product-id="${Number(item.productId)}" data-color="${escapeHtml(item.color)}" data-size="${escapeHtml(item.size)}" class="w-16 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-center" aria-label="Quantidade devolvida de ${escapeHtml(item.name)}" />
+            </label>
+          </div>`;
+        }).join('') : '';
         return `<article class="rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] p-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
-              <p class="font-bold">${customer} · Pedido #${Number(order.id)}</p>
+              <p class="font-bold">${customer} · Pedido #${orderId}</p>
               <p class="mt-1 text-xs text-[var(--muted)]">${escapeHtml(createdAt)} · ${payment}</p>
               ${phone}${email}${address}
-              <p class="mt-2 text-sm">${itemLines}</p>
+              <div class="mt-3 space-y-2">${itemLines}</div>
+              <p class="mt-2 text-[10px] text-[var(--muted)]">Informe quantas unidades de cada peça voltaram ao estoque; use 0 nas demais.</p>
               <p class="mt-2 font-bold">${formatBRL(Number(order.total))}</p>
             </div>
-            <button type="button" onclick="completeAdminOrder(${Number(order.id)}, this)" class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white">Marcar concluído</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="resolveAdminOrder(${orderId}, 'completed', this)" class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white">Concluído</button>
+              <button type="button" onclick="resolveAdminOrder(${orderId}, 'exchanged', this)" class="rounded-lg border border-amber-500 px-3 py-2 text-xs font-bold text-amber-800">Trocado</button>
+              <button type="button" onclick="resolveAdminOrder(${orderId}, 'withdrawn', this)" class="rounded-lg border border-rose-500 px-3 py-2 text-xs font-bold text-rose-700">Desistente</button>
+            </div>
           </div>
         </article>`;
       }).join('');
     }
 
-    async function completeAdminOrder(orderId, button) {
-      if (!Number.isSafeInteger(orderId) || !supabaseClient || !isAdmin) return;
+    function renderAdminResolvedOrders(orders) {
+      const list = document.getElementById('adminResolvedOrders');
+      if (!list) return;
+      if (orders.length === 0) {
+        list.innerHTML = '<p class="text-sm text-[var(--muted)]">Ainda não há pedidos finalizados.</p>';
+        return;
+      }
+      const statusLabels = {
+        completed: 'Concluído',
+        exchanged: 'Trocado',
+        withdrawn: 'Desistente',
+        cancelled: 'Cancelado',
+      };
+      list.innerHTML = orders.map((order) => {
+        const orderItems = Array.isArray(order.items) ? order.items : [];
+        const purchasedItems = orderItems.map((item) =>
+          `${Number(item.quantity)}x ${escapeHtml(item.name)} · ${escapeHtml(item.color)} / ${escapeHtml(item.size)}`
+        ).join('<br>');
+        const returnedItems = Array.isArray(order.returnedItems) ? order.returnedItems.map((returned) => {
+          const purchased = orderItems.find((item) =>
+            Number(item.productId) === Number(returned.productId) &&
+            item.color === returned.color &&
+            item.size === returned.size
+          );
+          return `${Number(returned.quantity)}x ${escapeHtml(purchased?.name || 'Produto')} · ${escapeHtml(returned.color)} / ${escapeHtml(returned.size)}`;
+        }).join('<br>') : '';
+        return `<article class="rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] px-3 py-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-sm font-bold">#${Number(order.id)} · ${escapeHtml(order.customerName || 'Cliente')}</p>
+            <span class="rounded-full border border-[var(--border)] px-2 py-1 text-[10px] font-bold">${escapeHtml(statusLabels[order.status] || 'Finalizado')}</span>
+          </div>
+          <p class="mt-1 text-xs text-[var(--muted)]">${escapeHtml(new Date(order.updatedAt).toLocaleString('pt-BR'))} · ${formatBRL(Number(order.total))}</p>
+          <p class="mt-1 text-xs">Itens: ${purchasedItems}</p>
+          ${returnedItems ? `<p class="mt-1 text-xs">Devolvidos ao estoque: ${returnedItems}</p>` : ''}
+        </article>`;
+      }).join('');
+    }
+
+    async function resolveAdminOrder(orderId, status, button) {
+      if (!Number.isSafeInteger(orderId) ||
+          !['completed', 'exchanged', 'withdrawn'].includes(status) ||
+          !supabaseClient || !isAdmin) return;
+      const returnItems = [];
+      if (status !== 'completed') {
+        const returnInputs = document.querySelectorAll(`input[data-return-order="${orderId}"]`);
+        for (const input of returnInputs) {
+          const quantity = Number(input.value);
+          const maxQuantity = Number(input.max);
+          if (!Number.isSafeInteger(quantity) || quantity < 0 || quantity > maxQuantity) {
+            showToast('Informe uma quantidade devolvida válida para cada peça.');
+            return;
+          }
+          if (quantity > 0) {
+            returnItems.push({
+              productId: Number(input.dataset.productId),
+              color: input.dataset.color,
+              size: input.dataset.size,
+              quantity,
+            });
+          }
+        }
+        if (returnItems.length === 0) {
+          showToast('Informe quantas unidades voltaram ao estoque antes de continuar.');
+          return;
+        }
+        const actionLabel = status === 'exchanged' ? 'trocado' : 'desistente';
+        if (!window.confirm(`Marcar o pedido #${orderId} como ${actionLabel} e devolver as quantidades informadas ao estoque?`)) return;
+      }
       button.disabled = true;
       button.textContent = 'Salvando...';
       try {
-        const { data, error } = await supabaseClient.rpc('complete_admin_order', { p_order_id: orderId });
+        const { data, error } = await supabaseClient.rpc('resolve_admin_order', {
+          p_order_id: orderId,
+          p_status: status,
+          p_returned_items: returnItems,
+        });
         if (error) throw error;
-        if (!data || data.ok !== true) throw new Error('O pedido não está mais pendente.');
-        showToast(`Pedido #${orderId} marcado como concluído.`);
+        if (!data || data.ok !== true) {
+          const messages = {
+            order_not_pending: 'Este pedido não está mais pendente. Atualize a lista.',
+            order_not_found: 'Este pedido não foi encontrado. Atualize a lista.',
+            invalid_return_items: 'As quantidades devolvidas não correspondem aos itens do pedido.',
+          };
+          throw new Error(messages[data?.reason] || 'Não foi possível atualizar o pedido.');
+        }
+        const actionMessages = {
+          completed: 'marcado como concluído.',
+          exchanged: 'marcado como trocado; as quantidades informadas voltaram ao estoque.',
+          withdrawn: 'marcado como desistente; as quantidades informadas voltaram ao estoque.',
+        };
+        showToast(`Pedido #${orderId} ${actionMessages[status]}`);
         await loadAdminDashboard();
       } catch (error) {
         console.error('Erro ao atualizar pedido:', error);
-        showToast('Não foi possível atualizar o pedido. Atualize a lista e tente novamente.');
+        const errorDetail = `${error?.message || ''} ${error?.details || ''}`;
+        const message = /Cannot return stock/i.test(errorDetail)
+          ? 'Não foi possível devolver o estoque porque o produto ou a variação não está mais cadastrado. O pedido continua pendente.'
+          : error.message || 'Não foi possível atualizar o pedido. Atualize a lista e tente novamente.';
+        showToast(message);
         button.disabled = false;
-        button.textContent = 'Marcar concluído';
+        button.textContent = status === 'completed' ? 'Concluído' : status === 'exchanged' ? 'Trocado' : 'Desistente';
       }
     }
 

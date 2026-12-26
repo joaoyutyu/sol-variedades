@@ -50,19 +50,30 @@ create table if not exists public.store_orders (
   customer_phone text,
   customer_address text,
   items jsonb not null check (jsonb_typeof(items) = 'array'),
+  returned_items jsonb not null default '[]'::jsonb check (jsonb_typeof(returned_items) = 'array'),
   payment_method text not null check (payment_method in ('Pix', 'Cartão', 'Dinheiro')),
   subtotal numeric(12,2) not null check (subtotal >= 0),
   discount numeric(12,2) not null default 0 check (discount >= 0),
   shipping numeric(12,2) not null default 0 check (shipping >= 0),
   total numeric(12,2) not null check (total >= 0),
   coupon_name text,
-  status text not null default 'pending' check (status in ('pending', 'completed', 'cancelled')),
+  status text not null default 'pending' check (status in ('pending', 'completed', 'cancelled', 'exchanged', 'withdrawn')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
 create index if not exists store_orders_created_at_idx on public.store_orders (created_at desc);
 create index if not exists store_orders_status_created_at_idx on public.store_orders (status, created_at desc);
+alter table public.store_orders
+  add column if not exists returned_items jsonb not null default '[]'::jsonb;
+alter table public.store_orders drop constraint if exists store_orders_returned_items_check;
+alter table public.store_orders
+  add constraint store_orders_returned_items_check
+  check (jsonb_typeof(returned_items) = 'array');
+alter table public.store_orders drop constraint if exists store_orders_status_check;
+alter table public.store_orders
+  add constraint store_orders_status_check
+  check (status in ('pending', 'completed', 'cancelled', 'exchanged', 'withdrawn'));
 alter table public.store_orders enable row level security;
 revoke all on table public.store_orders from public, anon, authenticated;
 
@@ -477,7 +488,25 @@ begin
       'color', item.color,
       'size', item.size,
       'quantity', item.quantity,
-      'unitPrice', product.price
+      'unitPrice', product.price,
+      'inventoryMode', case
+        when exists (
+          select 1
+          from jsonb_array_elements(product.colors) as inventory_color(value)
+          where inventory_color.value->>'name' = item.color
+            and nullif(btrim(inventory_color.value->>'size'), '') is not null
+        ) then 'size'
+        else 'color'
+      end,
+      'inventorySize', case
+        when exists (
+          select 1
+          from jsonb_array_elements(product.colors) as inventory_color(value)
+          where inventory_color.value->>'name' = item.color
+            and nullif(btrim(inventory_color.value->>'size'), '') is not null
+        ) then item.size
+        else null
+      end
     )
     order by item.product_id, item.color, item.size
   ), '[]'::jsonb)
@@ -619,6 +648,7 @@ declare
   v_low_stock_products integer := 0;
   v_total_customers integer := 0;
   v_orders jsonb := '[]'::jsonb;
+  v_recent_orders jsonb := '[]'::jsonb;
   v_sales_by_day jsonb := '[]'::jsonb;
   v_sales_by_month jsonb := '[]'::jsonb;
   v_top_products jsonb := '[]'::jsonb;
@@ -636,13 +666,13 @@ begin
   select coalesce(sum(order_row.total), 0)
   into v_sales_today
   from public.store_orders as order_row
-  where order_row.status <> 'cancelled'
+  where order_row.status not in ('cancelled', 'exchanged', 'withdrawn')
     and order_row.created_at >= v_today_start;
 
   select coalesce(sum(order_row.total), 0)
   into v_sales_month
   from public.store_orders as order_row
-  where order_row.status <> 'cancelled'
+  where order_row.status not in ('cancelled', 'exchanged', 'withdrawn')
     and order_row.created_at >= v_month_start;
 
   select count(*)::integer
@@ -692,6 +722,27 @@ begin
 
   select coalesce(jsonb_agg(
     jsonb_build_object(
+      'id', recent.id,
+      'status', recent.status,
+      'customerName', recent.customer_name,
+      'items', recent.items,
+      'returnedItems', recent.returned_items,
+      'total', recent.total,
+      'updatedAt', recent.updated_at
+    )
+    order by recent.updated_at desc
+  ), '[]'::jsonb)
+  into v_recent_orders
+  from (
+    select id, status, customer_name, items, returned_items, total, updated_at
+    from public.store_orders
+    where status in ('completed', 'exchanged', 'withdrawn', 'cancelled')
+    order by updated_at desc
+    limit 50
+  ) as recent;
+
+  select coalesce(jsonb_agg(
+    jsonb_build_object(
       'label', to_char(day_bucket.day, 'DD/MM'),
       'total', coalesce(day_sales.total, 0)
     )
@@ -707,7 +758,7 @@ begin
     select (order_row.created_at at time zone 'America/Sao_Paulo')::date as sales_day,
            sum(order_row.total) as total
     from public.store_orders as order_row
-    where order_row.status <> 'cancelled'
+    where order_row.status not in ('cancelled', 'exchanged', 'withdrawn')
       and order_row.created_at >= v_week_start
     group by (order_row.created_at at time zone 'America/Sao_Paulo')::date
   ) as day_sales on day_sales.sales_day = day_bucket.day::date;
@@ -729,7 +780,7 @@ begin
     select date_trunc('month', order_row.created_at at time zone 'America/Sao_Paulo') as sales_month,
            sum(order_row.total) as total
     from public.store_orders as order_row
-    where order_row.status <> 'cancelled'
+    where order_row.status not in ('cancelled', 'exchanged', 'withdrawn')
       and order_row.created_at >= (v_local_month_start - interval '5 months') at time zone 'America/Sao_Paulo'
     group by date_trunc('month', order_row.created_at at time zone 'America/Sao_Paulo')
   ) as month_sales on month_sales.sales_month = month_bucket.month_start;
@@ -749,7 +800,7 @@ begin
            sum((item.value->>'unitPrice')::numeric * (item.value->>'quantity')::integer) as revenue
     from public.store_orders as order_row
     cross join lateral jsonb_array_elements(order_row.items) as item(value)
-    where order_row.status <> 'cancelled'
+    where order_row.status not in ('cancelled', 'exchanged', 'withdrawn')
       and order_row.created_at >= now() - interval '30 days'
     group by item.value->>'productId'
     order by quantity desc, revenue desc
@@ -764,10 +815,215 @@ begin
     'lowStockProducts', v_low_stock_products,
     'totalCustomers', v_total_customers,
     'orders', v_orders,
+    'recentResolvedOrders', v_recent_orders,
     'salesByDay', v_sales_by_day,
     'salesByMonth', v_sales_by_month,
     'topProducts', v_top_products
   );
+end;
+$$;
+
+create or replace function public.resolve_admin_order(
+  p_order_id bigint,
+  p_status text,
+  p_returned_items jsonb default '[]'::jsonb
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_order_items jsonb;
+  v_order_status text;
+  v_item record;
+  v_product_colors jsonb;
+  v_color_index bigint;
+  v_color_stock integer;
+  v_remaining_stock bigint;
+  v_inventory_mode text;
+  v_inventory_size text;
+begin
+  if not public.is_admin() then
+    return jsonb_build_object('ok', false, 'reason', 'not_admin');
+  end if;
+
+  if coalesce(p_status, '') not in ('completed', 'exchanged', 'withdrawn') then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_status');
+  end if;
+
+  if p_returned_items is null or jsonb_typeof(p_returned_items) is distinct from 'array' then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_return_items');
+  end if;
+
+  select order_row.items, order_row.status
+  into v_order_items, v_order_status
+  from public.store_orders as order_row
+  where order_row.id = p_order_id
+  for update;
+
+  if not found then
+    return jsonb_build_object('ok', false, 'reason', 'order_not_found');
+  end if;
+
+  if v_order_status <> 'pending' then
+    return jsonb_build_object('ok', false, 'reason', 'order_not_pending');
+  end if;
+
+  if p_status = 'completed' and jsonb_array_length(p_returned_items) > 0 then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_return_items');
+  end if;
+
+  if p_status in ('exchanged', 'withdrawn') and jsonb_array_length(p_returned_items) = 0 then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_return_items');
+  end if;
+
+  if exists (
+    select 1
+    from jsonb_array_elements(p_returned_items) as returned(value)
+    where jsonb_typeof(returned.value) is distinct from 'object'
+       or coalesce(jsonb_typeof(returned.value->'productId'), '') <> 'number'
+       or coalesce(returned.value->>'productId', '') !~ '^[1-9][0-9]*$'
+       or case
+         when coalesce(returned.value->>'productId', '') ~ '^[1-9][0-9]*$'
+           then (returned.value->>'productId')::numeric > 9223372036854775807
+         else false
+       end
+       or coalesce(jsonb_typeof(returned.value->'quantity'), '') <> 'number'
+       or coalesce(returned.value->>'quantity', '') !~ '^[1-9][0-9]*$'
+       or case
+         when coalesce(returned.value->>'quantity', '') ~ '^[1-9][0-9]*$'
+           then (returned.value->>'quantity')::numeric > 2147483647
+         else false
+       end
+       or nullif(btrim(returned.value->>'color'), '') is null
+       or nullif(btrim(returned.value->>'size'), '') is null
+  ) then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_return_items');
+  end if;
+
+  if exists (
+    select 1
+    from (
+      select (returned.value->>'productId')::bigint as product_id,
+             returned.value->>'color' as color,
+             returned.value->>'size' as size,
+             sum((returned.value->>'quantity')::bigint) as quantity
+      from jsonb_array_elements(p_returned_items) as returned(value)
+      group by returned.value->>'productId', returned.value->>'color', returned.value->>'size'
+    ) as returned
+    left join (
+      select (ordered.value->>'productId')::bigint as product_id,
+             ordered.value->>'color' as color,
+             ordered.value->>'size' as size,
+             sum((ordered.value->>'quantity')::bigint) as quantity
+      from jsonb_array_elements(v_order_items) as ordered(value)
+      group by ordered.value->>'productId', ordered.value->>'color', ordered.value->>'size'
+    ) as ordered
+      on ordered.product_id = returned.product_id
+     and ordered.color = returned.color
+     and ordered.size = returned.size
+    where ordered.product_id is null
+       or returned.quantity > ordered.quantity
+  ) then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_return_items');
+  end if;
+
+  if p_status in ('exchanged', 'withdrawn') then
+    for v_item in
+      select (ordered.value->>'productId')::bigint as product_id,
+             ordered.value->>'color' as color,
+             ordered.value->>'size' as size,
+             ordered.value->>'inventoryMode' as inventory_mode,
+             ordered.value->>'inventorySize' as inventory_size,
+             returned.quantity as quantity
+      from jsonb_array_elements(v_order_items) as ordered(value)
+      join (
+        select returned.value->>'productId' as product_id,
+               returned.value->>'color' as color,
+               returned.value->>'size' as size,
+               sum((returned.value->>'quantity')::bigint) as quantity
+        from jsonb_array_elements(p_returned_items) as returned(value)
+        group by returned.value->>'productId', returned.value->>'color', returned.value->>'size'
+      ) as returned
+        on returned.product_id = ordered.value->>'productId'
+       and returned.color = ordered.value->>'color'
+       and returned.size = ordered.value->>'size'
+      order by (ordered.value->>'productId')::bigint, ordered.value->>'color', ordered.value->>'size'
+    loop
+      select product.colors into v_product_colors
+      from public.products as product
+      where product.id = v_item.product_id
+      for update;
+
+      if not found then
+        raise exception 'Cannot return stock: product % no longer exists', v_item.product_id;
+      end if;
+
+      v_inventory_mode := v_item.inventory_mode;
+      v_inventory_size := coalesce(v_item.inventory_size, v_item.size);
+      select color_item.ordinality,
+             coalesce((color_item.value->>'stock')::integer, 0)
+      into v_color_index, v_color_stock
+      from jsonb_array_elements(v_product_colors) with ordinality as color_item(value, ordinality)
+      where color_item.value->>'name' = v_item.color
+        and (
+          (v_inventory_mode = 'size' and (
+            color_item.value->>'size' = v_inventory_size
+            or nullif(btrim(color_item.value->>'size'), '') is null
+          ))
+          or (v_inventory_mode = 'color' and (
+            nullif(btrim(color_item.value->>'size'), '') is null
+            or color_item.value->>'size' = v_item.size
+          ))
+          or (v_inventory_mode is null and (
+            color_item.value->>'size' = v_item.size
+            or nullif(btrim(color_item.value->>'size'), '') is null
+          ))
+        )
+      order by case
+        when v_inventory_mode = 'size' and color_item.value->>'size' = v_inventory_size then 0
+        when v_inventory_mode = 'color' and nullif(btrim(color_item.value->>'size'), '') is null then 0
+        when v_inventory_mode is null and color_item.value->>'size' = v_item.size then 0
+        else 1
+      end, color_item.ordinality
+      limit 1;
+
+      if not found then
+        raise exception 'Cannot return stock: color % and size % no longer exist for product %',
+          v_item.color, v_item.size, v_item.product_id;
+      end if;
+
+      v_remaining_stock := v_color_stock::bigint + v_item.quantity;
+      if v_remaining_stock > 2147483647 then
+        raise exception 'Cannot return stock: quantity limit exceeded for product %', v_item.product_id;
+      end if;
+
+      select jsonb_agg(
+        case
+          when color_item.ordinality = v_color_index then
+            jsonb_set(color_item.value, '{stock}', to_jsonb(v_remaining_stock), true)
+          else color_item.value
+        end
+        order by color_item.ordinality
+      )
+      into v_product_colors
+      from jsonb_array_elements(v_product_colors) with ordinality as color_item(value, ordinality);
+
+      update public.products
+      set colors = v_product_colors
+      where id = v_item.product_id;
+    end loop;
+  end if;
+
+  update public.store_orders
+  set status = p_status,
+      returned_items = p_returned_items,
+      updated_at = now()
+  where id = p_order_id
+    and status = 'pending';
+
+  return jsonb_build_object('ok', true, 'status', p_status);
 end;
 $$;
 
@@ -778,21 +1034,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if not public.is_admin() then
-    return jsonb_build_object('ok', false, 'reason', 'not_admin');
-  end if;
-
-  update public.store_orders
-  set status = 'completed',
-      updated_at = now()
-  where id = p_order_id
-    and status = 'pending';
-
-  if not found then
-    return jsonb_build_object('ok', false, 'reason', 'order_not_pending');
-  end if;
-
-  return jsonb_build_object('ok', true);
+  return public.resolve_admin_order(p_order_id, 'completed', '[]'::jsonb);
 end;
 $$;
 
@@ -802,6 +1044,8 @@ revoke all on function public.finalize_order(jsonb, text, text, text) from publi
 grant execute on function public.finalize_order(jsonb, text, text, text) to authenticated;
 revoke all on function public.get_admin_dashboard_summary() from public;
 grant execute on function public.get_admin_dashboard_summary() to authenticated;
+revoke all on function public.resolve_admin_order(bigint, text, jsonb) from public;
+grant execute on function public.resolve_admin_order(bigint, text, jsonb) to authenticated;
 revoke all on function public.complete_admin_order(bigint) from public;
 grant execute on function public.complete_admin_order(bigint) to authenticated;
 
