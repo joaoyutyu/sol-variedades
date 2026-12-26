@@ -49,6 +49,9 @@ create table if not exists public.store_orders (
   customer_email text,
   customer_phone text,
   customer_address text,
+  customer_neighborhood text,
+  customer_postal_code text,
+  customer_reference text,
   items jsonb not null check (jsonb_typeof(items) = 'array'),
   returned_items jsonb not null default '[]'::jsonb check (jsonb_typeof(returned_items) = 'array'),
   payment_method text not null check (payment_method in ('Pix', 'Cartão', 'Dinheiro')),
@@ -57,13 +60,29 @@ create table if not exists public.store_orders (
   shipping numeric(12,2) not null default 0 check (shipping >= 0),
   total numeric(12,2) not null check (total >= 0),
   coupon_name text,
-  status text not null default 'pending' check (status in ('pending', 'completed', 'cancelled', 'exchanged', 'withdrawn')),
+  coupon_usage_counted boolean not null default false,
+  coupon_usage_released_at timestamptz,
+  status text not null default 'awaiting_payment'
+    check (status in ('awaiting_payment', 'paid', 'completed', 'cancelled', 'exchanged', 'withdrawn')),
+  payment_verified_at timestamptz,
+  payment_verified_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
 create index if not exists store_orders_created_at_idx on public.store_orders (created_at desc);
 create index if not exists store_orders_status_created_at_idx on public.store_orders (status, created_at desc);
+create index if not exists store_orders_user_open_idx
+  on public.store_orders (user_id, created_at desc)
+  where status in ('awaiting_payment', 'paid');
+alter table public.store_orders add column if not exists customer_neighborhood text;
+alter table public.store_orders add column if not exists customer_postal_code text;
+alter table public.store_orders add column if not exists customer_reference text;
+alter table public.store_orders add column if not exists coupon_usage_counted boolean not null default false;
+alter table public.store_orders add column if not exists coupon_usage_released_at timestamptz;
+alter table public.store_orders add column if not exists payment_verified_at timestamptz;
+alter table public.store_orders
+  add column if not exists payment_verified_by uuid references auth.users(id) on delete set null;
 alter table public.store_orders
   add column if not exists returned_items jsonb not null default '[]'::jsonb;
 alter table public.store_orders drop constraint if exists store_orders_returned_items_check;
@@ -71,9 +90,13 @@ alter table public.store_orders
   add constraint store_orders_returned_items_check
   check (jsonb_typeof(returned_items) = 'array');
 alter table public.store_orders drop constraint if exists store_orders_status_check;
+update public.store_orders
+set status = 'awaiting_payment'
+where status = 'pending';
+alter table public.store_orders alter column status set default 'awaiting_payment';
 alter table public.store_orders
   add constraint store_orders_status_check
-  check (status in ('pending', 'completed', 'cancelled', 'exchanged', 'withdrawn'));
+  check (status in ('awaiting_payment', 'paid', 'completed', 'cancelled', 'exchanged', 'withdrawn'));
 alter table public.store_orders enable row level security;
 revoke all on table public.store_orders from public, anon, authenticated;
 
@@ -83,7 +106,26 @@ alter table public.admin_users enable row level security;
 alter table public.products enable row level security;
 alter table public.store_settings enable row level security;
 
-drop policy if exists "Administradores podem consultar o próprio acesso" on public.admin_users;
+do $$
+declare
+  existing_policy record;
+begin
+  for existing_policy in
+    select schemaname, tablename, policyname
+    from pg_policies
+    where schemaname = 'public'
+      and tablename in ('admin_users', 'store_orders', 'store_settings')
+  loop
+    execute format(
+      'drop policy %I on %I.%I',
+      existing_policy.policyname,
+      existing_policy.schemaname,
+      existing_policy.tablename
+    );
+  end loop;
+end;
+$$;
+
 create policy "Administradores podem consultar o próprio acesso"
   on public.admin_users for select to authenticated
   using (user_id = (select auth.uid()));
@@ -112,7 +154,11 @@ create policy "Administradores gerenciam configurações"
 
 grant select on public.products, public.store_settings to anon, authenticated;
 grant insert, update, delete on public.products, public.store_settings to authenticated;
+revoke all on table public.admin_users from public, anon, authenticated;
+revoke all on table public.store_settings from public, anon, authenticated;
 grant select on public.admin_users to authenticated;
+grant select on public.store_settings to anon, authenticated;
+grant insert, update, delete on public.store_settings to authenticated;
 grant usage, select on sequence public.products_id_seq to authenticated;
 
 insert into public.store_settings (key, value)
@@ -131,6 +177,59 @@ create table if not exists public.coupon_usage (
 
 alter table public.coupon_usage enable row level security;
 revoke all on table public.coupon_usage from public, anon, authenticated;
+
+create table if not exists public.order_rate_limits (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  window_started_at timestamptz not null default now(),
+  request_count integer not null default 0 check (request_count >= 0)
+);
+
+alter table public.order_rate_limits enable row level security;
+revoke all on table public.order_rate_limits from public, anon, authenticated;
+
+create or replace function public.normalize_brazilian_phone(p_phone text)
+returns text
+language plpgsql
+immutable
+set search_path = ''
+as $$
+declare
+  v_digits text := regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g');
+  v_area_code text;
+  v_subscriber text;
+begin
+  if length(v_digits) in (12, 13) and left(v_digits, 2) = '55' then
+    v_digits := substring(v_digits from 3);
+  end if;
+
+  if length(v_digits) not in (10, 11) then
+    return null;
+  end if;
+
+  v_area_code := left(v_digits, 2);
+  v_subscriber := substring(v_digits from 3);
+  if not (v_area_code = any (array[
+    '11', '12', '13', '14', '15', '16', '17', '18', '19',
+    '21', '22', '24', '27', '28', '31', '32', '33', '34', '35', '37', '38',
+    '41', '42', '43', '44', '45', '46', '47', '48', '49',
+    '51', '53', '54', '55', '61', '62', '63', '64', '65', '66', '67', '68', '69',
+    '71', '73', '74', '75', '77', '79',
+    '81', '82', '83', '84', '85', '86', '87', '88', '89',
+    '91', '92', '93', '94', '95', '96', '97', '98', '99'
+  ])) then
+    return null;
+  end if;
+
+  if (length(v_subscriber) = 9 and left(v_subscriber, 1) <> '9')
+     or (length(v_subscriber) = 8 and left(v_subscriber, 1) not in ('2', '3', '4', '5')) then
+    return null;
+  end if;
+
+  return '+55' || v_digits;
+end;
+$$;
+
+revoke all on function public.normalize_brazilian_phone(text) from public;
 
 create or replace function public.get_promotional_coupon_status()
 returns jsonb
@@ -237,10 +336,33 @@ declare
   v_customer_name text;
   v_customer_phone text;
   v_customer_address text;
+  v_customer_neighborhood text;
+  v_customer_postal_code text;
+  v_customer_reference text;
   v_user_metadata jsonb;
+  v_order_request_count integer;
+  v_open_order_count integer := 0;
+  v_coupon_usage_counted boolean := false;
 begin
   if auth.uid() is null then
     return jsonb_build_object('ok', false, 'reason', 'not_authenticated', 'usedCount', 0);
+  end if;
+
+  insert into public.order_rate_limits as rate_limit (user_id, window_started_at, request_count)
+  values (auth.uid(), now(), 1)
+  on conflict (user_id) do update
+    set window_started_at = case
+          when rate_limit.window_started_at <= now() - interval '10 minutes' then now()
+          else rate_limit.window_started_at
+        end,
+        request_count = case
+          when rate_limit.window_started_at <= now() - interval '10 minutes' then 1
+          else rate_limit.request_count + 1
+        end
+  returning request_count into v_order_request_count;
+
+  if v_order_request_count > 5 then
+    return jsonb_build_object('ok', false, 'reason', 'rate_limited', 'usedCount', 0);
   end if;
 
   if p_items is null or jsonb_typeof(p_items) is distinct from 'array' then
@@ -264,8 +386,42 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'not_authenticated', 'usedCount', 0);
   end if;
 
+  select count(*)::integer
+  into v_open_order_count
+  from public.store_orders as order_row
+  where order_row.user_id = auth.uid()
+    and order_row.status in ('awaiting_payment', 'paid');
+
+  if v_open_order_count >= 3 then
+    return jsonb_build_object(
+      'ok', false,
+      'reason', 'too_many_open_orders',
+      'openOrderCount', v_open_order_count,
+      'usedCount', 0
+    );
+  end if;
+
   v_customer_name := coalesce(nullif(btrim(v_user_metadata->>'name'), ''), nullif(split_part(coalesce(v_customer_email, ''), '@', 1), ''), 'Cliente');
-  v_customer_phone := nullif(btrim(v_user_metadata->>'phone'), '');
+  v_customer_phone := public.normalize_brazilian_phone(v_user_metadata->>'phone');
+  if v_customer_phone is null then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_customer_phone', 'usedCount', 0);
+  end if;
+
+  v_customer_neighborhood := nullif(btrim(v_user_metadata->>'neighborhood'), '');
+  v_customer_postal_code := regexp_replace(coalesce(v_user_metadata->>'postalCode', ''), '[^0-9]', '', 'g');
+  if v_customer_postal_code !~ '^[0-9]{8}$' then
+    v_customer_postal_code := null;
+  else
+    v_customer_postal_code := left(v_customer_postal_code, 5) || '-' || right(v_customer_postal_code, 3);
+  end if;
+  v_customer_reference := nullif(btrim(v_user_metadata->>'reference'), '');
+  if nullif(btrim(v_user_metadata->>'street'), '') is null
+     or nullif(btrim(v_user_metadata->>'houseNumber'), '') is null
+     or v_customer_neighborhood is null
+     or v_customer_postal_code is null then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_customer_address', 'usedCount', 0);
+  end if;
+
   v_customer_address := concat_ws(
     ', ',
     nullif(btrim(v_user_metadata->>'street'), ''),
@@ -459,6 +615,7 @@ begin
           'usedCount', v_max_uses
         );
       end if;
+      v_coupon_usage_counted := true;
     end if;
   end if;
 
@@ -601,13 +758,18 @@ begin
     customer_email,
     customer_phone,
     customer_address,
+    customer_neighborhood,
+    customer_postal_code,
+    customer_reference,
     items,
     payment_method,
     subtotal,
     discount,
     shipping,
     total,
-    coupon_name
+    coupon_name,
+    coupon_usage_counted,
+    status
   )
   values (
     auth.uid(),
@@ -615,17 +777,31 @@ begin
     v_customer_email,
     v_customer_phone,
     nullif(v_customer_address, ''),
+    v_customer_neighborhood,
+    v_customer_postal_code,
+    v_customer_reference,
     v_order_items,
     p_payment_method,
     v_subtotal,
     v_discount,
     v_shipping,
     v_subtotal - v_discount + v_shipping,
-    nullif(v_coupon_name, '')
+    nullif(v_coupon_name, ''),
+    v_coupon_usage_counted,
+    'awaiting_payment'
   )
   returning id into v_order_id;
 
-  return jsonb_build_object('ok', true, 'usedCount', v_used_count, 'orderId', v_order_id);
+  return jsonb_build_object(
+    'ok', true,
+    'usedCount', v_used_count,
+    'orderId', v_order_id,
+    'subtotal', v_subtotal,
+    'discount', v_discount,
+    'shipping', v_shipping,
+    'total', v_subtotal - v_discount + v_shipping,
+    'status', 'awaiting_payment'
+  );
 end;
 $$;
 
@@ -666,19 +842,19 @@ begin
   select coalesce(sum(order_row.total), 0)
   into v_sales_today
   from public.store_orders as order_row
-  where order_row.status not in ('cancelled', 'exchanged', 'withdrawn')
+  where order_row.status in ('paid', 'completed')
     and order_row.created_at >= v_today_start;
 
   select coalesce(sum(order_row.total), 0)
   into v_sales_month
   from public.store_orders as order_row
-  where order_row.status not in ('cancelled', 'exchanged', 'withdrawn')
+  where order_row.status in ('paid', 'completed')
     and order_row.created_at >= v_month_start;
 
   select count(*)::integer
   into v_pending_orders
   from public.store_orders as order_row
-  where order_row.status = 'pending';
+  where order_row.status in ('awaiting_payment', 'paid');
 
   select count(*)::integer
   into v_low_stock_products
@@ -704,9 +880,13 @@ begin
       'customerEmail', pending.customer_email,
       'customerPhone', pending.customer_phone,
       'customerAddress', pending.customer_address,
+      'customerNeighborhood', pending.customer_neighborhood,
+      'customerPostalCode', pending.customer_postal_code,
+      'customerReference', pending.customer_reference,
       'items', pending.items,
       'paymentMethod', pending.payment_method,
       'total', pending.total,
+      'status', pending.status,
       'createdAt', pending.created_at
     )
     order by pending.created_at desc
@@ -715,7 +895,7 @@ begin
   from (
     select *
     from public.store_orders
-    where status = 'pending'
+    where status in ('awaiting_payment', 'paid')
     order by created_at desc
     limit 100
   ) as pending;
@@ -727,6 +907,7 @@ begin
       'customerName', recent.customer_name,
       'items', recent.items,
       'returnedItems', recent.returned_items,
+      'couponUsageReleasedAt', recent.coupon_usage_released_at,
       'total', recent.total,
       'updatedAt', recent.updated_at
     )
@@ -734,7 +915,8 @@ begin
   ), '[]'::jsonb)
   into v_recent_orders
   from (
-    select id, status, customer_name, items, returned_items, total, updated_at
+    select id, status, customer_name, items, returned_items,
+           coupon_usage_released_at, total, updated_at
     from public.store_orders
     where status in ('completed', 'exchanged', 'withdrawn', 'cancelled')
     order by updated_at desc
@@ -758,7 +940,7 @@ begin
     select (order_row.created_at at time zone 'America/Sao_Paulo')::date as sales_day,
            sum(order_row.total) as total
     from public.store_orders as order_row
-    where order_row.status not in ('cancelled', 'exchanged', 'withdrawn')
+    where order_row.status in ('paid', 'completed')
       and order_row.created_at >= v_week_start
     group by (order_row.created_at at time zone 'America/Sao_Paulo')::date
   ) as day_sales on day_sales.sales_day = day_bucket.day::date;
@@ -780,7 +962,7 @@ begin
     select date_trunc('month', order_row.created_at at time zone 'America/Sao_Paulo') as sales_month,
            sum(order_row.total) as total
     from public.store_orders as order_row
-    where order_row.status not in ('cancelled', 'exchanged', 'withdrawn')
+    where order_row.status in ('paid', 'completed')
       and order_row.created_at >= (v_local_month_start - interval '5 months') at time zone 'America/Sao_Paulo'
     group by date_trunc('month', order_row.created_at at time zone 'America/Sao_Paulo')
   ) as month_sales on month_sales.sales_month = month_bucket.month_start;
@@ -800,7 +982,7 @@ begin
            sum((item.value->>'unitPrice')::numeric * (item.value->>'quantity')::integer) as revenue
     from public.store_orders as order_row
     cross join lateral jsonb_array_elements(order_row.items) as item(value)
-    where order_row.status not in ('cancelled', 'exchanged', 'withdrawn')
+    where order_row.status in ('paid', 'completed')
       and order_row.created_at >= now() - interval '30 days'
     group by item.value->>'productId'
     order by quantity desc, revenue desc
@@ -820,6 +1002,45 @@ begin
     'salesByMonth', v_sales_by_month,
     'topProducts', v_top_products
   );
+end;
+$$;
+
+create or replace function public.confirm_admin_order_payment(p_order_id bigint)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_order_status text;
+begin
+  if not public.is_admin() then
+    return jsonb_build_object('ok', false, 'reason', 'not_admin');
+  end if;
+
+  select order_row.status
+  into v_order_status
+  from public.store_orders as order_row
+  where order_row.id = p_order_id
+  for update;
+
+  if not found then
+    return jsonb_build_object('ok', false, 'reason', 'order_not_found');
+  end if;
+
+  if v_order_status <> 'awaiting_payment' then
+    return jsonb_build_object('ok', false, 'reason', 'order_not_awaiting_payment');
+  end if;
+
+  update public.store_orders
+  set status = 'paid',
+      payment_verified_at = now(),
+      payment_verified_by = auth.uid(),
+      updated_at = now()
+  where id = p_order_id
+    and status = 'awaiting_payment';
+
+  return jsonb_build_object('ok', true, 'status', 'paid');
 end;
 $$;
 
@@ -843,12 +1064,13 @@ declare
   v_remaining_stock bigint;
   v_inventory_mode text;
   v_inventory_size text;
+  v_expected_status text;
 begin
   if not public.is_admin() then
     return jsonb_build_object('ok', false, 'reason', 'not_admin');
   end if;
 
-  if coalesce(p_status, '') not in ('completed', 'exchanged', 'withdrawn') then
+  if coalesce(p_status, '') not in ('completed', 'exchanged', 'withdrawn', 'cancelled') then
     return jsonb_build_object('ok', false, 'reason', 'invalid_status');
   end if;
 
@@ -866,8 +1088,15 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'order_not_found');
   end if;
 
-  if v_order_status <> 'pending' then
-    return jsonb_build_object('ok', false, 'reason', 'order_not_pending');
+  v_expected_status := case when p_status = 'cancelled' then 'awaiting_payment' else 'paid' end;
+  if v_order_status <> v_expected_status then
+    return jsonb_build_object(
+      'ok', false,
+      'reason', case
+        when p_status = 'cancelled' then 'order_not_awaiting_payment'
+        else 'order_not_paid'
+      end
+    );
   end if;
 
   if p_status = 'completed' and jsonb_array_length(p_returned_items) > 0 then
@@ -929,7 +1158,34 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'invalid_return_items');
   end if;
 
-  if p_status in ('exchanged', 'withdrawn') then
+  if p_status = 'cancelled' and exists (
+    select 1
+    from (
+      select (ordered.value->>'productId')::bigint as product_id,
+             ordered.value->>'color' as color,
+             ordered.value->>'size' as size,
+             sum((ordered.value->>'quantity')::bigint) as quantity
+      from jsonb_array_elements(v_order_items) as ordered(value)
+      group by ordered.value->>'productId', ordered.value->>'color', ordered.value->>'size'
+    ) as ordered
+    left join (
+      select (returned.value->>'productId')::bigint as product_id,
+             returned.value->>'color' as color,
+             returned.value->>'size' as size,
+             sum((returned.value->>'quantity')::bigint) as quantity
+      from jsonb_array_elements(p_returned_items) as returned(value)
+      group by returned.value->>'productId', returned.value->>'color', returned.value->>'size'
+    ) as returned
+      on returned.product_id = ordered.product_id
+     and returned.color = ordered.color
+     and returned.size = ordered.size
+    where returned.product_id is null
+       or returned.quantity <> ordered.quantity
+  ) then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_return_items');
+  end if;
+
+  if p_status in ('exchanged', 'withdrawn', 'cancelled') then
     for v_item in
       select (ordered.value->>'productId')::bigint as product_id,
              ordered.value->>'color' as color,
@@ -1021,9 +1277,136 @@ begin
       returned_items = p_returned_items,
       updated_at = now()
   where id = p_order_id
-    and status = 'pending';
+    and status = v_expected_status;
 
   return jsonb_build_object('ok', true, 'status', p_status);
+end;
+$$;
+
+create or replace function public.cancel_unpaid_admin_order(p_order_id bigint)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_order_items jsonb;
+  v_returned_items jsonb;
+  v_coupon_name text;
+  v_coupon_usage_counted boolean;
+  v_result jsonb;
+begin
+  if not public.is_admin() then
+    return jsonb_build_object('ok', false, 'reason', 'not_admin');
+  end if;
+
+  select order_row.items,
+         order_row.coupon_name,
+         order_row.coupon_usage_counted
+  into v_order_items,
+       v_coupon_name,
+       v_coupon_usage_counted
+  from public.store_orders as order_row
+  where order_row.id = p_order_id
+    and order_row.status = 'awaiting_payment'
+  for update;
+
+  if not found then
+    return jsonb_build_object('ok', false, 'reason', 'order_not_awaiting_payment');
+  end if;
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'productId', item.value->'productId',
+    'color', item.value->>'color',
+    'size', item.value->>'size',
+    'quantity', item.value->'quantity'
+  )), '[]'::jsonb)
+  into v_returned_items
+  from jsonb_array_elements(v_order_items) as item(value);
+
+  v_result := public.resolve_admin_order(p_order_id, 'cancelled', v_returned_items);
+  if v_result->>'ok' is distinct from 'true' then
+    return v_result;
+  end if;
+
+  if v_coupon_usage_counted and v_coupon_name is not null then
+    update public.coupon_usage
+    set used_count = used_count - 1,
+        updated_at = now()
+    where coupon_name = upper(btrim(v_coupon_name))
+      and used_count > 0;
+
+    if not found then
+      raise exception 'Cannot release coupon use for order %', p_order_id;
+    end if;
+
+    update public.store_orders
+    set coupon_usage_released_at = now()
+    where id = p_order_id
+      and coupon_usage_counted
+      and coupon_usage_released_at is null;
+
+    if not found then
+      raise exception 'Cannot audit coupon release for order %', p_order_id;
+    end if;
+
+    return v_result || jsonb_build_object('couponUsageReleased', true);
+  end if;
+
+  return v_result || jsonb_build_object('couponUsageReleased', false);
+end;
+$$;
+
+create or replace function public.expire_unpaid_orders()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_order record;
+  v_result jsonb;
+  v_cancelled_count integer := 0;
+  v_failures jsonb := '[]'::jsonb;
+  v_error_message text;
+begin
+  if not public.is_admin() then
+    return jsonb_build_object('ok', false, 'reason', 'not_admin');
+  end if;
+
+  for v_order in
+    select order_row.id
+    from public.store_orders as order_row
+    where order_row.status = 'awaiting_payment'
+      and order_row.created_at <= now() - interval '24 hours'
+    order by order_row.created_at, order_row.id
+    for update skip locked
+  loop
+    begin
+      v_result := public.cancel_unpaid_admin_order(v_order.id);
+      if v_result->>'ok' = 'true' then
+        v_cancelled_count := v_cancelled_count + 1;
+      else
+        v_failures := v_failures || jsonb_build_array(jsonb_build_object(
+          'orderId', v_order.id,
+          'reason', coalesce(v_result->>'reason', 'unknown_error')
+        ));
+      end if;
+    exception
+      when raise_exception then
+        get stacked diagnostics v_error_message = message_text;
+        v_failures := v_failures || jsonb_build_array(jsonb_build_object(
+          'orderId', v_order.id,
+          'reason', v_error_message
+        ));
+    end;
+  end loop;
+
+  return jsonb_build_object(
+    'ok', true,
+    'cancelledCount', v_cancelled_count,
+    'failures', v_failures
+  );
 end;
 $$;
 
@@ -1044,8 +1427,14 @@ revoke all on function public.finalize_order(jsonb, text, text, text) from publi
 grant execute on function public.finalize_order(jsonb, text, text, text) to authenticated;
 revoke all on function public.get_admin_dashboard_summary() from public;
 grant execute on function public.get_admin_dashboard_summary() to authenticated;
+revoke all on function public.confirm_admin_order_payment(bigint) from public;
+grant execute on function public.confirm_admin_order_payment(bigint) to authenticated;
 revoke all on function public.resolve_admin_order(bigint, text, jsonb) from public;
 grant execute on function public.resolve_admin_order(bigint, text, jsonb) to authenticated;
+revoke all on function public.cancel_unpaid_admin_order(bigint) from public;
+grant execute on function public.cancel_unpaid_admin_order(bigint) to authenticated;
+revoke all on function public.expire_unpaid_orders() from public;
+grant execute on function public.expire_unpaid_orders() to authenticated;
 revoke all on function public.complete_admin_order(bigint) from public;
 grant execute on function public.complete_admin_order(bigint) to authenticated;
 

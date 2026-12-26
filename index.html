@@ -1661,7 +1661,7 @@
       </div>
       <div class="p-6 space-y-4">
         <p class="text-sm text-neutral-700">
-          Confira seu pedido, escolha a forma de pagamento e confirme pelo <strong class="text-onyx">WhatsApp</strong>. Os dados da sua conta serão enviados junto com o pedido.
+          Confira seu pedido, escolha a forma de pagamento e envie pelo <strong class="text-onyx">WhatsApp</strong>. O pedido ficará aguardando pagamento até a loja confirmar o recebimento.
         </p>
         <div>
           <label class="block text-xs font-bold text-neutral-700 mb-2">Forma de pagamento:</label>
@@ -1768,10 +1768,10 @@
         </div>
         <div id="customerSignupAddressFields" class="mb-3 hidden space-y-3">
           <h3 class="text-xs font-bold">Endereço para entrega</h3>
-          <p class="text-[11px] text-[var(--muted)]">Rua e número são obrigatórios; telefone e complemento são opcionais.</p>
+          <p class="text-[11px] text-[var(--muted)]">Telefone, rua, número, bairro e CEP são obrigatórios. Complemento e ponto de referência são opcionais.</p>
           <div>
-            <label for="customerAuthPhone" class="mb-1.5 block text-xs font-bold">Telefone / WhatsApp</label>
-            <input id="customerAuthPhone" type="tel" autocomplete="tel" placeholder="(82) 99999-9999" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+            <label for="customerAuthPhone" class="mb-1.5 block text-xs font-bold">Telefone / WhatsApp *</label>
+            <input id="customerAuthPhone" type="tel" autocomplete="tel" required placeholder="(82) 99999-9999" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -1783,9 +1783,23 @@
               <input id="customerAuthHouseNumber" type="text" placeholder="Número da casa" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
             </div>
           </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="customerAuthNeighborhood" class="mb-1.5 block text-xs font-bold">Bairro *</label>
+              <input id="customerAuthNeighborhood" type="text" autocomplete="address-level2" required placeholder="Seu bairro" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+            </div>
+            <div>
+              <label for="customerAuthPostalCode" class="mb-1.5 block text-xs font-bold">CEP *</label>
+              <input id="customerAuthPostalCode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="9" required placeholder="00000-000" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+            </div>
+          </div>
           <div>
             <label for="customerAuthComplement" class="mb-1.5 block text-xs font-bold">Complemento (opcional)</label>
-            <input id="customerAuthComplement" type="text" placeholder="Apartamento, bloco, referência" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+            <input id="customerAuthComplement" type="text" placeholder="Apartamento, bloco" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
+          </div>
+          <div>
+            <label for="customerAuthReference" class="mb-1.5 block text-xs font-bold">Ponto de referência (opcional)</label>
+            <input id="customerAuthReference" type="text" placeholder="Próximo a..." class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3.5 py-3 text-sm outline-none focus:border-[var(--accent)]" />
           </div>
         </div>
         <div class="mb-3">
@@ -1816,8 +1830,8 @@
           <h4 class="text-sm font-bold">Dados para entrega</h4>
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label for="customerProfilePhone" class="mb-1 block text-xs font-bold">Telefone / WhatsApp</label>
-              <input id="customerProfilePhone" type="tel" autocomplete="tel" placeholder="(82) 99999-9999" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3 py-2.5 text-sm" />
+              <label for="customerProfilePhone" class="mb-1 block text-xs font-bold">Telefone / WhatsApp *</label>
+              <input id="customerProfilePhone" type="tel" autocomplete="tel" required placeholder="(82) 99999-9999" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3 py-2.5 text-sm" />
             </div>
             <div>
               <label for="customerProfileStreet" class="mb-1 block text-xs font-bold">Rua</label>
@@ -1828,8 +1842,20 @@
               <input id="customerProfileHouseNumber" type="text" autocomplete="address-line2" required placeholder="Número da casa" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3 py-2.5 text-sm" />
             </div>
             <div>
+              <label for="customerProfileNeighborhood" class="mb-1 block text-xs font-bold">Bairro *</label>
+              <input id="customerProfileNeighborhood" type="text" autocomplete="address-level2" required placeholder="Seu bairro" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="customerProfilePostalCode" class="mb-1 block text-xs font-bold">CEP *</label>
+              <input id="customerProfilePostalCode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="9" required placeholder="00000-000" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3 py-2.5 text-sm" />
+            </div>
+            <div>
               <label for="customerProfileComplement" class="mb-1 block text-xs font-bold">Complemento</label>
-              <input id="customerProfileComplement" type="text" placeholder="Apartamento, bloco, referência" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3 py-2.5 text-sm" />
+              <input id="customerProfileComplement" type="text" placeholder="Apartamento, bloco" class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3 py-2.5 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="customerProfileReference" class="mb-1 block text-xs font-bold">Ponto de referência (opcional)</label>
+              <input id="customerProfileReference" type="text" placeholder="Próximo a..." class="w-full rounded-lg border border-[var(--border)] bg-[var(--page)] px-3 py-2.5 text-sm" />
             </div>
           </div>
           <p id="customerAddressFeedback" class="hidden text-xs font-bold"></p>
@@ -1998,9 +2024,12 @@
             <div class="mt-6">
               <div class="mb-3 flex items-center justify-between gap-2">
                 <h4 class="font-serif text-base font-bold">Pedidos pendentes</h4>
-                <button type="button" onclick="loadAdminDashboard()" class="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-bold">Atualizar</button>
+                <div class="flex flex-wrap justify-end gap-2">
+                  <button id="adminExpireUnpaidOrdersButton" type="button" onclick="expireUnpaidOrders(this)" class="rounded-lg border border-rose-500 px-3 py-2 text-xs font-bold text-rose-700">Cancelar não pagos há 24h</button>
+                  <button type="button" onclick="loadAdminDashboard()" class="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-bold">Atualizar</button>
+                </div>
               </div>
-              <p class="mb-3 text-xs text-[var(--muted)]">O total soma pedidos registrados ao confirmar pelo WhatsApp, exceto os trocados ou desistentes; não significa que o pagamento foi recebido. Estoque baixo considera até 5 unidades no produto inteiro. A lista exibe os 100 pedidos pendentes mais recentes.</p>
+              <p class="mb-3 text-xs text-[var(--muted)]">Vendas incluem somente pedidos com pagamento confirmado; pedidos aguardando pagamento não entram nos totais. Pedidos não pagos há 24h podem ser cancelados em lote, com devolução do estoque e do cupom. Estoque baixo considera até 5 unidades no produto inteiro. A lista exibe até 100 pedidos aguardando confirmação ou em preparação.</p>
               <div id="adminPendingOrders" class="space-y-3"><p class="text-sm text-[var(--muted)]">Carregando pedidos...</p></div>
             </div>
             <div class="mt-7 border-t border-[var(--border)] pt-6">
@@ -2029,7 +2058,7 @@
               <div id="adminResolvedOrders" class="mt-3 space-y-2">
                 <p class="text-sm text-[var(--muted)]">Carregando histórico...</p>
               </div>
-              <p class="mt-2 text-[10px] text-[var(--muted)]">Mostra até 50 pedidos concluídos, trocados ou desistentes.</p>
+              <p class="mt-2 text-[10px] text-[var(--muted)]">Mostra até 50 pedidos concluídos, cancelados, trocados ou desistentes.</p>
             </details>
           </section>
           <section data-admin-section="coupon" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
@@ -2411,6 +2440,43 @@
         return digits.length === 12 || digits.length === 13 ? digits : '';
       }
       return digits.length === 10 || digits.length === 11 ? `55${digits}` : '';
+    }
+
+    function normalizeBrazilianPhone(value) {
+      let digits = String(value || '').replace(/\D/g, '');
+      if ((digits.length === 12 || digits.length === 13) && digits.startsWith('55')) {
+        digits = digits.slice(2);
+      }
+      const areaCode = digits.slice(0, 2);
+      const subscriber = digits.slice(2);
+      const validAreaCodes = new Set([
+        '11', '12', '13', '14', '15', '16', '17', '18', '19',
+        '21', '22', '24', '27', '28', '31', '32', '33', '34', '35', '37', '38',
+        '41', '42', '43', '44', '45', '46', '47', '48', '49',
+        '51', '53', '54', '55', '61', '62', '63', '64', '65', '66', '67', '68', '69',
+        '71', '73', '74', '75', '77', '79',
+        '81', '82', '83', '84', '85', '86', '87', '88', '89',
+        '91', '92', '93', '94', '95', '96', '97', '98', '99'
+      ]);
+      const validMobile = subscriber.length === 9 && subscriber.startsWith('9');
+      const validLandline = subscriber.length === 8 && /^[2-5]/.test(subscriber);
+      if (!validAreaCodes.has(areaCode) || (!validMobile && !validLandline)) return '';
+      return `+55${digits}`;
+    }
+
+    function formatBrazilianPhone(value) {
+      const normalized = normalizeBrazilianPhone(value);
+      if (!normalized) return '';
+      const digits = normalized.slice(3);
+      const subscriber = digits.slice(2);
+      return subscriber.length === 9
+        ? `(${digits.slice(0, 2)}) ${subscriber.slice(0, 5)}-${subscriber.slice(5)}`
+        : `(${digits.slice(0, 2)}) ${subscriber.slice(0, 4)}-${subscriber.slice(4)}`;
+    }
+
+    function normalizeBrazilianPostalCode(value) {
+      const digits = String(value || '').replace(/\D/g, '');
+      return digits.length === 8 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : '';
     }
 
     function formatWhatsAppNumber(value) {
@@ -3581,6 +3647,16 @@
         requestCustomerLoginForCheckout();
         return;
       }
+      const metadata = customerUser?.user_metadata || {};
+      if (!normalizeBrazilianPhone(metadata.phone) ||
+          typeof metadata.street !== 'string' || !metadata.street.trim() ||
+          typeof metadata.houseNumber !== 'string' || !metadata.houseNumber.trim() ||
+          typeof metadata.neighborhood !== 'string' || !metadata.neighborhood.trim() ||
+          !normalizeBrazilianPostalCode(metadata.postalCode)) {
+        openCustomerAccount();
+        showToast('Complete telefone, rua, número, bairro e CEP no seu perfil para pedir.');
+        return;
+      }
 
       const { subtotal, discount, shipping, total } = getCartTotals();
       let summary = `Olá, SOL VARIEDADES! Gostaria de finalizar meu pedido:\n\n`;
@@ -3595,12 +3671,11 @@
       }
       summary += `\nFrete: ${shipping === 0 ? 'Grátis' : formatBRL(shipping)}`;
       summary += `\nTotal: ${formatBRL(total)}\nForma de pagamento: ${getSelectedPaymentMethod()}`;
-      const metadata = customerUser?.user_metadata || {};
       const customerDetails = [
         `Cliente: ${metadata.name || customerUser.email?.split('@')[0] || '-'}`,
-        metadata.phone ? `Telefone/WhatsApp: ${metadata.phone}` : '',
+        `Telefone/WhatsApp: ${formatBrazilianPhone(metadata.phone)}`,
         metadata.street || metadata.houseNumber
-          ? `Endereço: ${metadata.street || '-'}, ${metadata.houseNumber || '-'}${metadata.complement ? ` - ${metadata.complement}` : ''}`
+          ? `Endereço: ${metadata.street || '-'}, ${metadata.houseNumber || '-'}, ${metadata.neighborhood}, CEP ${normalizeBrazilianPostalCode(metadata.postalCode)}${metadata.complement ? ` - ${metadata.complement}` : ''}${metadata.reference ? `, referência: ${metadata.reference}` : ''}`
           : ''
       ].filter(Boolean).join('\n');
       updateOrderPaymentSummary(`${summary}\n\n${customerDetails}`);
@@ -3655,7 +3730,6 @@
     }
 
     async function confirmOrder(whatsappWindow) {
-      const whatsappUrl = document.getElementById('whatsappOrderLink').href;
       const couponName = appliedCoupon === couponSettings.name && getCouponEligibleSubtotal() > 0
         ? couponSettings.name
         : null;
@@ -3675,7 +3749,16 @@
         if (error) throw error;
         if (!data || typeof data !== 'object' || Array.isArray(data) ||
             typeof data.ok !== 'boolean' ||
-            !Number.isSafeInteger(data.usedCount)) {
+            !Number.isSafeInteger(data.usedCount) ||
+            (data.ok && (
+              !Number.isSafeInteger(data.orderId) ||
+              data.orderId < 1 ||
+              data.status !== 'awaiting_payment' ||
+              !Number.isFinite(Number(data.subtotal)) ||
+              !Number.isFinite(Number(data.discount)) ||
+              !Number.isFinite(Number(data.shipping)) ||
+              !Number.isFinite(Number(data.total))
+            ))) {
           throw new Error('Resposta inválida ao confirmar o pedido.');
         }
 
@@ -3697,6 +3780,14 @@
             message = 'O cupom não está mais ativo. Confira o carrinho e tente novamente.';
           } else if (data.reason === 'not_authenticated') {
             message = 'Sua sessão expirou. Entre novamente para confirmar o pedido.';
+          } else if (data.reason === 'invalid_customer_phone') {
+            message = 'Atualize seu telefone/WhatsApp com DDD válido no perfil antes de pedir.';
+          } else if (data.reason === 'invalid_customer_address') {
+            message = 'Complete rua, número, bairro e CEP válidos no perfil antes de pedir.';
+          } else if (data.reason === 'rate_limited') {
+            message = 'Muitos pedidos foram enviados em pouco tempo. Aguarde alguns minutos e tente novamente.';
+          } else if (data.reason === 'too_many_open_orders') {
+            message = 'Você já tem 3 pedidos aguardando pagamento ou preparação. Aguarde a loja atualizar um deles antes de fazer outro.';
           }
           updateCouponPublicLabels();
           try {
@@ -3717,7 +3808,19 @@
           couponUsageStatusKnown = true;
           updateCouponPublicLabels();
         }
-        whatsappWindow.location.href = whatsappUrl;
+        let orderSummary = document.getElementById('orderSummaryText').textContent
+          .replace(/^Subtotal: .*$/m, `Subtotal: ${formatBRL(Number(data.subtotal))}`)
+          .replace(/^Frete: .*$/m, `Frete: ${Number(data.shipping) === 0 ? 'Grátis' : formatBRL(Number(data.shipping))}`)
+          .replace(/^Total: .*$/m, `Total: ${formatBRL(Number(data.total))}`);
+        if (Number(data.discount) > 0) {
+          const discountLine = `Desconto do cupom: -${formatBRL(Number(data.discount))}`;
+          orderSummary = /^Cupom .*$/m.test(orderSummary)
+            ? orderSummary.replace(/^Cupom .*$/m, discountLine)
+            : orderSummary.replace(/^Frete: .*$/m, `${discountLine}\n$&`);
+        } else {
+          orderSummary = orderSummary.replace(/^Cupom .*$/m, '');
+        }
+        whatsappWindow.location.href = getWhatsAppUrl(`${orderSummary}\nPedido #${data.orderId}\nStatus: aguardando pagamento`);
         cart = [];
         updateCartUI();
         renderProducts();
@@ -3947,45 +4050,152 @@
       const list = document.getElementById('adminPendingOrders');
       if (!list) return;
       if (orders.length === 0) {
-        list.innerHTML = '<p class="rounded-lg border border-[var(--border)] p-4 text-sm text-[var(--muted)]">Nenhum pedido pendente.</p>';
+        list.innerHTML = '<p class="rounded-lg border border-[var(--border)] p-4 text-sm text-[var(--muted)]">Nenhum pedido aguardando pagamento ou preparação.</p>';
         return;
       }
       list.innerHTML = orders.map((order) => {
         const customer = escapeHtml(order.customerName || 'Cliente');
         const phone = order.customerPhone ? `<p class="text-xs text-[var(--muted)]">WhatsApp: ${escapeHtml(order.customerPhone)}</p>` : '';
         const email = order.customerEmail ? `<p class="text-xs text-[var(--muted)]">E-mail: ${escapeHtml(order.customerEmail)}</p>` : '';
-        const address = order.customerAddress ? `<p class="text-xs text-[var(--muted)]">Endereço: ${escapeHtml(order.customerAddress)}</p>` : '';
+        const addressParts = [
+          order.customerAddress,
+          order.customerNeighborhood,
+          order.customerPostalCode ? `CEP ${order.customerPostalCode}` : '',
+          order.customerReference ? `Referência: ${order.customerReference}` : '',
+        ].filter(Boolean);
+        const address = addressParts.length
+          ? `<p class="text-xs text-[var(--muted)]">Endereço: ${addressParts.map(escapeHtml).join(' · ')}</p>`
+          : '';
         const payment = escapeHtml(order.paymentMethod || 'Não informado');
         const createdAt = new Date(order.createdAt).toLocaleString('pt-BR');
         const orderId = Number(order.id);
+        const awaitingPayment = order.status === 'awaiting_payment';
         const itemLines = Array.isArray(order.items) ? order.items.map((item) => {
           const quantity = Number(item.quantity);
           return `<div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] px-3 py-2">
             <p class="min-w-0 flex-1 text-sm">${quantity}x ${escapeHtml(item.name)} · ${escapeHtml(item.color)} / ${escapeHtml(item.size)}</p>
-            <label class="flex items-center gap-2 text-xs font-semibold">
-              Voltaram
-              <input type="number" min="0" max="${quantity}" step="1" value="0" inputmode="numeric" data-return-order="${orderId}" data-product-id="${Number(item.productId)}" data-color="${escapeHtml(item.color)}" data-size="${escapeHtml(item.size)}" class="w-16 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-center" aria-label="Quantidade devolvida de ${escapeHtml(item.name)}" />
-            </label>
+            ${awaitingPayment ? '' : `<label class="flex items-center gap-2 text-xs font-semibold">
+                Voltaram
+                <input type="number" min="0" max="${quantity}" step="1" value="0" inputmode="numeric" data-return-order="${orderId}" data-product-id="${Number(item.productId)}" data-color="${escapeHtml(item.color)}" data-size="${escapeHtml(item.size)}" class="w-16 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-center" aria-label="Quantidade devolvida de ${escapeHtml(item.name)}" />
+              </label>`}
           </div>`;
         }).join('') : '';
+        const actions = awaitingPayment
+          ? `<p class="w-full text-xs text-amber-800">Confirme somente depois de verificar o recebimento do pagamento.</p>
+              <button type="button" onclick="confirmAdminOrderPayment(${orderId}, this)" class="rounded-lg bg-amber-600 px-3 py-2 text-xs font-bold text-white">Pagamento verificado</button>
+              <button type="button" onclick="cancelAdminUnpaidOrder(${orderId}, this)" class="rounded-lg border border-rose-500 px-3 py-2 text-xs font-bold text-rose-700">Cancelar e devolver estoque</button>`
+          : `<button type="button" onclick="resolveAdminOrder(${orderId}, 'completed', this)" class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white">Concluído</button>
+              <button type="button" onclick="resolveAdminOrder(${orderId}, 'exchanged', this)" class="rounded-lg border border-amber-500 px-3 py-2 text-xs font-bold text-amber-800">Trocado</button>
+              <button type="button" onclick="resolveAdminOrder(${orderId}, 'withdrawn', this)" class="rounded-lg border border-rose-500 px-3 py-2 text-xs font-bold text-rose-700">Desistente</button>`;
         return `<article class="rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] p-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
               <p class="font-bold">${customer} · Pedido #${orderId}</p>
-              <p class="mt-1 text-xs text-[var(--muted)]">${escapeHtml(createdAt)} · ${payment}</p>
+              <p class="mt-1 text-xs text-[var(--muted)]">${escapeHtml(createdAt)} · ${payment} · ${awaitingPayment ? 'Aguardando pagamento' : 'Pagamento confirmado'}</p>
               ${phone}${email}${address}
               <div class="mt-3 space-y-2">${itemLines}</div>
-              <p class="mt-2 text-[10px] text-[var(--muted)]">Informe quantas unidades de cada peça voltaram ao estoque; use 0 nas demais.</p>
+              ${awaitingPayment ? '' : '<p class="mt-2 text-[10px] text-[var(--muted)]">Informe quantas unidades de cada peça voltaram ao estoque; use 0 nas demais.</p>'}
               <p class="mt-2 font-bold">${formatBRL(Number(order.total))}</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="resolveAdminOrder(${orderId}, 'completed', this)" class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white">Concluído</button>
-              <button type="button" onclick="resolveAdminOrder(${orderId}, 'exchanged', this)" class="rounded-lg border border-amber-500 px-3 py-2 text-xs font-bold text-amber-800">Trocado</button>
-              <button type="button" onclick="resolveAdminOrder(${orderId}, 'withdrawn', this)" class="rounded-lg border border-rose-500 px-3 py-2 text-xs font-bold text-rose-700">Desistente</button>
+              ${actions}
             </div>
           </div>
         </article>`;
       }).join('');
+    }
+
+    async function confirmAdminOrderPayment(orderId, button) {
+      if (!Number.isSafeInteger(orderId) || !supabaseClient || !isAdmin) return;
+      if (!window.confirm(`Confirme que verificou o recebimento do pagamento do pedido #${orderId}.`)) return;
+      button.disabled = true;
+      button.textContent = 'Salvando...';
+      try {
+        const { data, error } = await supabaseClient.rpc('confirm_admin_order_payment', {
+          p_order_id: orderId,
+        });
+        if (error) throw error;
+        if (!data || data.ok !== true || data.status !== 'paid') {
+          const messages = {
+            order_not_awaiting_payment: 'Este pedido não está mais aguardando pagamento. Atualize a lista.',
+            order_not_found: 'Este pedido não foi encontrado. Atualize a lista.',
+          };
+          throw new Error(messages[data?.reason] || 'Não foi possível confirmar o pagamento.');
+        }
+        showToast(`Pagamento do pedido #${orderId} confirmado.`);
+        await loadAdminDashboard();
+      } catch (error) {
+        console.error('Erro ao confirmar pagamento:', error);
+        showToast(error.message || 'Não foi possível confirmar o pagamento.');
+        button.disabled = false;
+        button.textContent = 'Pagamento verificado';
+      }
+    }
+
+    async function cancelAdminUnpaidOrder(orderId, button) {
+      if (!Number.isSafeInteger(orderId) || !supabaseClient || !isAdmin) return;
+      if (!window.confirm(`Cancelar o pedido #${orderId}, devolver as unidades reservadas ao estoque e liberar o uso do cupom, se houve?`)) return;
+      button.disabled = true;
+      button.textContent = 'Salvando...';
+      try {
+        const { data, error } = await supabaseClient.rpc('cancel_unpaid_admin_order', {
+          p_order_id: orderId,
+        });
+        if (error) throw error;
+        if (!data || data.ok !== true || data.status !== 'cancelled' ||
+            typeof data.couponUsageReleased !== 'boolean') {
+          const messages = {
+            order_not_awaiting_payment: 'Este pedido não está mais aguardando pagamento. Atualize a lista.',
+            order_not_found: 'Este pedido não foi encontrado. Atualize a lista.',
+          };
+          throw new Error(messages[data?.reason] || 'Não foi possível cancelar o pedido.');
+        }
+        showToast(data.couponUsageReleased
+          ? `Pedido #${orderId} cancelado; estoque devolvido e uso do cupom liberado.`
+          : `Pedido #${orderId} cancelado; estoque devolvido.`);
+        await loadAdminDashboard();
+      } catch (error) {
+        console.error('Erro ao cancelar pedido não pago:', error);
+        const detail = `${error?.message || ''} ${error?.details || ''}`;
+        const message = /Cannot return stock/i.test(detail)
+          ? 'Não foi possível devolver o estoque porque o produto ou a variação não está mais cadastrado. O pedido continua aguardando pagamento.'
+          : /Cannot release coupon|Cannot audit coupon release/i.test(detail)
+            ? 'Não foi possível liberar o uso do cupom; o cancelamento e a devolução do estoque foram revertidos.'
+            : error.message || 'Não foi possível cancelar o pedido.';
+        showToast(message);
+        button.disabled = false;
+        button.textContent = 'Cancelar e devolver estoque';
+      }
+    }
+
+    async function expireUnpaidOrders(button) {
+      if (!supabaseClient || !isAdmin) return;
+      if (!window.confirm('Cancelar todos os pedidos que aguardam pagamento há pelo menos 24 horas? O estoque reservado e o uso do cupom serão devolvidos.')) return;
+      button.disabled = true;
+      button.textContent = 'Processando...';
+      try {
+        const { data, error } = await supabaseClient.rpc('expire_unpaid_orders');
+        if (error) throw error;
+        if (!data || data.ok !== true ||
+            !Number.isSafeInteger(data.cancelledCount) || data.cancelledCount < 0 ||
+            !Array.isArray(data.failures)) {
+          throw new Error('Resposta inválida ao cancelar pedidos expirados.');
+        }
+        if (data.failures.length) {
+          console.error('Pedidos expirados que não puderam ser cancelados:', data.failures);
+        }
+        const failureMessage = data.failures.length
+          ? ` ${data.failures.length} pedido(s) precisam de revisão manual.`
+          : '';
+        showToast(`${data.cancelledCount} pedido(s) expirado(s) cancelado(s); estoque devolvido e cupons aplicáveis liberados.${failureMessage}`);
+        await loadAdminDashboard();
+      } catch (error) {
+        console.error('Erro ao cancelar pedidos expirados:', error);
+        showToast(error.message || 'Não foi possível cancelar pedidos expirados.');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Cancelar não pagos há 24h';
+      }
     }
 
     function renderAdminResolvedOrders(orders) {
@@ -4014,6 +4224,9 @@
           );
           return `${Number(returned.quantity)}x ${escapeHtml(purchased?.name || 'Produto')} · ${escapeHtml(returned.color)} / ${escapeHtml(returned.size)}`;
         }).join('<br>') : '';
+        const couponUsageReleased = order.couponUsageReleasedAt
+          ? `<p class="mt-1 text-xs">Uso do cupom liberado em: ${escapeHtml(new Date(order.couponUsageReleasedAt).toLocaleString('pt-BR'))}</p>`
+          : '';
         return `<article class="rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] px-3 py-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <p class="text-sm font-bold">#${Number(order.id)} · ${escapeHtml(order.customerName || 'Cliente')}</p>
@@ -4022,6 +4235,7 @@
           <p class="mt-1 text-xs text-[var(--muted)]">${escapeHtml(new Date(order.updatedAt).toLocaleString('pt-BR'))} · ${formatBRL(Number(order.total))}</p>
           <p class="mt-1 text-xs">Itens: ${purchasedItems}</p>
           ${returnedItems ? `<p class="mt-1 text-xs">Devolvidos ao estoque: ${returnedItems}</p>` : ''}
+          ${couponUsageReleased}
         </article>`;
       }).join('');
     }
@@ -4067,7 +4281,7 @@
         if (error) throw error;
         if (!data || data.ok !== true) {
           const messages = {
-            order_not_pending: 'Este pedido não está mais pendente. Atualize a lista.',
+            order_not_paid: 'Confirme o pagamento antes de concluir ou devolver itens.',
             order_not_found: 'Este pedido não foi encontrado. Atualize a lista.',
             invalid_return_items: 'As quantidades devolvidas não correspondem aos itens do pedido.',
           };
@@ -4084,7 +4298,7 @@
         console.error('Erro ao atualizar pedido:', error);
         const errorDetail = `${error?.message || ''} ${error?.details || ''}`;
         const message = /Cannot return stock/i.test(errorDetail)
-          ? 'Não foi possível devolver o estoque porque o produto ou a variação não está mais cadastrado. O pedido continua pendente.'
+          ? 'Não foi possível devolver o estoque porque o produto ou a variação não está mais cadastrado. O pedido permanece pago e sem alteração de status.'
           : error.message || 'Não foi possível atualizar o pedido. Atualize a lista e tente novamente.';
         showToast(message);
         button.disabled = false;
@@ -4180,8 +4394,11 @@
       document.getElementById('customerSignupTab')?.classList.toggle('text-[var(--accent)]', !isLogin);
       document.getElementById('customerAuthPassword').autocomplete = isLogin ? 'current-password' : 'new-password';
       document.getElementById('customerAuthName').required = !isLogin;
+      document.getElementById('customerAuthPhone').required = !isLogin;
       document.getElementById('customerAuthStreet').required = !isLogin;
       document.getElementById('customerAuthHouseNumber').required = !isLogin;
+      document.getElementById('customerAuthNeighborhood').required = !isLogin;
+      document.getElementById('customerAuthPostalCode').required = !isLogin;
     }
 
     function openCustomerAccount() {
@@ -4229,10 +4446,13 @@
       document.getElementById('customerProfileEmail').textContent = email;
       document.getElementById('customerProfileAvatar').textContent = name.charAt(0).toUpperCase();
       const metadata = customerUser?.user_metadata || {};
-      document.getElementById('customerProfilePhone').value = metadata.phone || '';
+      document.getElementById('customerProfilePhone').value = formatBrazilianPhone(metadata.phone) || metadata.phone || '';
       document.getElementById('customerProfileStreet').value = metadata.street || '';
       document.getElementById('customerProfileHouseNumber').value = metadata.houseNumber || '';
+      document.getElementById('customerProfileNeighborhood').value = metadata.neighborhood || '';
+      document.getElementById('customerProfilePostalCode').value = normalizeBrazilianPostalCode(metadata.postalCode) || metadata.postalCode || '';
       document.getElementById('customerProfileComplement').value = metadata.complement || '';
+      document.getElementById('customerProfileReference').value = metadata.reference || '';
     }
 
     async function sendCustomerPasswordReset() {
@@ -4254,13 +4474,28 @@
 
     document.getElementById('customerAddressForm').addEventListener('submit', async (event) => {
       event.preventDefault();
+      const phone = normalizeBrazilianPhone(document.getElementById('customerProfilePhone').value);
+      const postalCode = normalizeBrazilianPostalCode(document.getElementById('customerProfilePostalCode').value);
       const data = {
-        phone: document.getElementById('customerProfilePhone').value.trim(),
+        phone,
         street: document.getElementById('customerProfileStreet').value.trim(),
         houseNumber: document.getElementById('customerProfileHouseNumber').value.trim(),
-        complement: document.getElementById('customerProfileComplement').value.trim()
+        neighborhood: document.getElementById('customerProfileNeighborhood').value.trim(),
+        postalCode,
+        complement: document.getElementById('customerProfileComplement').value.trim(),
+        reference: document.getElementById('customerProfileReference').value.trim()
       };
       const feedback = document.getElementById('customerAddressFeedback');
+      if (!data.phone || !data.street || !data.houseNumber || !data.neighborhood || !data.postalCode) {
+        feedback.textContent = !data.phone
+          ? 'Informe um telefone válido com DDD.'
+          : !data.postalCode
+            ? 'Informe um CEP válido com 8 números.'
+            : 'Preencha rua, número e bairro.';
+        feedback.className = 'text-xs font-bold text-rose-600';
+        feedback.classList.remove('hidden');
+        return;
+      }
       if (!supabaseClient) {
         feedback.textContent = 'Não foi possível salvar os dados.';
         feedback.className = 'text-xs font-bold text-rose-600';
@@ -4326,15 +4561,25 @@
       const feedback = document.getElementById('customerAuthFeedback');
       let result;
       if (customerAuthMode === 'signup') {
+        const phone = normalizeBrazilianPhone(document.getElementById('customerAuthPhone').value);
+        const postalCode = normalizeBrazilianPostalCode(document.getElementById('customerAuthPostalCode').value);
         const signupData = {
           name,
-          phone: document.getElementById('customerAuthPhone').value.trim(),
+          phone,
           street: document.getElementById('customerAuthStreet').value.trim(),
           houseNumber: document.getElementById('customerAuthHouseNumber').value.trim(),
-          complement: document.getElementById('customerAuthComplement').value.trim()
+          neighborhood: document.getElementById('customerAuthNeighborhood').value.trim(),
+          postalCode,
+          complement: document.getElementById('customerAuthComplement').value.trim(),
+          reference: document.getElementById('customerAuthReference').value.trim()
         };
-        if (!signupData.name || !signupData.street || !signupData.houseNumber) {
-          feedback.textContent = 'Informe seu nome, rua e número da casa.';
+        if (!signupData.name || !signupData.street || !signupData.houseNumber ||
+            !signupData.neighborhood || !signupData.phone || !signupData.postalCode) {
+          feedback.textContent = !signupData.phone
+            ? 'Informe um telefone válido com DDD.'
+            : !signupData.postalCode
+              ? 'Informe um CEP válido com 8 números.'
+              : 'Informe seu nome, rua, número e bairro.';
           feedback.classList.remove('hidden');
           return;
         }
