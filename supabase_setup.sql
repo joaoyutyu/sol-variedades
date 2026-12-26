@@ -202,8 +202,13 @@ values
   ('shipping', '{"value":15,"freeMinimum":199,"active":true}'::jsonb),
   ('banners', '{"items":[{"image":"https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80","link":"#catalogo"}]}'::jsonb),
   ('whatsapp', '{"number":"5582993869836"}'::jsonb),
-  ('payment', '{"provider":"whatsapp","environment":"sandbox"}'::jsonb)
+  ('payment', '{"provider":"mercadopago","environment":"sandbox"}'::jsonb)
 on conflict (key) do nothing;
+
+update public.store_settings
+set value = '{"provider":"mercadopago","environment":"sandbox"}'::jsonb,
+    updated_at = now()
+where key = 'payment' and lower(value->>'provider') = 'whatsapp';
 
 create table if not exists public.coupon_usage (
   coupon_name text primary key,
@@ -336,7 +341,7 @@ create or replace function public.finalize_order(
   p_items jsonb,
   p_coupon_name text default null,
   p_coupon_category text default null,
-  p_payment_method text default 'Pix'
+  p_payment_method text default 'Mercado Pago'
 )
 returns jsonb
 language plpgsql
@@ -417,20 +422,14 @@ begin
   from public.store_settings
   where key = 'payment';
 
-  v_payment_provider := lower(coalesce(v_payment_settings->>'provider', 'whatsapp'));
+  v_payment_provider := lower(coalesce(v_payment_settings->>'provider', 'mercadopago'));
   v_payment_environment := lower(coalesce(v_payment_settings->>'environment', 'sandbox'));
-  if v_payment_provider not in ('whatsapp', 'mercadopago')
+  if v_payment_provider <> 'mercadopago'
      or v_payment_environment not in ('sandbox', 'production') then
     return jsonb_build_object('ok', false, 'reason', 'invalid_payment_configuration', 'usedCount', 0);
   end if;
 
-  if v_payment_provider = 'mercadopago' then
-    v_order_payment_method := 'Mercado Pago';
-  elsif coalesce(p_payment_method, '') in ('Pix', 'Cartão', 'Dinheiro') then
-    v_order_payment_method := p_payment_method;
-  else
-    return jsonb_build_object('ok', false, 'reason', 'invalid_payment_method', 'usedCount', 0);
-  end if;
+  v_order_payment_method := 'Mercado Pago';
 
   select users.email, users.raw_user_meta_data
   into v_customer_email, v_user_metadata
@@ -693,8 +692,7 @@ begin
     v_shipping := v_shipping_value;
   end if;
 
-  if v_payment_provider = 'mercadopago'
-     and v_subtotal - v_discount + v_shipping <= 0 then
+  if v_subtotal - v_discount + v_shipping <= 0 then
     raise exception 'mercadopago_requires_positive_total';
   end if;
 

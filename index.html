@@ -104,31 +104,6 @@
     .gold-border {
       border-color: var(--border);
     }
-    .payment-button {
-      position: relative;
-      transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
-    }
-    .payment-option:checked + .payment-button {
-      background: var(--accent-soft);
-      color: var(--ink);
-      border-color: var(--accent);
-      border-width: 2px;
-      box-shadow: 0 0 0 2px var(--accent);
-    }
-    .payment-option:checked + .payment-button::after {
-      content: "✓";
-      position: absolute;
-      top: 50%;
-      right: 0.6rem;
-      color: var(--accent);
-      font-size: 1rem;
-      line-height: 1;
-      transform: translateY(-50%);
-    }
-    .payment-option:focus-visible + .payment-button {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
-    }
     .hero-pattern {
       background-image: radial-gradient(circle at 80% 20%, rgba(154, 131, 89, 0.07) 0%, transparent 45%);
     }
@@ -596,7 +571,6 @@
     :root[data-theme="dark"] #sortSelect,
     :root[data-theme="dark"] #searchInputMobile,
     :root[data-theme="dark"] #mobileBottomNav,
-    :root[data-theme="dark"] .payment-button,
     :root[data-theme="dark"] #orderSummaryText,
     :root[data-theme="dark"] .rounded-2xl,
     :root[data-theme="dark"] .rounded-xl {
@@ -612,8 +586,7 @@
     :root[data-theme="dark"] #categoryTabs button:not(.gold-gradient-bg),
     :root[data-theme="dark"] #sortSelect,
     :root[data-theme="dark"] #searchInputMobile,
-    :root[data-theme="dark"] #mobileBottomNav,
-    :root[data-theme="dark"] .payment-button {
+    :root[data-theme="dark"] #mobileBottomNav {
       background: var(--surface) !important;
       color: var(--ink) !important;
     }
@@ -1661,25 +1634,8 @@
       </div>
       <div class="p-6 space-y-4">
         <p id="checkoutPaymentDescription" class="text-sm text-neutral-700">
-          Confira seu pedido e confirme pelo <strong class="text-onyx">WhatsApp</strong>. O pedido ficará aguardando pagamento até a loja confirmar o recebimento.
+          Confira seu pedido. Você será direcionado ao ambiente seguro do Mercado Pago para concluir o pagamento.
         </p>
-        <div id="manualPaymentMethods">
-          <label class="block text-xs font-bold text-neutral-700 mb-2">Forma de pagamento:</label>
-          <div class="grid grid-cols-3 gap-2">
-            <label class="cursor-pointer">
-              <input class="payment-option sr-only" type="radio" name="paymentMethod" value="Pix" checked />
-              <span class="payment-button block text-center px-2 py-2.5 rounded-xl border border-gold/40 bg-white text-xs font-bold">Pix</span>
-            </label>
-            <label class="cursor-pointer">
-              <input class="payment-option sr-only" type="radio" name="paymentMethod" value="Cartão" />
-              <span class="payment-button block text-center px-2 py-2.5 rounded-xl border border-gold/40 bg-white text-xs font-bold">Cartão</span>
-            </label>
-            <label class="cursor-pointer">
-              <input class="payment-option sr-only" type="radio" name="paymentMethod" value="Dinheiro" />
-              <span class="payment-button block text-center px-2 py-2.5 rounded-xl border border-gold/40 bg-white text-xs font-bold">Dinheiro</span>
-            </label>
-          </div>
-        </div>
         <div id="orderSummaryText" class="bg-champagne/60 border border-gold/30 rounded-2xl p-4 text-sm text-onyx space-y-2 max-h-60 overflow-y-auto whitespace-pre-line font-medium"></div>
         <p id="checkoutPaymentStatus" class="hidden text-xs font-semibold text-amber-800"></p>
         <div class="pt-2">
@@ -1689,10 +1645,10 @@
             target="_blank"
             rel="noopener noreferrer"
             onclick="return handleCheckoutPayment(event)"
-            class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition"
+            class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm transition"
           >
-            <i id="checkoutPaymentIcon" class="fa-brands fa-whatsapp text-lg"></i>
-            <span id="checkoutPaymentText">Confirmar pelo WhatsApp</span>
+            <i id="checkoutPaymentIcon" class="fa-solid fa-lock text-lg"></i>
+            <span id="checkoutPaymentText">Pagar com Mercado Pago</span>
           </a>
         </div>
       </div>
@@ -1715,7 +1671,7 @@
         </section>
         <section>
           <h3 class="text-sm font-bold">Como confirmo meu pedido?</h3>
-          <p class="mt-1 text-sm text-[var(--muted)]">Finalize pelo carrinho, escolha a forma de pagamento e envie a confirmação pelo WhatsApp.</p>
+          <p class="mt-1 text-sm text-[var(--muted)]">Finalize o pedido pelo carrinho e pague diretamente pelo Mercado Pago.</p>
         </section>
         <section>
           <h3 class="text-sm font-bold">Ainda tem dúvidas?</h3>
@@ -2148,12 +2104,11 @@
           </section>
           <section data-admin-section="settings" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
             <h3 class="font-serif text-lg font-bold">Checkout e pagamento</h3>
-            <p class="mt-1 text-sm text-[var(--muted)]">Escolha globalmente como os clientes finalizam os pedidos. O Checkout Pro recebe os dados de pagamento no ambiente seguro do Mercado Pago.</p>
+            <p class="mt-1 text-sm text-[var(--muted)]">O Checkout Pro recebe os dados de pagamento no ambiente seguro do Mercado Pago.</p>
             <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label for="adminPaymentProvider" class="mb-1 block text-xs font-bold">Forma de finalizar</label>
                 <select id="adminPaymentProvider" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm">
-                  <option value="whatsapp">WhatsApp (confirmação manual)</option>
                   <option value="mercadopago">Mercado Pago (Checkout Pro)</option>
                 </select>
               </div>
@@ -2223,7 +2178,7 @@
     let customerAuthMode = 'login';
     let checkoutPendingAuthentication = false;
     let whatsappSettings = { number: '5582993869836' };
-    let paymentSettings = { provider: 'whatsapp', environment: 'sandbox' };
+    let paymentSettings = { provider: 'mercadopago', environment: 'sandbox' };
     let pendingMercadoPagoOrderId = null;
     let pendingMercadoPagoOrderOwnerId = null;
     let adminSalesReport = null;
@@ -2480,7 +2435,7 @@
       const shipping = settings.shipping || {};
       const banners = settings.banners || {};
       const whatsapp = settings.whatsapp || {};
-      const payment = settings.payment || { provider: 'whatsapp', environment: 'sandbox' };
+      const payment = settings.payment || { provider: 'mercadopago', environment: 'sandbox' };
       if (typeof coupon !== 'object' || Array.isArray(coupon) ||
           typeof shipping !== 'object' || Array.isArray(shipping) ||
           typeof whatsapp !== 'object' || Array.isArray(whatsapp) ||
@@ -2505,9 +2460,9 @@
         throw new Error('Número de WhatsApp inválido recebido do banco de dados.');
       }
       whatsappSettings = { number: configuredWhatsAppNumber };
-      const provider = String(payment.provider || 'whatsapp').toLowerCase();
+      const provider = String(payment.provider || 'mercadopago').toLowerCase();
       const environment = String(payment.environment || 'sandbox').toLowerCase();
-      if (!['whatsapp', 'mercadopago'].includes(provider) ||
+      if (provider !== 'mercadopago' ||
           !['sandbox', 'production'].includes(environment)) {
         throw new Error('Configuração de pagamento inválida recebida do banco de dados.');
       }
@@ -2686,7 +2641,7 @@
       }
       const provider = document.getElementById('adminPaymentProvider').value;
       const environment = document.getElementById('adminPaymentEnvironment').value;
-      if (!['whatsapp', 'mercadopago'].includes(provider) ||
+      if (provider !== 'mercadopago' ||
           !['sandbox', 'production'].includes(environment)) {
         setPaymentSaveFeedback('Selecione uma forma de pagamento e ambiente válidos.');
         return;
@@ -2695,25 +2650,18 @@
       const saveButton = document.querySelector('[onclick="savePaymentSettings()"]');
       if (saveButton) saveButton.disabled = true;
       try {
-        if (provider === 'mercadopago') {
-          const data = await invokePaymentFunction('mercadopago-checkout', {
-            action: 'status',
-            environment,
-          });
-          if (!data || data.configured !== true) {
-            throw new Error(data?.message || 'Configure e valide as credenciais e o segredo do webhook no Supabase.');
-          }
+        const data = await invokePaymentFunction('mercadopago-checkout', {
+          action: 'status',
+          environment,
+        });
+        if (!data || data.configured !== true) {
+          throw new Error(data?.message || 'Configure e valide as credenciais e o segredo do webhook no Supabase.');
         }
 
         await saveStoreSetting('payment', { provider, environment });
         paymentSettings = { provider, environment };
         loadPaymentSettings();
-        setPaymentSaveFeedback(
-          provider === 'mercadopago'
-            ? `Checkout Pro ativado em ${environment === 'sandbox' ? 'Sandbox' : 'Produção'}.`
-            : 'Pedidos pelo WhatsApp ativados.',
-          true
-        );
+        setPaymentSaveFeedback(`Checkout Pro ativado em ${environment === 'sandbox' ? 'Sandbox' : 'Produção'}.`, true);
         showToast('Configuração de pagamento atualizada.');
       } catch (error) {
         console.error('Erro ao salvar configuração de pagamento:', error);
@@ -3843,7 +3791,7 @@
       }
 
       const { subtotal, discount, shipping, total } = getCartTotals();
-      let summary = `Olá, SOL VARIEDADES! Gostaria de finalizar meu pedido:\n\n`;
+      let summary = `Resumo do pedido:\n\n`;
       cart.forEach((item) => {
         summary += `• ${item.qty}x ${item.name} (Tam: ${item.size}, Cor: ${item.color}) - ${formatBRL(item.price * item.qty)}\n`;
         summary += `Foto: ${item.image}\n\n`;
@@ -3871,62 +3819,21 @@
     }
 
     function getSelectedPaymentMethod() {
-      if (paymentSettings.provider === 'mercadopago' || pendingMercadoPagoOrderId !== null) return 'Mercado Pago';
-      const selected = document.querySelector('input[name="paymentMethod"]:checked');
-      return selected ? selected.value : 'Pix';
+      return 'Mercado Pago';
     }
 
     function updateOrderPaymentSummary(baseSummary) {
-      const summary = baseSummary.replace(/\nForma de pagamento: .*$/, `\nForma de pagamento: ${getSelectedPaymentMethod()}`);
-      document.getElementById('orderSummaryText').textContent = summary;
-      const checkoutLink = document.getElementById('checkoutPaymentLink');
-      if (checkoutLink) checkoutLink.href = getWhatsAppUrl(summary);
-    }
-
-    function updateSelectedPaymentMethod() {
-      const summaryText = document.getElementById('orderSummaryText');
-      if (!summaryText) return;
-      const summary = summaryText.textContent.replace(
-        /Forma de pagamento: [^\n]*/,
-        `Forma de pagamento: ${getSelectedPaymentMethod()}`
-      );
-      summaryText.textContent = summary;
-      const checkoutLink = document.getElementById('checkoutPaymentLink');
-      if (checkoutLink) checkoutLink.href = getWhatsAppUrl(summary);
+      document.getElementById('orderSummaryText').textContent = baseSummary;
     }
 
     function updateCheckoutPaymentUi() {
-      const isMercadoPago = paymentSettings.provider === 'mercadopago' || pendingMercadoPagoOrderId !== null;
-      const manualOptions = document.getElementById('manualPaymentMethods');
-      const description = document.getElementById('checkoutPaymentDescription');
-      const icon = document.getElementById('checkoutPaymentIcon');
       const buttonText = document.getElementById('checkoutPaymentText');
-      const checkoutLink = document.getElementById('checkoutPaymentLink');
       const paymentStatus = document.getElementById('checkoutPaymentStatus');
       const resumeButton = document.getElementById('resumeMercadoPagoPayment');
-      manualOptions?.classList.toggle('hidden', isMercadoPago);
-      if (description) {
-        description.textContent = isMercadoPago
-          ? 'Confira seu pedido. Você será direcionado ao ambiente seguro do Mercado Pago para concluir o pagamento.'
-          : 'Confira seu pedido e confirme pelo WhatsApp. O pedido ficará aguardando pagamento até a loja confirmar o recebimento.';
-      }
-      if (icon) {
-        icon.className = isMercadoPago
-          ? 'fa-solid fa-lock text-lg'
-          : 'fa-brands fa-whatsapp text-lg';
-      }
       if (buttonText) {
         buttonText.textContent = pendingMercadoPagoOrderId !== null
           ? 'Tentar pagamento do pedido novamente'
-          : isMercadoPago
-            ? 'Pagar com Mercado Pago'
-            : 'Confirmar pelo WhatsApp';
-      }
-      if (checkoutLink) {
-        checkoutLink.classList.toggle('bg-emerald-600', !isMercadoPago);
-        checkoutLink.classList.toggle('hover:bg-emerald-700', !isMercadoPago);
-        checkoutLink.classList.toggle('bg-sky-700', isMercadoPago);
-        checkoutLink.classList.toggle('hover:bg-sky-800', isMercadoPago);
+          : 'Pagar com Mercado Pago';
       }
       if (paymentStatus) {
         const hasPendingOrder = pendingMercadoPagoOrderId !== null &&
@@ -3942,7 +3849,6 @@
         resumeButton.textContent = `Retomar pagamento do pedido #${pendingMercadoPagoOrderId}`;
         resumeButton.classList.toggle('hidden', !canResume);
       }
-      updateSelectedPaymentMethod();
     }
 
     function resumePendingMercadoPagoPayment() {
@@ -3967,7 +3873,6 @@
       }
       event.preventDefault();
       if (orderConfirmationPending) return false;
-      updateSelectedPaymentMethod();
       const checkoutWindow = window.open('about:blank', '_blank');
       if (!checkoutWindow) {
         showToast('Permita a abertura de uma nova aba para confirmar o pedido.');
@@ -4071,7 +3976,7 @@
               !Number.isSafeInteger(data.orderId) ||
               data.orderId < 1 ||
               data.status !== 'awaiting_payment' ||
-              !['whatsapp', 'mercadopago'].includes(data.paymentProvider) ||
+              data.paymentProvider !== 'mercadopago' ||
               !['sandbox', 'production'].includes(data.paymentEnvironment) ||
               !Number.isFinite(Number(data.subtotal)) ||
               !Number.isFinite(Number(data.discount)) ||
@@ -4107,6 +4012,8 @@
             message = 'Muitos pedidos foram enviados em pouco tempo. Aguarde alguns minutos e tente novamente.';
           } else if (data.reason === 'too_many_open_orders') {
             message = 'Você já tem 3 pedidos aguardando pagamento ou preparação. Aguarde a loja atualizar um deles antes de fazer outro.';
+          } else if (data.reason === 'invalid_payment_configuration') {
+            message = 'A configuração de pagamento da loja é inválida. Entre em contato com o atendimento.';
           }
           updateCouponPublicLabels();
           try {
@@ -4127,39 +4034,8 @@
           couponUsageStatusKnown = true;
           updateCouponPublicLabels();
         }
-        let orderSummary = document.getElementById('orderSummaryText').textContent
-          .replace(/^Subtotal: .*$/m, `Subtotal: ${formatBRL(Number(data.subtotal))}`)
-          .replace(/^Frete: .*$/m, `Frete: ${Number(data.shipping) === 0 ? 'Grátis' : formatBRL(Number(data.shipping))}`)
-          .replace(/^Total: .*$/m, `Total: ${formatBRL(Number(data.total))}`);
-        if (Number(data.discount) > 0) {
-          const discountLine = `Desconto do cupom: -${formatBRL(Number(data.discount))}`;
-          orderSummary = /^Cupom .*$/m.test(orderSummary)
-            ? orderSummary.replace(/^Cupom .*$/m, discountLine)
-            : orderSummary.replace(/^Frete: .*$/m, `${discountLine}\n$&`);
-        } else {
-          orderSummary = orderSummary.replace(/^Cupom .*$/m, '');
-        }
-        orderSummary = orderSummary.replace(
-          /Forma de pagamento: [^\n]*/,
-          `Forma de pagamento: ${data.paymentProvider === 'mercadopago' ? 'Mercado Pago' : getSelectedPaymentMethod()}`
-        );
-        if (data.paymentProvider === 'mercadopago') {
-          setPendingMercadoPagoOrder(data.orderId);
-          await startMercadoPagoCheckout(data.orderId, checkoutWindow);
-          return;
-        }
-        pendingMercadoPagoOrderId = null;
-        checkoutWindow.location.href = getWhatsAppUrl(`${orderSummary}\nPedido #${data.orderId}\nStatus: aguardando pagamento`);
-        cart = [];
-        updateCartUI();
-        renderProducts();
-        try {
-          await loadProductsFromSupabase();
-          renderStoreProducts();
-        } catch (refreshError) {
-          console.error('Erro ao atualizar estoque após confirmar o pedido:', refreshError);
-          showToast('Pedido confirmado. Recarregue a página para ver o estoque atualizado.');
-        }
+        setPendingMercadoPagoOrder(data.orderId);
+        await startMercadoPagoCheckout(data.orderId, checkoutWindow);
       } catch (error) {
         console.error('Erro ao confirmar pedido e atualizar estoque:', error);
         checkoutWindow.close();
@@ -4181,10 +4057,6 @@
         orderConfirmationPending = false;
       }
     }
-
-    document.querySelectorAll('.payment-option').forEach((option) => {
-      option.addEventListener('change', updateSelectedPaymentMethod);
-    });
 
     document.getElementById('adminPaymentEnvironment').addEventListener('change', (event) => {
       const warning = document.getElementById('paymentEnvironmentWarning');
