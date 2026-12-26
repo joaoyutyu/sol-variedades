@@ -1,0 +1,8 @@
+[functions.mercadopago-checkout]
+verify_jwt = true
+
+[functions.mercadopago-reconcile]
+verify_jwt = true
+
+[functions.mercadopago-webhook]
+verify_jwt = false

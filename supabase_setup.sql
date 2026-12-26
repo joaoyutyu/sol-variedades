@@ -54,7 +54,12 @@ create table if not exists public.store_orders (
   customer_reference text,
   items jsonb not null check (jsonb_typeof(items) = 'array'),
   returned_items jsonb not null default '[]'::jsonb check (jsonb_typeof(returned_items) = 'array'),
-  payment_method text not null check (payment_method in ('Pix', 'Cartão', 'Dinheiro')),
+  payment_method text not null check (payment_method in ('Pix', 'Cartão', 'Dinheiro', 'Mercado Pago')),
+  payment_provider text not null default 'whatsapp',
+  payment_environment text not null default 'sandbox',
+  mercadopago_idempotency_key uuid not null default gen_random_uuid(),
+  mercadopago_order_id text,
+  mercadopago_payment_id text,
   subtotal numeric(12,2) not null check (subtotal >= 0),
   discount numeric(12,2) not null default 0 check (discount >= 0),
   shipping numeric(12,2) not null default 0 check (shipping >= 0),
@@ -66,6 +71,7 @@ create table if not exists public.store_orders (
     check (status in ('awaiting_payment', 'paid', 'completed', 'cancelled', 'exchanged', 'withdrawn')),
   payment_verified_at timestamptz,
   payment_verified_by uuid references auth.users(id) on delete set null,
+  payment_verified_via text not null default 'admin',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -80,9 +86,22 @@ alter table public.store_orders add column if not exists customer_postal_code te
 alter table public.store_orders add column if not exists customer_reference text;
 alter table public.store_orders add column if not exists coupon_usage_counted boolean not null default false;
 alter table public.store_orders add column if not exists coupon_usage_released_at timestamptz;
+alter table public.store_orders add column if not exists payment_provider text not null default 'whatsapp';
+alter table public.store_orders add column if not exists payment_environment text not null default 'sandbox';
+alter table public.store_orders
+  add column if not exists mercadopago_idempotency_key uuid not null default gen_random_uuid();
+alter table public.store_orders add column if not exists mercadopago_order_id text;
+alter table public.store_orders add column if not exists mercadopago_payment_id text;
 alter table public.store_orders add column if not exists payment_verified_at timestamptz;
 alter table public.store_orders
   add column if not exists payment_verified_by uuid references auth.users(id) on delete set null;
+alter table public.store_orders add column if not exists payment_verified_via text not null default 'admin';
+create unique index if not exists store_orders_mercadopago_order_id_idx
+  on public.store_orders (mercadopago_order_id)
+  where mercadopago_order_id is not null;
+create unique index if not exists store_orders_mercadopago_payment_id_idx
+  on public.store_orders (mercadopago_payment_id)
+  where mercadopago_payment_id is not null;
 alter table public.store_orders
   add column if not exists returned_items jsonb not null default '[]'::jsonb;
 alter table public.store_orders drop constraint if exists store_orders_returned_items_check;
@@ -90,6 +109,22 @@ alter table public.store_orders
   add constraint store_orders_returned_items_check
   check (jsonb_typeof(returned_items) = 'array');
 alter table public.store_orders drop constraint if exists store_orders_status_check;
+alter table public.store_orders drop constraint if exists store_orders_payment_method_check;
+alter table public.store_orders
+  add constraint store_orders_payment_method_check
+  check (payment_method in ('Pix', 'Cartão', 'Dinheiro', 'Mercado Pago'));
+alter table public.store_orders drop constraint if exists store_orders_payment_provider_check;
+alter table public.store_orders
+  add constraint store_orders_payment_provider_check
+  check (payment_provider in ('whatsapp', 'mercadopago'));
+alter table public.store_orders drop constraint if exists store_orders_payment_environment_check;
+alter table public.store_orders
+  add constraint store_orders_payment_environment_check
+  check (payment_environment in ('sandbox', 'production'));
+alter table public.store_orders drop constraint if exists store_orders_payment_verified_via_check;
+alter table public.store_orders
+  add constraint store_orders_payment_verified_via_check
+  check (payment_verified_via in ('admin', 'mercadopago_webhook'));
 update public.store_orders
 set status = 'awaiting_payment'
 where status = 'pending';
@@ -166,7 +201,8 @@ values
   ('coupon', '{"name":"SOL10","value":10,"active":true,"category":"all"}'::jsonb),
   ('shipping', '{"value":15,"freeMinimum":199,"active":true}'::jsonb),
   ('banners', '{"items":[{"image":"https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80","link":"#catalogo"}]}'::jsonb),
-  ('whatsapp', '{"number":"5582993869836"}'::jsonb)
+  ('whatsapp', '{"number":"5582993869836"}'::jsonb),
+  ('payment', '{"provider":"whatsapp","environment":"sandbox"}'::jsonb)
 on conflict (key) do nothing;
 
 create table if not exists public.coupon_usage (
@@ -330,6 +366,10 @@ declare
   v_free_shipping_minimum numeric(12,2) := 0;
   v_shipping_active boolean := false;
   v_shipping_settings jsonb;
+  v_payment_settings jsonb;
+  v_payment_provider text;
+  v_payment_environment text;
+  v_order_payment_method text;
   v_order_items jsonb;
   v_order_id bigint;
   v_customer_email text;
@@ -373,7 +413,22 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'invalid_items', 'usedCount', 0);
   end if;
 
-  if coalesce(p_payment_method, '') not in ('Pix', 'Cartão', 'Dinheiro') then
+  select value into v_payment_settings
+  from public.store_settings
+  where key = 'payment';
+
+  v_payment_provider := lower(coalesce(v_payment_settings->>'provider', 'whatsapp'));
+  v_payment_environment := lower(coalesce(v_payment_settings->>'environment', 'sandbox'));
+  if v_payment_provider not in ('whatsapp', 'mercadopago')
+     or v_payment_environment not in ('sandbox', 'production') then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_payment_configuration', 'usedCount', 0);
+  end if;
+
+  if v_payment_provider = 'mercadopago' then
+    v_order_payment_method := 'Mercado Pago';
+  elsif coalesce(p_payment_method, '') in ('Pix', 'Cartão', 'Dinheiro') then
+    v_order_payment_method := p_payment_method;
+  else
     return jsonb_build_object('ok', false, 'reason', 'invalid_payment_method', 'usedCount', 0);
   end if;
 
@@ -638,6 +693,11 @@ begin
     v_shipping := v_shipping_value;
   end if;
 
+  if v_payment_provider = 'mercadopago'
+     and v_subtotal - v_discount + v_shipping <= 0 then
+    raise exception 'mercadopago_requires_positive_total';
+  end if;
+
   select coalesce(jsonb_agg(
     jsonb_build_object(
       'productId', item.product_id,
@@ -763,6 +823,8 @@ begin
     customer_reference,
     items,
     payment_method,
+    payment_provider,
+    payment_environment,
     subtotal,
     discount,
     shipping,
@@ -781,7 +843,9 @@ begin
     v_customer_postal_code,
     v_customer_reference,
     v_order_items,
-    p_payment_method,
+    v_order_payment_method,
+    v_payment_provider,
+    v_payment_environment,
     v_subtotal,
     v_discount,
     v_shipping,
@@ -800,7 +864,9 @@ begin
     'discount', v_discount,
     'shipping', v_shipping,
     'total', v_subtotal - v_discount + v_shipping,
-    'status', 'awaiting_payment'
+    'status', 'awaiting_payment',
+    'paymentProvider', v_payment_provider,
+    'paymentEnvironment', v_payment_environment
   );
 end;
 $$;
@@ -885,6 +951,8 @@ begin
       'customerReference', pending.customer_reference,
       'items', pending.items,
       'paymentMethod', pending.payment_method,
+      'paymentProvider', pending.payment_provider,
+      'paymentEnvironment', pending.payment_environment,
       'total', pending.total,
       'status', pending.status,
       'createdAt', pending.created_at
@@ -1013,19 +1081,24 @@ set search_path = ''
 as $$
 declare
   v_order_status text;
+  v_payment_provider text;
 begin
   if not public.is_admin() then
     return jsonb_build_object('ok', false, 'reason', 'not_admin');
   end if;
 
-  select order_row.status
-  into v_order_status
+  select order_row.status, order_row.payment_provider
+  into v_order_status, v_payment_provider
   from public.store_orders as order_row
   where order_row.id = p_order_id
   for update;
 
   if not found then
     return jsonb_build_object('ok', false, 'reason', 'order_not_found');
+  end if;
+
+  if v_payment_provider <> 'whatsapp' then
+    return jsonb_build_object('ok', false, 'reason', 'payment_must_be_confirmed_by_gateway');
   end if;
 
   if v_order_status <> 'awaiting_payment' then
@@ -1036,11 +1109,224 @@ begin
   set status = 'paid',
       payment_verified_at = now(),
       payment_verified_by = auth.uid(),
+      payment_verified_via = 'admin',
       updated_at = now()
   where id = p_order_id
+    and payment_provider = 'whatsapp'
     and status = 'awaiting_payment';
 
   return jsonb_build_object('ok', true, 'status', 'paid');
+end;
+$$;
+
+create or replace function public.register_mercadopago_order(
+  p_order_id bigint,
+  p_mercadopago_order_id text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_order public.store_orders%rowtype;
+begin
+  if coalesce(auth.role(), '') <> 'service_role' then
+    return jsonb_build_object('ok', false, 'reason', 'not_authorized');
+  end if;
+
+  if p_mercadopago_order_id is null
+     or p_mercadopago_order_id !~ '^[A-Za-z0-9_-]{1,64}$' then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_gateway_order_id');
+  end if;
+
+  select * into v_order
+  from public.store_orders
+  where id = p_order_id
+  for update;
+
+  if not found
+     or v_order.payment_provider <> 'mercadopago'
+     or v_order.payment_environment not in ('sandbox', 'production') then
+    return jsonb_build_object('ok', false, 'reason', 'order_not_payable');
+  end if;
+
+  if v_order.mercadopago_order_id is not null
+     and v_order.mercadopago_order_id <> p_mercadopago_order_id then
+    return jsonb_build_object('ok', false, 'reason', 'gateway_order_conflict');
+  end if;
+
+  if v_order.status in ('paid', 'completed', 'exchanged', 'withdrawn', 'cancelled')
+     and v_order.mercadopago_order_id = p_mercadopago_order_id then
+    return jsonb_build_object('ok', true, 'duplicate', true);
+  end if;
+
+  if v_order.status <> 'awaiting_payment' then
+    return jsonb_build_object('ok', false, 'reason', 'order_not_payable');
+  end if;
+
+  update public.store_orders
+  set mercadopago_order_id = p_mercadopago_order_id,
+      updated_at = now()
+  where id = p_order_id
+    and status = 'awaiting_payment'
+    and payment_provider = 'mercadopago';
+
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+create or replace function public.confirm_mercadopago_order_payment(
+  p_order_id bigint,
+  p_mercadopago_order_id text,
+  p_mercadopago_payment_id text,
+  p_paid_amount numeric,
+  p_country_code text,
+  p_environment text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_order public.store_orders%rowtype;
+begin
+  if coalesce(auth.role(), '') <> 'service_role' then
+    return jsonb_build_object('ok', false, 'reason', 'not_authorized');
+  end if;
+
+  if p_mercadopago_payment_id is null
+     or length(p_mercadopago_payment_id) > 128
+     or p_paid_amount is null
+     or p_country_code <> 'BRA'
+     or p_environment not in ('sandbox', 'production') then
+    return jsonb_build_object('ok', false, 'reason', 'invalid_gateway_payment');
+  end if;
+
+  select * into v_order
+  from public.store_orders
+  where id = p_order_id
+  for update;
+
+  if not found
+     or v_order.payment_provider <> 'mercadopago'
+     or v_order.payment_environment <> p_environment
+     or v_order.mercadopago_order_id <> p_mercadopago_order_id then
+    return jsonb_build_object('ok', false, 'reason', 'gateway_order_mismatch');
+  end if;
+
+  if p_paid_amount <> v_order.total then
+    return jsonb_build_object('ok', false, 'reason', 'payment_amount_mismatch');
+  end if;
+
+  if v_order.status in ('paid', 'completed', 'exchanged', 'withdrawn')
+     and v_order.mercadopago_payment_id = p_mercadopago_payment_id then
+    return jsonb_build_object('ok', true, 'status', 'paid', 'duplicate', true);
+  end if;
+
+  if v_order.status <> 'awaiting_payment' then
+    return jsonb_build_object('ok', false, 'reason', 'order_not_awaiting_payment');
+  end if;
+
+  update public.store_orders
+  set status = 'paid',
+      mercadopago_payment_id = p_mercadopago_payment_id,
+      payment_verified_at = now(),
+      payment_verified_by = null,
+      payment_verified_via = 'mercadopago_webhook',
+      updated_at = now()
+  where id = p_order_id
+    and status = 'awaiting_payment'
+    and payment_provider = 'mercadopago'
+    and payment_environment = p_environment
+    and mercadopago_order_id = p_mercadopago_order_id;
+
+  if not found then
+    return jsonb_build_object('ok', false, 'reason', 'order_not_awaiting_payment');
+  end if;
+
+  return jsonb_build_object('ok', true, 'status', 'paid', 'duplicate', false);
+end;
+$$;
+
+create or replace function public.cancel_mercadopago_unpaid_order(
+  p_order_id bigint,
+  p_mercadopago_order_id text,
+  p_environment text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_order public.store_orders%rowtype;
+begin
+  if coalesce(auth.role(), '') <> 'service_role' then
+    return jsonb_build_object('ok', false, 'reason', 'not_authorized');
+  end if;
+
+  select * into v_order
+  from public.store_orders
+  where id = p_order_id
+  for update;
+
+  if not found
+     or v_order.payment_provider <> 'mercadopago'
+     or v_order.payment_environment <> p_environment
+     or v_order.mercadopago_order_id <> p_mercadopago_order_id then
+    return jsonb_build_object('ok', false, 'reason', 'gateway_order_mismatch');
+  end if;
+
+  if v_order.status = 'cancelled' then
+    return jsonb_build_object('ok', true, 'status', 'cancelled', 'duplicate', true);
+  end if;
+
+  if v_order.status <> 'awaiting_payment' then
+    return jsonb_build_object('ok', false, 'reason', 'order_not_awaiting_payment');
+  end if;
+
+  return public.cancel_unpaid_admin_order(p_order_id);
+end;
+$$;
+
+create or replace function public.cancel_unregistered_mercadopago_order(
+  p_order_id bigint
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_order public.store_orders%rowtype;
+begin
+  if coalesce(auth.role(), '') <> 'service_role' then
+    return jsonb_build_object('ok', false, 'reason', 'not_authorized');
+  end if;
+
+  select * into v_order
+  from public.store_orders
+  where id = p_order_id
+  for update;
+
+  if not found
+     or v_order.payment_provider <> 'mercadopago'
+     or v_order.mercadopago_order_id is not null then
+    return jsonb_build_object('ok', false, 'reason', 'order_not_orphaned');
+  end if;
+
+  if v_order.status = 'cancelled' then
+    return jsonb_build_object('ok', true, 'status', 'cancelled', 'duplicate', true);
+  end if;
+
+  if v_order.status <> 'awaiting_payment'
+     or v_order.created_at > now() - interval '24 hours' then
+    return jsonb_build_object('ok', false, 'reason', 'order_not_expired');
+  end if;
+
+  return public.cancel_unpaid_admin_order(p_order_id);
 end;
 $$;
 
@@ -1294,18 +1580,21 @@ declare
   v_returned_items jsonb;
   v_coupon_name text;
   v_coupon_usage_counted boolean;
+  v_payment_provider text;
   v_result jsonb;
 begin
-  if not public.is_admin() then
+  if not public.is_admin() and coalesce(auth.role(), '') <> 'service_role' then
     return jsonb_build_object('ok', false, 'reason', 'not_admin');
   end if;
 
   select order_row.items,
          order_row.coupon_name,
-         order_row.coupon_usage_counted
+         order_row.coupon_usage_counted,
+         order_row.payment_provider
   into v_order_items,
        v_coupon_name,
-       v_coupon_usage_counted
+       v_coupon_usage_counted,
+       v_payment_provider
   from public.store_orders as order_row
   where order_row.id = p_order_id
     and order_row.status = 'awaiting_payment'
@@ -1313,6 +1602,11 @@ begin
 
   if not found then
     return jsonb_build_object('ok', false, 'reason', 'order_not_awaiting_payment');
+  end if;
+
+  if v_payment_provider = 'mercadopago'
+     and coalesce(auth.role(), '') <> 'service_role' then
+    return jsonb_build_object('ok', false, 'reason', 'gateway_cancellation_required');
   end if;
 
   select coalesce(jsonb_agg(jsonb_build_object(
@@ -1378,6 +1672,7 @@ begin
     select order_row.id
     from public.store_orders as order_row
     where order_row.status = 'awaiting_payment'
+      and order_row.payment_provider = 'whatsapp'
       and order_row.created_at <= now() - interval '24 hours'
     order by order_row.created_at, order_row.id
     for update skip locked
@@ -1433,6 +1728,14 @@ revoke all on function public.resolve_admin_order(bigint, text, jsonb) from publ
 grant execute on function public.resolve_admin_order(bigint, text, jsonb) to authenticated;
 revoke all on function public.cancel_unpaid_admin_order(bigint) from public;
 grant execute on function public.cancel_unpaid_admin_order(bigint) to authenticated;
+revoke all on function public.register_mercadopago_order(bigint, text) from public, anon, authenticated;
+grant execute on function public.register_mercadopago_order(bigint, text) to service_role;
+revoke all on function public.confirm_mercadopago_order_payment(bigint, text, text, numeric, text, text) from public, anon, authenticated;
+grant execute on function public.confirm_mercadopago_order_payment(bigint, text, text, numeric, text, text) to service_role;
+revoke all on function public.cancel_mercadopago_unpaid_order(bigint, text, text) from public, anon, authenticated;
+grant execute on function public.cancel_mercadopago_unpaid_order(bigint, text, text) to service_role;
+revoke all on function public.cancel_unregistered_mercadopago_order(bigint) from public, anon, authenticated;
+grant execute on function public.cancel_unregistered_mercadopago_order(bigint) to service_role;
 revoke all on function public.expire_unpaid_orders() from public;
 grant execute on function public.expire_unpaid_orders() to authenticated;
 revoke all on function public.complete_admin_order(bigint) from public;
