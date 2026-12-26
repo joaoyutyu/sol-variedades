@@ -104,10 +104,30 @@
     .gold-border {
       border-color: var(--border);
     }
+    .payment-button {
+      position: relative;
+      transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
     .payment-option:checked + .payment-button {
       background: var(--accent-soft);
       color: var(--ink);
       border-color: var(--accent);
+      border-width: 2px;
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+    .payment-option:checked + .payment-button::after {
+      content: "✓";
+      position: absolute;
+      top: 50%;
+      right: 0.6rem;
+      color: var(--accent);
+      font-size: 1rem;
+      line-height: 1;
+      transform: translateY(-50%);
+    }
+    .payment-option:focus-visible + .payment-button {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
     }
     .hero-pattern {
       background-image: radial-gradient(circle at 80% 20%, rgba(154, 131, 89, 0.07) 0%, transparent 45%);
@@ -2407,20 +2427,29 @@
     });
 
     async function saveBannerSettings() {
-      const items = [];
-      for (let index = 1; index <= 3; index += 1) {
-        const file = document.getElementById(`adminBanner${index}File`)?.files[0];
-        let image = bannerSettings.items[index - 1]?.image || '';
-        if (file) image = await uploadProductImage(file);
-        if (!image) continue;
-        items.push({ image, link: '#catalogo' });
-      }
-
-      const updatedSettings = { items };
+      const previousImages = bannerSettings.items.map((item) => item.image).filter(Boolean);
+      const uploadedImages = [];
+      let settingsSaved = false;
       try {
+        const items = [];
+        for (let index = 1; index <= 3; index += 1) {
+          const file = document.getElementById(`adminBanner${index}File`)?.files[0];
+          let image = bannerSettings.items[index - 1]?.image || '';
+          if (file) {
+            image = await uploadProductImage(file);
+            uploadedImages.push(image);
+          }
+          if (!image) continue;
+          items.push({ image, link: '#catalogo' });
+        }
+
+        const updatedSettings = { items };
         await saveStoreSetting('banners', updatedSettings);
+        settingsSaved = true;
         bannerSettings = updatedSettings;
         loadBannerSettings();
+        const retainedImages = new Set(items.map((item) => item.image));
+        await deleteUnreferencedProductImages(previousImages.filter((image) => !retainedImages.has(image)));
         const feedback = document.getElementById('bannerSaveFeedback');
         if (feedback) {
           feedback.textContent = 'Carrossel salvo com sucesso.';
@@ -2430,7 +2459,23 @@
         showToast('Carrossel salvo com sucesso!');
       } catch (error) {
         console.error('Erro ao salvar banners:', error);
-        showToast('Não foi possível salvar os banners.');
+        if (!settingsSaved && uploadedImages.length) {
+          try {
+            await deleteUnreferencedProductImages(uploadedImages);
+          } catch (cleanupError) {
+            console.error('Erro ao remover imagens de banner não salvas:', cleanupError);
+          }
+        }
+        const message = settingsSaved
+          ? 'Banners salvos, mas não foi possível remover uma imagem antiga do Storage.'
+          : 'Não foi possível salvar os banners.';
+        const feedback = document.getElementById('bannerSaveFeedback');
+        if (feedback) {
+          feedback.textContent = message;
+          feedback.className = 'mt-2 text-xs font-bold text-rose-600';
+          feedback.classList.remove('hidden');
+        }
+        showToast(message);
       }
     }
 
@@ -4083,10 +4128,35 @@
       }
     }
 
-    async function deleteProductImage(imageUrl) {
-      const objectPath = getStorageObjectPath(imageUrl);
-      if (!objectPath) return;
-      const { error } = await supabaseClient.storage.from('product-images').remove([objectPath]);
+    async function deleteUnreferencedProductImages(imageUrls) {
+      const candidatePaths = [...new Set(imageUrls.map(getStorageObjectPath).filter(Boolean))];
+      if (!candidatePaths.length) return;
+
+      const [productQuery, bannersResult] = await Promise.all([
+        supabaseClient.from('products').select('image, images'),
+        supabaseClient.from('store_settings').select('value').eq('key', 'banners').maybeSingle()
+      ]);
+      let productsResult = productQuery;
+      if (productsResult.error && /images|column/i.test(productsResult.error.message || '')) {
+        productsResult = await supabaseClient.from('products').select('image');
+      }
+      if (productsResult.error) throw productsResult.error;
+      if (bannersResult.error) throw bannersResult.error;
+
+      const referencedPaths = new Set();
+      const addReferencedImage = (imageUrl) => {
+        const objectPath = getStorageObjectPath(imageUrl);
+        if (objectPath) referencedPaths.add(objectPath);
+      };
+      (productsResult.data || []).forEach((product) => {
+        addReferencedImage(product.image);
+        (Array.isArray(product.images) ? product.images : []).forEach(addReferencedImage);
+      });
+      (bannersResult.data?.value?.items || []).forEach((item) => addReferencedImage(item.image));
+
+      const unreferencedPaths = candidatePaths.filter((path) => !referencedPaths.has(path));
+      if (!unreferencedPaths.length) return;
+      const { error } = await supabaseClient.storage.from('product-images').remove(unreferencedPaths);
       if (error) throw error;
     }
 
@@ -4110,7 +4180,9 @@
     }
 
     async function deleteAdminProduct(id) {
-      if (!confirm('Excluir este produto e sua foto?')) return;
+      if (!confirm('Excluir este produto? As fotos sem uso em outros produtos ou banners também serão removidas.')) return;
+      let productDeleted = false;
+      let imagesDeleted = false;
       try {
         const product = products.find((item) => item.id === id);
         const { error } = await supabaseClient
@@ -4118,17 +4190,24 @@
           .delete()
           .eq('id', id);
         if (error) throw error;
+        productDeleted = true;
         if (product) {
           const allImages = [product.image, ...(Array.isArray(product.images) ? product.images : [])]
             .filter((url, index, list) => url && list.indexOf(url) === index);
-          for (const imageUrl of allImages) await deleteProductImage(imageUrl);
+          await deleteUnreferencedProductImages(allImages);
         }
+        imagesDeleted = true;
         await loadProductsFromSupabase();
         renderStoreProducts();
         showToast('Produto excluído!');
       } catch (error) {
         console.error('Erro ao excluir produto:', error);
-        showToast('Não foi possível excluir o produto. Confira sua conexão e permissão.');
+        const message = productDeleted
+          ? imagesDeleted
+            ? 'Produto excluído, mas não foi possível atualizar a lista.'
+            : 'Produto excluído, mas não foi possível remover as fotos não utilizadas do Storage.'
+          : 'Não foi possível excluir o produto. Confira sua conexão e permissão.';
+        showToast(message);
       }
     }
 
@@ -4193,6 +4272,7 @@
           ? previousProduct.images.slice(0, 3)
           : [previousProduct.image])
         : [];
+      let productSaved = false;
       try {
         const uploadedImageUrls = await Promise.all(selectedFiles.map((file) =>
           file ? uploadProductImage(file) : Promise.resolve(null)
@@ -4266,13 +4346,12 @@
           if (!error) showToast('Produto salvo! Execute o SQL atualizado para habilitar várias fotos.');
         }
         if (error) throw error;
+        productSaved = true;
         if (uploadedFiles.length && previousProduct) {
           const retainedImages = new Set(productImages);
           const oldImages = [previousProduct.image, ...(previousProduct.images || [])]
             .filter((url, index, list) => url && list.indexOf(url) === index);
-          for (const oldImage of oldImages) {
-            if (!retainedImages.has(oldImage)) await deleteProductImage(oldImage);
-          }
+          await deleteUnreferencedProductImages(oldImages.filter((image) => !retainedImages.has(image)));
         }
         await loadProductsFromSupabase();
         renderStoreProducts();
@@ -4282,8 +4361,11 @@
       } catch (error) {
         console.error('Erro ao salvar produto:', error);
         const detail = error?.message ? ` Detalhe: ${error.message}` : '';
-        showAdminProductFeedback(`Não foi possível salvar o produto.${detail}`);
-        showToast(`Não foi possível salvar o produto.${detail}`);
+        const message = productSaved
+          ? `Produto salvo, mas não foi possível remover as fotos antigas do Storage.${detail}`
+          : `Não foi possível salvar o produto.${detail}`;
+        showAdminProductFeedback(message);
+        showToast(message);
       }
     });
 
