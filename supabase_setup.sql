@@ -267,9 +267,14 @@ on conflict (id) do update set
   allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Imagens públicas dos produtos" on storage.objects;
-create policy "Imagens públicas dos produtos"
-  on storage.objects for select
-  using (bucket_id = 'product-images');
+drop policy if exists "Administradores removem arquivos sem listar" on storage.objects;
+create policy "Administradores removem arquivos sem listar"
+  on storage.objects for select to authenticated
+  using (
+    bucket_id = 'product-images'
+    and public.is_admin()
+    and storage.allow_only_operation('storage.object.delete_many')
+  );
 
 drop policy if exists "Administradores enviam fotos" on storage.objects;
 create policy "Administradores enviam fotos"
