@@ -1519,7 +1519,7 @@
     <div class="p-6 border-t gold-border bg-onyxLight space-y-4">
       <!-- Cupom de desconto -->
       <div id="cartCouponSection" class="hidden">
-        <label for="couponInput" class="block text-xs text-champagne/75 mb-1.5">Cupom de desconto (tente <strong id="cartCouponHint" class="text-gold-light">SOL10</strong>)</label>
+        <label for="couponInput" class="block text-xs text-champagne/75 mb-1.5">Cupom de desconto</label>
         <div class="flex gap-2">
           <input
             id="couponInput"
@@ -1974,8 +1974,8 @@
                 <input id="adminCouponValue" type="number" min="0" max="100" step="0.1" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
               </div>
               <div>
-                <label for="adminCouponMaxUses" class="mb-1 block text-xs font-bold">Limite de usos</label>
-                <input id="adminCouponMaxUses" type="number" min="1" max="2147483647" step="1" placeholder="Sem limite" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
+                <label for="adminCouponMaxUses" class="mb-1 block text-xs font-bold">Limite de usos (0 = sem limite)</label>
+                <input id="adminCouponMaxUses" type="number" min="0" max="2147483647" step="1" placeholder="Sem limite" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
               </div>
               <div>
                 <label class="mb-1 block text-xs font-bold">Status</label>
@@ -2271,10 +2271,12 @@
           typeof shipping !== 'object' || Array.isArray(shipping)) {
         throw new Error('Configuração inválida recebida do banco de dados.');
       }
-      const maxUses = coupon.maxUses == null ? null : Number(coupon.maxUses);
-      if (maxUses !== null && (!Number.isSafeInteger(maxUses) || maxUses < 1 || maxUses > 2147483647)) {
+      const configuredMaxUses = coupon.maxUses == null ? null : Number(coupon.maxUses);
+      if (configuredMaxUses !== null &&
+          (!Number.isSafeInteger(configuredMaxUses) || configuredMaxUses < 0 || configuredMaxUses > 2147483647)) {
         throw new Error('Limite de usos do cupom inválido.');
       }
+      const maxUses = configuredMaxUses === 0 ? null : configuredMaxUses;
       const category = coupon.category ?? defaultCoupon.category;
       if (!isValidCouponCategory(category)) {
         throw new Error('Categoria de cupom inválida.');
@@ -2535,7 +2537,6 @@
       const topName = document.getElementById('topCouponName');
       const topValue = document.getElementById('topCouponValue');
       const topScope = document.getElementById('topCouponScope');
-      const hint = document.getElementById('cartCouponHint');
       const discountLabel = document.getElementById('cartCouponDiscountLabel');
       const usageStatus = document.getElementById('adminCouponUsageStatus');
       const available = isCouponAvailable();
@@ -2546,7 +2547,6 @@
       if (topName) topName.textContent = couponSettings.name;
       if (topValue) topValue.textContent = couponSettings.value;
       if (topScope) topScope.textContent = couponSettings.category === 'all' ? '' : ` em ${couponSettings.category}`;
-      if (hint) hint.textContent = couponSettings.name;
       if (discountLabel) {
         const scope = couponSettings.category === 'all' ? '' : ` em ${couponSettings.category}`;
         discountLabel.textContent = `Desconto (${couponSettings.name} - ${couponSettings.value}%${scope})`;
@@ -2617,7 +2617,8 @@
       const category = document.getElementById('adminCouponCategory').value;
       const value = Number(document.getElementById('adminCouponValue').value);
       const maxUsesText = document.getElementById('adminCouponMaxUses').value.trim();
-      const maxUses = maxUsesText === '' ? null : Number(maxUsesText);
+      const configuredMaxUses = maxUsesText === '' ? null : Number(maxUsesText);
+      const maxUses = configuredMaxUses === 0 ? null : configuredMaxUses;
       if (!name) {
         showToast('Informe o nome do cupom.');
         return;
@@ -2630,8 +2631,9 @@
         showToast('Informe um percentual entre 0 e 100.');
         return;
       }
-      if (maxUses !== null && (!Number.isSafeInteger(maxUses) || maxUses < 1 || maxUses > 2147483647)) {
-        showToast('Informe uma quantidade inteira de usos maior que zero.');
+      if (configuredMaxUses !== null &&
+          (!Number.isSafeInteger(configuredMaxUses) || configuredMaxUses < 0 || configuredMaxUses > 2147483647)) {
+        showToast('Informe uma quantidade inteira de usos igual ou maior que zero.');
         return;
       }
       const updatedSettings = { ...couponSettings, name, category, value, maxUses };

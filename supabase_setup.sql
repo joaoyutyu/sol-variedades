@@ -130,7 +130,7 @@ begin
   v_name := coalesce(v_coupon->>'name', '');
   v_category := coalesce(v_coupon->>'category', 'all');
   v_active := coalesce((v_coupon->>'active')::boolean, false);
-  v_max_uses := nullif(v_coupon->>'maxUses', '')::integer;
+  v_max_uses := nullif(nullif(v_coupon->>'maxUses', '')::integer, 0);
 
   if v_name <> '' then
     select coalesce((
@@ -191,7 +191,7 @@ begin
   v_name := upper(btrim(coalesce(v_coupon->>'name', '')));
   v_category := coalesce(v_coupon->>'category', 'all');
   v_active := coalesce((v_coupon->>'active')::boolean, false);
-  v_max_uses := nullif(v_coupon->>'maxUses', '')::integer;
+  v_max_uses := nullif(nullif(v_coupon->>'maxUses', '')::integer, 0);
 
   if not v_active or v_name = '' or
      v_name <> upper(btrim(coalesce(p_coupon_name, ''))) or
