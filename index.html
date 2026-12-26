@@ -1459,7 +1459,7 @@
         <div>
           <h4 class="font-serif text-base font-semibold text-gold-light mb-4">Atendimento</h4>
           <ul class="space-y-2.5 text-sm">
-            <li class="flex items-center gap-2"><i class="fa-brands fa-whatsapp text-gold"></i> (82) 99386-9836</li>
+            <li class="flex items-center gap-2"><i class="fa-brands fa-whatsapp text-gold"></i> <a id="footerWhatsAppPhone" href="#" target="_blank" rel="noopener noreferrer">(82) 99386-9836</a></li>
             <li class="flex items-center gap-2"><i class="fa-regular fa-envelope text-gold"></i> contato@solvariedades.com.br</li>
             <li class="flex items-center gap-2"><i class="fa-regular fa-clock text-gold"></i> Seg a Sáb: 08h às 19h</li>
             <li class="flex items-center gap-2"><i class="fa-solid fa-location-dot text-gold"></i> Maceió - AL</li>
@@ -1489,7 +1489,7 @@
             <a href="#" aria-label="Facebook" class="w-10 h-10 rounded-full bg-onyxLight border gold-border flex items-center justify-center text-gold hover:gold-gradient-bg hover:text-onyx transition">
               <i class="fa-brands fa-facebook-f"></i>
             </a>
-            <a href="#" aria-label="WhatsApp" class="w-10 h-10 rounded-full bg-onyxLight border gold-border flex items-center justify-center text-gold hover:gold-gradient-bg hover:text-onyx transition">
+            <a id="footerWhatsAppLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-10 h-10 rounded-full bg-onyxLight border gold-border flex items-center justify-center text-gold hover:gold-gradient-bg hover:text-onyx transition">
               <i class="fa-brands fa-whatsapp"></i>
             </a>
           </div>
@@ -1719,7 +1719,7 @@
           <h3 class="text-sm font-bold">Ainda tem dúvidas?</h3>
           <p class="mt-1 text-sm text-[var(--muted)]">Nossa equipe atende pelo WhatsApp.</p>
         </section>
-        <a href="https://wa.me/5582993869836?text=Ol%C3%A1%2C%20tenho%20uma%20d%C3%BAvida%20sobre%20a%20loja."
+        <a id="helpWhatsAppLink" href="#"
            target="_blank" rel="noopener noreferrer"
            class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700">
           <i class="fa-brands fa-whatsapp text-lg" aria-hidden="true"></i> Falar pelo WhatsApp
@@ -1922,6 +1922,7 @@
             <button type="button" data-admin-view="coupon" onclick="showAdminView('coupon')" aria-label="Cupom de desconto" title="Cupom de desconto" class="admin-menu-button flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold"><i class="fa-solid fa-ticket w-4"></i><span>Cupom</span></button>
             <button type="button" data-admin-view="banners" onclick="showAdminView('banners')" aria-label="Banners do site" title="Banners do site" class="admin-menu-button flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold"><i class="fa-solid fa-images w-4"></i><span>Banners</span></button>
             <button type="button" data-admin-view="shipping" onclick="showAdminView('shipping')" aria-label="Configuração de frete" title="Configuração de frete" class="admin-menu-button flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold"><i class="fa-solid fa-truck w-4"></i><span>Frete</span></button>
+            <button type="button" data-admin-view="settings" onclick="showAdminView('settings')" aria-label="WhatsApp da loja" title="WhatsApp da loja" class="admin-menu-button flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold"><i class="fa-brands fa-whatsapp w-4"></i><span>WhatsApp</span></button>
           </nav>
         </aside>
         <main class="min-h-0 overflow-y-auto p-4 sm:p-6">
@@ -1932,12 +1933,26 @@
           <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div><label class="mb-1 block text-xs font-bold">Nome</label><input id="adminName" required class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
             <div><label class="mb-1 block text-xs font-bold">Categoria</label><select id="adminCategory" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm"><option>Roupas</option><option>Calçados</option><option>Acessórios</option><option>Material Escolar</option><option>Variedades</option><option>Ofertas</option></select></div>
+            <div>
+              <label for="adminBadge" class="mb-1 block text-xs font-bold">Tag ou selo</label>
+              <select id="adminBadge" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm">
+                <option>Novidade</option>
+                <option>Promoção</option>
+                <option>Mais vendido</option>
+                <option>Últimas unidades</option>
+                <option>Sem selo</option>
+              </select>
+            </div>
             <div class="grid grid-cols-2 gap-2">
               <div><label class="mb-1 block text-xs font-bold">Preço</label><input id="adminPrice" type="number" min="0" step="0.01" required class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
               <div><label class="mb-1 block text-xs font-bold">Preço antigo</label><input id="adminOldPrice" type="number" min="0" step="0.01" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
             </div>
             <div><label class="mb-1 block text-xs font-bold">Tamanhos (separados por vírgula)</label><input id="adminSizes" required placeholder="P, M, G" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
-            <div><label class="mb-1 block text-xs font-bold">Cores (Nome:Quantidade)</label><input id="adminColors" required placeholder="Azul:05, Verde:04" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" /></div>
+            <div>
+              <label class="mb-1 block text-xs font-bold">Estoque por cor e tamanho (Cor:Quantidade:Tamanho)</label>
+              <input id="adminColors" required placeholder="Azul:05:P, Azul:03:M" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
+              <p class="mt-1 text-[10px] text-[var(--muted)]">Informe uma combinação por item. Produtos antigos sem tamanho continuam com estoque compartilhado até serem atualizados.</p>
+            </div>
             <div>
               <label class="mb-1 block text-xs font-bold">Fotos do produto</label>
               <div class="grid grid-cols-3 gap-2">
@@ -1971,9 +1986,43 @@
             <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">Resumo da loja</p>
             <h3 class="mt-1 font-serif text-2xl font-bold">Visão geral</h3>
             <div class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-3">
+              <div class="rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] p-4"><p class="text-xs text-[var(--muted)]">Vendido hoje</p><p id="overviewSalesToday" class="mt-1 text-xl font-bold">—</p></div>
+              <div class="rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] p-4"><p class="text-xs text-[var(--muted)]">Vendido no mês</p><p id="overviewSalesMonth" class="mt-1 text-xl font-bold">—</p></div>
+              <div class="rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] p-4"><p class="text-xs text-[var(--muted)]">Pedidos pendentes</p><p id="overviewPendingOrders" class="mt-1 text-2xl font-bold">—</p></div>
+              <div class="rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] p-4"><p class="text-xs text-[var(--muted)]">Produtos com estoque baixo (até 5)</p><p id="overviewLowStockProducts" class="mt-1 text-2xl font-bold">—</p></div>
+              <div class="rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] p-4"><p class="text-xs text-[var(--muted)]">Total de clientes</p><p id="overviewCustomerCount" class="mt-1 text-2xl font-bold">—</p></div>
               <div class="rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] p-4"><p class="text-xs text-[var(--muted)]">Produtos</p><p id="overviewProductCount" class="mt-1 text-2xl font-bold">0</p></div>
               <div class="rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] p-4"><p class="text-xs text-[var(--muted)]">Cupom</p><p id="overviewCouponStatus" class="mt-1 text-sm font-bold">Ativo</p></div>
               <div class="rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] p-4"><p class="text-xs text-[var(--muted)]">Frete grátis</p><p id="overviewShippingStatus" class="mt-1 text-sm font-bold">Ativo</p></div>
+            </div>
+            <div class="mt-6">
+              <div class="mb-3 flex items-center justify-between gap-2">
+                <h4 class="font-serif text-base font-bold">Pedidos pendentes</h4>
+                <button type="button" onclick="loadAdminDashboard()" class="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-bold">Atualizar</button>
+              </div>
+              <p class="mb-3 text-xs text-[var(--muted)]">O total soma pedidos registrados ao confirmar pelo WhatsApp; não significa que o pagamento foi recebido. Estoque baixo considera até 5 unidades no produto inteiro. A lista exibe os 100 pedidos pendentes mais recentes.</p>
+              <div id="adminPendingOrders" class="space-y-3"><p class="text-sm text-[var(--muted)]">Carregando pedidos...</p></div>
+            </div>
+            <div class="mt-7 border-t border-[var(--border)] pt-6">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h4 class="font-serif text-base font-bold">Relatório rápido de vendas</h4>
+                  <p id="adminSalesReportDescription" class="mt-1 text-xs text-[var(--muted)]">Vendas dos últimos 7 dias</p>
+                </div>
+                <p id="adminSalesReportTotal" class="text-sm font-bold text-[var(--accent)]">—</p>
+                <div class="flex gap-2" role="group" aria-label="Período do gráfico de vendas">
+                  <button id="adminSalesWeekButton" type="button" onclick="setAdminSalesPeriod('week')" aria-pressed="true" class="rounded-lg border border-[var(--accent)] bg-[var(--accent)] px-3 py-2 text-xs font-bold text-[var(--button-text)]">7 dias</button>
+                  <button id="adminSalesMonthButton" type="button" onclick="setAdminSalesPeriod('month')" aria-pressed="false" class="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-bold">6 meses</button>
+                </div>
+              </div>
+              <div id="adminSalesChart" class="mt-4 grid h-48 grid-cols-7 items-end gap-2" role="img" aria-label="Vendas dos últimos 7 dias">
+                <p class="col-span-full self-center text-center text-sm text-[var(--muted)]">Carregando relatório...</p>
+              </div>
+              <div id="adminSalesBreakdown" class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-7"></div>
+              <h5 class="mt-6 font-serif text-sm font-bold">Produtos mais vendidos · últimos 30 dias</h5>
+              <div id="adminTopProducts" class="mt-2 space-y-2">
+                <p class="text-sm text-[var(--muted)]">Carregando produtos...</p>
+              </div>
             </div>
           </section>
           <section data-admin-section="coupon" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
@@ -2048,6 +2097,17 @@
             <p id="shippingSaveFeedback" class="mt-2 hidden text-xs font-bold"></p>
             <button type="button" onclick="saveShippingSettings()" class="mt-3 rounded-full gold-gradient-bg px-5 py-2 text-sm font-bold text-onyx">Salvar frete</button>
           </section>
+          <section data-admin-section="settings" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+            <h3 class="font-serif text-lg font-bold">WhatsApp da loja</h3>
+            <p class="mt-1 text-sm text-[var(--muted)]">Esse número será usado no botão de pedidos, na ajuda e nos contatos do site.</p>
+            <div class="mt-4 max-w-md">
+              <label for="adminWhatsAppNumber" class="mb-1 block text-xs font-bold">Número com DDD</label>
+              <input id="adminWhatsAppNumber" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(82) 99386-9836" class="w-full rounded-lg border border-gold/40 px-3 py-2 text-sm" />
+              <p class="mt-1 text-xs text-[var(--muted)]">Informe o número brasileiro com DDD; o código +55 será adicionado automaticamente.</p>
+            </div>
+            <p id="whatsAppSaveFeedback" class="mt-2 hidden text-xs font-bold"></p>
+            <button type="button" onclick="saveWhatsAppSettings()" class="mt-3 rounded-full gold-gradient-bg px-5 py-2 text-sm font-bold text-onyx">Salvar número</button>
+          </section>
           <section data-admin-section="products" class="admin-section hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
             <div class="mb-3 flex items-center justify-between">
               <h3 class="font-serif text-lg font-bold">Produtos cadastrados</h3>
@@ -2083,6 +2143,9 @@
     let customerUser = null;
     let customerAuthMode = 'login';
     let checkoutPendingAuthentication = false;
+    let whatsappSettings = { number: '5582993869836' };
+    let adminSalesReport = null;
+    let adminSalesPeriod = 'week';
 
     // Catálogo com 12 produtos variados da SOL VARIEDADES
     let products = [
@@ -2243,6 +2306,10 @@
           if (remainder > 0) remainder -= 1;
         });
       }
+      product.colors = product.colors.map((color) => ({
+        ...color,
+        size: color.size == null || !String(color.size).trim() ? null : String(color.size),
+      }));
       product.stock = product.colors.reduce((sum, color) => sum + Number(color.stock || 0), 0);
     });
 
@@ -2259,6 +2326,7 @@
               name: String(color.name || 'Cor'),
               hex: String(color.hex || '#000000'),
               stock: Math.max(0, Number(color.stock || 0)),
+              size: color.size == null || !String(color.size).trim() ? null : String(color.size),
             }))
           : [];
         return {
@@ -2287,8 +2355,10 @@
       const coupon = settings.coupon || {};
       const shipping = settings.shipping || {};
       const banners = settings.banners || {};
+      const whatsapp = settings.whatsapp || {};
       if (typeof coupon !== 'object' || Array.isArray(coupon) ||
-          typeof shipping !== 'object' || Array.isArray(shipping)) {
+          typeof shipping !== 'object' || Array.isArray(shipping) ||
+          typeof whatsapp !== 'object' || Array.isArray(whatsapp)) {
         throw new Error('Configuração inválida recebida do banco de dados.');
       }
       const configuredMaxUses = coupon.maxUses == null ? null : Number(coupon.maxUses);
@@ -2304,6 +2374,12 @@
       couponSettings = { ...defaultCoupon, ...coupon, maxUses, category };
       couponUsageStatusKnown = maxUses === null;
       shippingSettings = { ...defaultShipping, ...shipping };
+      const configuredWhatsAppNumber = normalizeWhatsAppNumber(whatsapp.number || whatsappSettings.number);
+      if (!configuredWhatsAppNumber) {
+        throw new Error('Número de WhatsApp inválido recebido do banco de dados.');
+      }
+      whatsappSettings = { number: configuredWhatsAppNumber };
+      loadWhatsAppSettings();
       if (typeof banners === 'object' && !Array.isArray(banners) && Array.isArray(banners.items) && banners.items.length) {
         bannerSettings = { ...defaultBanners, ...banners, items: banners.items.slice(0, 3) };
       } else {
@@ -2322,6 +2398,74 @@
       if (error) throw error;
     }
 
+    function normalizeWhatsAppNumber(value) {
+      const digits = String(value || '').replace(/\D/g, '');
+      if (digits.startsWith('55')) {
+        return digits.length === 12 || digits.length === 13 ? digits : '';
+      }
+      return digits.length === 10 || digits.length === 11 ? `55${digits}` : '';
+    }
+
+    function formatWhatsAppNumber(value) {
+      const digits = normalizeWhatsAppNumber(value);
+      if (!digits) return '';
+      const local = digits.slice(2);
+      return local.length === 11
+        ? `(${local.slice(0, 2)}) ${local.slice(2, 7)}-${local.slice(7)}`
+        : `(${local.slice(0, 2)}) ${local.slice(2, 6)}-${local.slice(6)}`;
+    }
+
+    function getWhatsAppUrl(message = '') {
+      const number = normalizeWhatsAppNumber(whatsappSettings.number) || '5582993869836';
+      return `https://wa.me/${number}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
+    }
+
+    function updateWhatsAppLinks() {
+      const displayNumber = formatWhatsAppNumber(whatsappSettings.number);
+      const helpLink = document.getElementById('helpWhatsAppLink');
+      const footerLink = document.getElementById('footerWhatsAppLink');
+      const footerPhone = document.getElementById('footerWhatsAppPhone');
+      if (helpLink) helpLink.href = getWhatsAppUrl('Olá, tenho uma dúvida sobre a loja.');
+      if (footerLink) footerLink.href = getWhatsAppUrl();
+      if (footerPhone) {
+        footerPhone.href = getWhatsAppUrl();
+        footerPhone.textContent = displayNumber;
+      }
+    }
+
+    function loadWhatsAppSettings() {
+      const input = document.getElementById('adminWhatsAppNumber');
+      if (input) input.value = formatWhatsAppNumber(whatsappSettings.number);
+      updateWhatsAppLinks();
+    }
+
+    async function saveWhatsAppSettings() {
+      const input = document.getElementById('adminWhatsAppNumber');
+      const feedback = document.getElementById('whatsAppSaveFeedback');
+      const number = normalizeWhatsAppNumber(input.value);
+      if (!number) {
+        feedback.textContent = 'Informe um número válido com DDD (10 ou 11 dígitos).';
+        feedback.className = 'mt-2 text-xs font-bold text-rose-600';
+        feedback.classList.remove('hidden');
+        return;
+      }
+      try {
+        await saveStoreSetting('whatsapp', { number });
+      } catch (error) {
+        console.error('Erro ao salvar WhatsApp da loja:', error);
+        feedback.textContent = 'Não foi possível salvar o número. Confira a conexão e a permissão.';
+        feedback.className = 'mt-2 text-xs font-bold text-rose-600';
+        feedback.classList.remove('hidden');
+        return;
+      }
+      whatsappSettings = { number };
+      loadWhatsAppSettings();
+      feedback.textContent = 'Número do WhatsApp salvo com sucesso.';
+      feedback.className = 'mt-2 text-xs font-bold text-emerald-700';
+      feedback.classList.remove('hidden');
+      showToast('WhatsApp da loja atualizado!');
+    }
+
     const categories = ['Todos', 'Roupas', 'Calçados', 'Acessórios', 'Material Escolar', 'Variedades', 'Ofertas'];
     const couponCategories = categories.filter((category) => category !== 'Todos' && category !== 'Ofertas');
     let activeCategory = 'Todos';
@@ -2332,7 +2476,7 @@
     let appliedCoupon = null;
     let couponUsageCount = 0;
     let couponUsageStatusKnown = true;
-    let couponUsePending = false;
+    let orderConfirmationPending = false;
     let couponUsageRefreshTimer = null;
     let couponStatusErrorNotified = false;
     const defaultCoupon = { name: 'SOL10', value: 10, active: true, maxUses: null, category: 'all' };
@@ -2623,7 +2767,7 @@
 
       const { data, error } = await supabaseClient.rpc('get_promotional_coupon_status');
       if (error) throw error;
-      if (!data || typeof data !== 'object' || Array.isArray(data) ||
+      if (!data || typeof data !== 'object' || Array.isArray(data) || data.ok !== true ||
           data.name !== couponSettings.name ||
           data.maxUses !== couponSettings.maxUses ||
           (data.category ?? 'all') !== couponSettings.category ||
@@ -2747,6 +2891,14 @@
       })[character]);
     }
 
+    function getProductBadgeLabel(badge) {
+      const legacyLabels = { Novo: 'Novidade', Oferta: 'Promoção' };
+      const label = legacyLabels[badge] || badge;
+      return ['Novidade', 'Promoção', 'Mais vendido', 'Últimas unidades', 'Sem selo'].includes(label)
+        ? label
+        : 'Sem selo';
+    }
+
     function safeImageUrl(value) {
       const fallback = 'https://placehold.co/600x600/F6E6D2/9A7221?text=SOL+VARIEDADES';
       try {
@@ -2840,6 +2992,30 @@
       renderProducts();
     }
 
+    function getUniqueProductColors(product) {
+      return [...new Map(product.colors.map((color) => [color.name, color])).values()];
+    }
+
+    function hasProductSizeSpecificStock(product, colorName) {
+      return product.colors.some((color) => color.name === colorName && color.size);
+    }
+
+    function getProductVariantStock(product, size, colorName) {
+      const colorVariants = product.colors.filter((color) => color.name === colorName);
+      if (colorVariants.some((color) => color.size)) {
+        return Number(colorVariants.find((color) => color.size === size)?.stock || 0);
+      }
+      return Number(colorVariants.find((color) => !color.size)?.stock || 0);
+    }
+
+    function getDefaultProductVariant(product) {
+      const variant = product.colors.find((color) => Number(color.stock) > 0) || product.colors[0];
+      return {
+        size: variant?.size || product.sizes[0] || '',
+        color: variant?.name || getUniqueProductColors(product)[0]?.name || '',
+      };
+    }
+
     // Seleciona tamanho do produto
     function selectSize(productId, size) {
       selectedSizes[productId] = size;
@@ -2858,9 +3034,10 @@
     function openProductDetail(productId) {
       const product = products.find((item) => item.id === productId);
       if (!product) return;
+      const defaultVariant = getDefaultProductVariant(product);
       detailProductId = productId;
-      detailSize = selectedSizes[productId] || product.sizes[0] || '';
-      detailColor = selectedColors[productId] || product.colors[0]?.name || '';
+      detailSize = selectedSizes[productId] || defaultVariant.size;
+      detailColor = selectedColors[productId] || defaultVariant.color;
 
       const modal = document.getElementById('productDetailModal');
       const images = Array.isArray(product.images) && product.images.length
@@ -2899,19 +3076,26 @@
       const product = products.find((item) => item.id === detailProductId);
       if (!product) return;
       document.getElementById('productDetailSizes').innerHTML = product.sizes.map((size) => `
-        <button type="button" onclick="detailSize='${escapeHtml(size)}';renderDetailOptions()" class="h-9 min-w-10 rounded-lg border px-3 text-xs font-bold ${detailSize === size ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)]' : 'border-[var(--border)]'}">${escapeHtml(size)}</button>
+        <button type="button" onclick="detailSize='${escapeHtml(size)}';renderDetailOptions()" aria-label="Tamanho ${escapeHtml(size)}${getProductVariantStock(product, size, detailColor) > 0 ? '' : ', esgotado nesta cor'}" class="h-9 min-w-10 rounded-lg border px-3 text-xs font-bold ${detailSize === size ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)]' : 'border-[var(--border)]'} ${getProductVariantStock(product, size, detailColor) > 0 ? '' : 'opacity-50'}">${escapeHtml(size)}</button>
       `).join('');
-      document.getElementById('productDetailColors').innerHTML = product.colors.map((color) => {
+      document.getElementById('productDetailColors').innerHTML = getUniqueProductColors(product).map((color) => {
         const hex = /^#[0-9a-f]{6}$/i.test(color.hex) ? color.hex : '#000000';
         const active = detailColor === color.name;
-        return `<button type="button" ${color.stock <= 0 ? 'disabled' : ''} onclick="detailColor='${escapeHtml(color.name)}';renderDetailOptions()" title="${escapeHtml(color.name)}" class="h-9 w-9 rounded-full border-2 ${active ? 'border-[var(--accent)] ring-2 ring-[var(--accent)] ring-offset-2' : 'border-[var(--border)]'} ${color.stock <= 0 ? 'opacity-40' : ''}" style="background:${hex}"></button>`;
+        const stock = getProductVariantStock(product, detailSize, color.name);
+        return `<button type="button" onclick="detailColor='${escapeHtml(color.name)}';renderDetailOptions()" title="${escapeHtml(color.name)}${stock > 0 ? ` · ${stock} em estoque` : ' · esgotada neste tamanho'}" aria-label="Cor ${escapeHtml(color.name)}${stock > 0 ? `, ${stock} em estoque` : ', esgotada neste tamanho'}" class="h-9 w-9 rounded-full border-2 ${active ? 'border-[var(--accent)] ring-2 ring-[var(--accent)] ring-offset-2' : 'border-[var(--border)]'} ${stock > 0 ? '' : 'opacity-40'}" style="background:${hex}"></button>`;
       }).join('');
-      const stock = product.colors.find((color) => color.name === detailColor)?.stock || 0;
+      const stock = getProductVariantStock(product, detailSize, detailColor);
       const stockElement = document.getElementById('productDetailStock');
-      stockElement.textContent = stock > 0 ? `${detailColor}: ${stock} unidades em estoque` : `${detailColor}: esgotada`;
+      const stockLabel = hasProductSizeSpecificStock(product, detailColor)
+        ? `${detailColor} · ${detailSize}`
+        : `${detailColor} (compartilhado entre tamanhos)`;
+      stockElement.textContent = stock > 0 ? `${stockLabel}: ${stock} unidades em estoque` : `${stockLabel}: esgotado`;
       stockElement.className = `mt-2 text-xs font-bold ${stock > 0 ? 'text-emerald-700' : 'text-rose-600'}`;
       const quantity = document.getElementById('productDetailQuantity');
-      if (quantity) quantity.max = String(stock);
+      if (quantity) {
+        quantity.max = String(Math.max(stock, 1));
+        quantity.value = String(Math.min(Number(quantity.value) || 1, Math.max(stock, 1)));
+      }
       const addButton = document.getElementById('productDetailAddButton');
       addButton.disabled = stock <= 0;
       addButton.className = `mt-auto w-full rounded-lg py-3 text-sm font-bold sm:mt-6 ${stock <= 0 ? 'cursor-not-allowed bg-[var(--surface-soft)] text-[var(--muted)]' : 'bg-[var(--accent)] text-[var(--button-text)]'}`;
@@ -2922,7 +3106,7 @@
       const input = document.getElementById('productDetailQuantity');
       const product = products.find((item) => item.id === detailProductId);
       if (!input || !product) return;
-      const stock = product.colors.find((color) => color.name === detailColor)?.stock || 0;
+      const stock = getProductVariantStock(product, detailSize, detailColor);
       const next = Math.max(1, Math.min(stock || 1, (Number(input.value) || 1) + delta));
       input.value = String(next);
     }
@@ -2989,13 +3173,23 @@
 
       grid.innerHTML = filtered
         .map((product) => {
-          const currentSize = selectedSizes[product.id] || product.sizes[0] || '';
-          const currentColor = selectedColors[product.id] || product.colors[0]?.name || '';
-          const currentColorStock = product.colors.find((color) => color.name === currentColor)?.stock || 0;
-          const badgeClass =
-            product.badge === 'Oferta'
-              ? 'bg-onyx text-gold-light border border-gold/60'
-              : 'gold-gradient-bg text-onyx';
+          const defaultVariant = getDefaultProductVariant(product);
+          const currentSize = selectedSizes[product.id] || defaultVariant.size;
+          const currentColor = selectedColors[product.id] || defaultVariant.color;
+          const currentVariantStock = getProductVariantStock(product, currentSize, currentColor);
+          const stockLabel = hasProductSizeSpecificStock(product, currentColor)
+            ? `${currentColor} · ${currentSize}`
+            : `${currentColor} (compartilhado entre tamanhos)`;
+          const badgeLabel = getProductBadgeLabel(product.badge);
+          const badgeClass = {
+            'Promoção': 'bg-onyx text-gold-light border border-gold/60',
+            'Mais vendido': 'bg-emerald-700 text-white',
+            'Últimas unidades': 'bg-rose-600 text-white',
+          }[badgeLabel] || 'gold-gradient-bg text-onyx';
+          const badgeMarkup = badgeLabel === 'Sem selo' ? '' : `
+            <span class="absolute top-2 left-2 sm:top-3 sm:left-3 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[8px] sm:text-[11px] font-bold uppercase tracking-wider shadow-sm ${badgeClass}">
+              ${escapeHtml(badgeLabel)}
+            </span>`;
 
           return `
             <article class="bg-white rounded-xl sm:rounded-2xl border border-gold/25 overflow-hidden flex flex-col card-hover cursor-pointer" onclick="openProductDetail(${Number(product.id)})">
@@ -3007,9 +3201,7 @@
                   loading="lazy"
                   onerror="this.src='https://placehold.co/600x600/F6E6D2/9A7221?text=SOL+VARIEDADES'"
                 />
-                <span class="absolute top-2 left-2 sm:top-3 sm:left-3 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[8px] sm:text-[11px] font-bold uppercase tracking-wider shadow-sm ${badgeClass}">
-                  ${escapeHtml(product.badge)}
-                </span>
+                ${badgeMarkup}
               </div>
 
               <div class="p-2.5 sm:p-5 flex-1 flex flex-col justify-between gap-2 sm:gap-4">
@@ -3026,9 +3218,9 @@
                     }
                   </div>
                   <p class="hidden sm:block text-[11px] text-neutral-500 mt-0.5">ou até 6x de ${formatBRL(product.price / 6)} sem juros</p>
-                  <p class="mt-1 text-[9px] sm:text-[11px] font-semibold ${currentColorStock > 5 ? 'text-emerald-700' : 'text-rose-600'}">
+                  <p class="mt-1 text-[9px] sm:text-[11px] font-semibold ${currentVariantStock > 5 ? 'text-emerald-700' : 'text-rose-600'}">
                     <i class="fa-solid fa-box text-[8px] sm:text-[10px]"></i>
-                    ${currentColorStock > 0 ? `${escapeHtml(currentColor)}: ${currentColorStock} unidades em estoque` : `${escapeHtml(currentColor)}: esgotada`}
+                    ${currentVariantStock > 0 ? `${escapeHtml(stockLabel)}: ${currentVariantStock} unidades em estoque` : `${escapeHtml(stockLabel)}: esgotado`}
                   </p>
                 </div>
 
@@ -3040,6 +3232,7 @@
                       ${product.sizes
                         .map((size) => {
                           const selected = size === currentSize;
+                          const sizeStock = getProductVariantStock(product, size, currentColor);
                           return `
                             <button
                               type="button"
@@ -3047,7 +3240,9 @@
                               data-product-action="size"
                               data-product-id="${Number(product.id)}"
                               data-value="${escapeHtml(size)}"
-                              class="min-w-[32px] px-2 py-1 rounded-lg text-xs font-semibold border transition ${
+                              aria-label="Tamanho ${escapeHtml(size)}${sizeStock > 0 ? '' : ', esgotado nesta cor'}"
+                              title="${sizeStock > 0 ? `${sizeStock} em estoque para ${escapeHtml(currentColor)}` : `Sem estoque para ${escapeHtml(currentColor)}`}"
+                              class="min-w-[32px] px-2 py-1 rounded-lg text-xs font-semibold border transition ${sizeStock > 0 ? '' : 'opacity-50'} ${
                                 selected
                                   ? 'bg-onyx text-gold-light border-onyx'
                                   : 'bg-cream text-onyx border-gold/30 hover:border-gold'
@@ -3064,10 +3259,11 @@
                   <div>
                     <span class="block text-[9px] sm:text-[11px] font-semibold text-neutral-600 mb-1">Cor:</span>
                     <div class="flex flex-wrap gap-2">
-                      ${product.colors
+                      ${getUniqueProductColors(product)
                         .map((color) => {
                           const selected = color.name === currentColor;
                           const colorHex = /^#[0-9a-f]{6}$/i.test(color.hex) ? color.hex : '#000000';
+                          const colorStock = getProductVariantStock(product, currentSize, color.name);
                           return `
                             <button
                               type="button"
@@ -3075,9 +3271,9 @@
                               data-product-action="color"
                               data-product-id="${Number(product.id)}"
                               data-value="${escapeHtml(color.name)}"
-                              title="${escapeHtml(color.name)}"
-                              aria-label="Cor ${escapeHtml(color.name)}"
-                              class="w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 transition ${selected ? 'ring-2 ring-gold ring-offset-1 border-onyx' : 'border-neutral-300'}"
+                              title="${escapeHtml(color.name)}${colorStock > 0 ? ` · ${colorStock} em estoque` : ' · esgotada neste tamanho'}"
+                              aria-label="Cor ${escapeHtml(color.name)}${colorStock > 0 ? `, ${colorStock} em estoque` : ', esgotada neste tamanho'}"
+                              class="w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 transition ${selected ? 'ring-2 ring-gold ring-offset-1 border-onyx' : 'border-neutral-300'} ${colorStock > 0 ? '' : 'opacity-40'}"
                               style="background-color:${colorHex}"
                             ></button>
                           `;
@@ -3089,11 +3285,12 @@
                   <button
                     type="button"
                     onclick="event.stopPropagation(); addToCart(${product.id})"
-                    class="w-full py-2 sm:py-3 rounded-full bg-onyx hover:bg-onyxLight text-gold-light border border-gold/40 font-semibold text-[10px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 transition"
+                    ${currentVariantStock > 0 ? '' : 'disabled'}
+                    class="w-full py-2 sm:py-3 rounded-full bg-onyx hover:bg-onyxLight text-gold-light border border-gold/40 font-semibold text-[10px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 transition ${currentVariantStock > 0 ? '' : 'cursor-not-allowed opacity-50'}"
                   >
                     <i class="fa-solid fa-bag-shopping"></i>
-                    <span class="sm:hidden">Adicionar</span>
-                    <span class="hidden sm:inline">Adicionar ao Carrinho</span>
+                    <span class="sm:hidden">${currentVariantStock > 0 ? 'Adicionar' : 'Indisponível'}</span>
+                    <span class="hidden sm:inline">${currentVariantStock > 0 ? 'Adicionar ao Carrinho' : 'Indisponível'}</span>
                   </button>
                 </div>
               </div>
@@ -3110,19 +3307,24 @@
         showToast('Este produto ainda não tem tamanhos e cores cadastrados.');
         return;
       }
-      const size = selectedSizes[productId] || product.sizes[0];
-      const color = selectedColors[productId] || product.colors[0].name;
-      const colorStock = product.colors.find((item) => item.name === color)?.stock || 0;
-      if (colorStock <= 0) {
-        showToast(`Cor ${color} esgotada.`);
+      const defaultVariant = getDefaultProductVariant(product);
+      const size = selectedSizes[productId] || defaultVariant.size;
+      const color = selectedColors[productId] || defaultVariant.color;
+      const variantStock = getProductVariantStock(product, size, color);
+      const sizeSpecificStock = hasProductSizeSpecificStock(product, color);
+      if (variantStock <= 0) {
+        showToast(`Tamanho ${size} na cor ${color} esgotado.`);
+        return;
+      }
+      const variantQuantityInCart = cart.reduce((quantity, item) =>
+        item.id === productId && item.color === color && (!sizeSpecificStock || item.size === size)
+          ? quantity + item.qty
+          : quantity, 0);
+      if (variantQuantityInCart >= variantStock) {
+        showToast(`Limite disponível para ${sizeSpecificStock ? `${color} · ${size}` : `${color} (compartilhado entre tamanhos)`}: ${variantStock} unidades.`);
         return;
       }
       const existing = cart.find((item) => item.id === productId && item.size === size && item.color === color);
-
-      if (existing && existing.qty >= colorStock) {
-        showToast(`Limite disponível da cor ${color}: ${colorStock} unidades.`);
-        return;
-      }
       if (existing) {
         existing.qty += 1;
       } else {
@@ -3144,10 +3346,17 @@
 
     function changeQty(index, delta) {
       if (delta > 0) {
-        const product = products.find((p) => p.id === cart[index].id);
-        const colorStock = product.colors.find((color) => color.name === cart[index].color)?.stock || 0;
-        if (cart[index].qty >= colorStock) {
-          showToast(`Limite disponível da cor ${cart[index].color}: ${colorStock} unidades.`);
+        const item = cart[index];
+        const product = products.find((candidate) => candidate.id === item.id);
+        const variantStock = product ? getProductVariantStock(product, item.size, item.color) : 0;
+        const sizeSpecificStock = product ? hasProductSizeSpecificStock(product, item.color) : true;
+        const otherVariantQuantity = cart.reduce((quantity, cartItem, cartIndex) =>
+          cartIndex !== index && cartItem.id === item.id &&
+            cartItem.color === item.color && (!sizeSpecificStock || cartItem.size === item.size)
+            ? quantity + cartItem.qty
+            : quantity, 0);
+        if (otherVariantQuantity + item.qty >= variantStock) {
+          showToast(`Limite disponível para ${sizeSpecificStock ? `${item.color} · ${item.size}` : `${item.color} (compartilhado entre tamanhos)`}: ${variantStock} unidades.`);
           return;
         }
       }
@@ -3403,7 +3612,7 @@
     function updateOrderPaymentSummary(baseSummary) {
       const summary = baseSummary.replace(/\nForma de pagamento: .*$/, `\nForma de pagamento: ${getSelectedPaymentMethod()}`);
       document.getElementById('orderSummaryText').textContent = summary;
-      const wpUrl = `https://wa.me/5582993869836?text=${encodeURIComponent(summary)}`;
+      const wpUrl = getWhatsAppUrl(summary);
       document.getElementById('whatsappOrderLink').href = wpUrl;
     }
 
@@ -3414,7 +3623,7 @@
         `Forma de pagamento: ${getSelectedPaymentMethod()}`
       );
       summaryText.textContent = summary;
-      const wpUrl = `https://wa.me/5582993869836?text=${encodeURIComponent(summary)}`;
+      const wpUrl = getWhatsAppUrl(summary);
       document.getElementById('whatsappOrderLink').href = wpUrl;
     }
 
@@ -3425,72 +3634,112 @@
         requestCustomerLoginForCheckout();
         return false;
       }
+      event.preventDefault();
+      if (orderConfirmationPending) return false;
       updateSelectedPaymentMethod();
-      if (appliedCoupon === couponSettings.name &&
-          couponSettings.active &&
-          couponSettings.maxUses !== null &&
-          getCouponEligibleSubtotal() > 0) {
-        event.preventDefault();
-        if (couponUsePending) return false;
-        const whatsappWindow = window.open('about:blank', '_blank');
-        if (!whatsappWindow) {
-          showToast('Permita a abertura de uma nova aba para confirmar o pedido.');
-          return false;
-        }
-        couponUsePending = true;
-        confirmPromotionalCouponUse(whatsappWindow);
+      const whatsappWindow = window.open('about:blank', '_blank');
+      if (!whatsappWindow) {
+        showToast('Permita a abertura de uma nova aba para confirmar o pedido.');
         return false;
       }
-      cart = [];
-      updateCartUI();
-      renderProducts();
-      return true;
+      orderConfirmationPending = true;
+      confirmOrder(whatsappWindow);
+      return false;
     }
 
-    async function confirmPromotionalCouponUse(whatsappWindow) {
+    async function confirmOrder(whatsappWindow) {
       const whatsappUrl = document.getElementById('whatsappOrderLink').href;
+      const couponName = appliedCoupon === couponSettings.name && getCouponEligibleSubtotal() > 0
+        ? couponSettings.name
+        : null;
       try {
-        const { data, error } = await supabaseClient.rpc('consume_promotional_coupon_use', {
-          p_coupon_name: couponSettings.name,
-          p_coupon_category: couponSettings.category,
+        if (!supabaseClient) throw new Error('Supabase não está disponível para atualizar o estoque.');
+        const { data, error } = await supabaseClient.rpc('finalize_order', {
+          p_items: cart.map((item) => ({
+            product_id: item.id,
+            color: item.color,
+            size: item.size,
+            quantity: item.qty,
+          })),
+          p_coupon_name: couponName,
+          p_coupon_category: couponName ? couponSettings.category : null,
+          p_payment_method: getSelectedPaymentMethod(),
         });
         if (error) throw error;
         if (!data || typeof data !== 'object' || Array.isArray(data) ||
             typeof data.ok !== 'boolean' ||
             !Number.isSafeInteger(data.usedCount)) {
-          throw new Error('Resposta inválida ao confirmar o cupom promocional.');
+          throw new Error('Resposta inválida ao confirmar o pedido.');
         }
 
         if (!data.ok) {
           whatsappWindow.close();
-          if (data.reason === 'limit_reached') {
-            couponUsageCount = Math.max(data.usedCount, couponSettings.maxUses);
+          let message = 'Não foi possível confirmar o pedido. Confira o carrinho e tente novamente.';
+          if (data.reason === 'insufficient_stock') {
+            const product = products.find((item) => item.id === Number(data.productId));
+            const variantName = data.size ? `${data.color} · ${data.size}` : `${data.color} (estoque compartilhado)`;
+            message = `Estoque insuficiente para ${product?.name || 'este produto'} (${variantName}). Disponível: ${data.available}. Ajuste a quantidade no carrinho.`;
+          } else if (data.reason === 'product_unavailable' || data.reason === 'color_unavailable' || data.reason === 'variant_unavailable') {
+            message = 'Um produto, cor ou tamanho do carrinho não está mais disponível. Confira o estoque e tente novamente.';
+          } else if (data.reason === 'coupon_limit_reached') {
+            couponUsageCount = data.usedCount;
             couponUsageStatusKnown = true;
-          } else {
-            couponUsageStatusKnown = false;
+            message = 'O cupom promocional esgotou. Confira o carrinho e tente novamente.';
+          } else if (data.reason === 'coupon_unavailable') {
+            appliedCoupon = null;
+            message = 'O cupom não está mais ativo. Confira o carrinho e tente novamente.';
+          } else if (data.reason === 'not_authenticated') {
+            message = 'Sua sessão expirou. Entre novamente para confirmar o pedido.';
           }
           updateCouponPublicLabels();
+          try {
+            await loadProductsFromSupabase();
+            renderStoreProducts();
+          } catch (refreshError) {
+            console.error('Erro ao atualizar estoque após falha no pedido:', refreshError);
+          }
           updateCartUI();
-          document.getElementById('checkoutModal').classList.add('hidden');
-          document.getElementById('checkoutModal').classList.remove('flex');
+          fecharModalPedido();
           toggleCart(true);
-          showToast('Os cupons promocionais acabaram ou foram alterados. Confira o carrinho e confirme novamente.');
+          showToast(message);
           return;
         }
 
-        couponUsageCount = data.usedCount;
-        couponUsageStatusKnown = true;
-        updateCouponPublicLabels();
+        if (couponName && couponSettings.maxUses !== null) {
+          couponUsageCount = data.usedCount;
+          couponUsageStatusKnown = true;
+          updateCouponPublicLabels();
+        }
         whatsappWindow.location.href = whatsappUrl;
         cart = [];
         updateCartUI();
         renderProducts();
+        try {
+          await loadProductsFromSupabase();
+          renderStoreProducts();
+        } catch (refreshError) {
+          console.error('Erro ao atualizar estoque após confirmar o pedido:', refreshError);
+          showToast('Pedido confirmado. Recarregue a página para ver o estoque atualizado.');
+        }
       } catch (error) {
-        console.error('Erro ao confirmar uso do cupom promocional:', error);
+        console.error('Erro ao confirmar pedido e atualizar estoque:', error);
         whatsappWindow.close();
-        showToast('Não foi possível confirmar o uso do cupom. Tente novamente.');
+        try {
+          await loadProductsFromSupabase();
+          renderStoreProducts();
+        } catch (refreshError) {
+          console.error('Erro ao atualizar estoque após falha no pedido:', refreshError);
+        }
+        updateCartUI();
+        fecharModalPedido();
+        toggleCart(true);
+        const errorDetail = `${error?.message || ''} ${error?.details || ''}`;
+        const message = /finalize_order|PGRST202|schema cache/i.test(errorDetail)
+          ? 'Execute o SQL atualizado no Supabase para registrar pedidos, baixar estoque e atualizar os resumos.'
+          : 'Não foi possível confirmar o pedido. Confira o carrinho e o estoque antes de tentar novamente.';
+        showToast(message);
       } finally {
-        couponUsePending = false;
+        orderConfirmationPending = false;
       }
     }
 
@@ -3539,6 +3788,7 @@
       if (view === 'coupon' && couponSettings.maxUses !== null) {
         refreshCouponAvailabilityWithFeedback();
       }
+      if (view === 'settings') loadWhatsAppSettings();
       const activeButton = document.querySelector(`[data-admin-view="${view}"]`);
       activeButton?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
     }
@@ -3556,6 +3806,181 @@
             : 'Inativo';
       }
       if (shippingStatus) shippingStatus.textContent = shippingSettings.active ? 'Ativo' : 'Inativo';
+      loadAdminDashboard();
+    }
+
+    async function loadAdminDashboard() {
+      const list = document.getElementById('adminPendingOrders');
+      if (!supabaseClient || !isAdmin) {
+        if (list) list.innerHTML = '<p class="text-sm text-rose-600">Não foi possível consultar os dados administrativos.</p>';
+        return;
+      }
+      if (list) list.innerHTML = '<p class="text-sm text-[var(--muted)]">Carregando pedidos...</p>';
+      try {
+        const { data, error } = await supabaseClient.rpc('get_admin_dashboard_summary');
+        if (error) throw error;
+        if (!data || typeof data !== 'object' || Array.isArray(data) ||
+            !Number.isFinite(Number(data.salesToday)) ||
+            !Number.isFinite(Number(data.salesMonth)) ||
+            !Number.isSafeInteger(data.pendingOrders) ||
+            !Number.isSafeInteger(data.lowStockProducts) ||
+            !Number.isSafeInteger(data.totalCustomers) ||
+            !Array.isArray(data.orders) ||
+            !Array.isArray(data.salesByDay) ||
+            !Array.isArray(data.salesByMonth) ||
+            !Array.isArray(data.topProducts)) {
+          throw new Error('Resposta inválida ao carregar o resumo administrativo.');
+        }
+        document.getElementById('overviewSalesToday').textContent = formatBRL(Number(data.salesToday));
+        document.getElementById('overviewSalesMonth').textContent = formatBRL(Number(data.salesMonth));
+        document.getElementById('overviewPendingOrders').textContent = String(data.pendingOrders);
+        document.getElementById('overviewLowStockProducts').textContent = String(data.lowStockProducts);
+        document.getElementById('overviewCustomerCount').textContent = String(data.totalCustomers);
+        renderAdminPendingOrders(data.orders);
+        adminSalesReport = {
+          week: data.salesByDay,
+          month: data.salesByMonth,
+          topProducts: data.topProducts,
+        };
+        renderAdminSalesReport();
+      } catch (error) {
+        console.error('Erro ao carregar resumo administrativo:', error);
+        ['overviewSalesToday', 'overviewSalesMonth', 'overviewPendingOrders',
+          'overviewLowStockProducts', 'overviewCustomerCount'].forEach((id) => {
+          document.getElementById(id).textContent = '—';
+        });
+        if (list) list.innerHTML = '<p class="text-sm text-rose-600">Não foi possível carregar o resumo. Confira o SQL atualizado do Supabase e tente novamente.</p>';
+        adminSalesReport = null;
+        document.getElementById('adminSalesChart').innerHTML = '<p class="col-span-full self-center text-center text-sm text-rose-600">Não foi possível carregar o gráfico.</p>';
+        document.getElementById('adminSalesBreakdown').innerHTML = '';
+        document.getElementById('adminSalesReportTotal').textContent = '—';
+        document.getElementById('adminTopProducts').innerHTML = '<p class="text-sm text-rose-600">Não foi possível carregar os produtos mais vendidos.</p>';
+      }
+    }
+
+    function setAdminSalesPeriod(period) {
+      if (period !== 'week' && period !== 'month') return;
+      adminSalesPeriod = period;
+      const activeClasses = 'rounded-lg border border-[var(--accent)] bg-[var(--accent)] px-3 py-2 text-xs font-bold text-[var(--button-text)]';
+      const inactiveClasses = 'rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-bold';
+      const weekButton = document.getElementById('adminSalesWeekButton');
+      const monthButton = document.getElementById('adminSalesMonthButton');
+      weekButton.setAttribute('aria-pressed', String(period === 'week'));
+      monthButton.setAttribute('aria-pressed', String(period === 'month'));
+      weekButton.className = period === 'week' ? activeClasses : inactiveClasses;
+      monthButton.className = period === 'month' ? activeClasses : inactiveClasses;
+      renderAdminSalesReport();
+    }
+
+    function renderAdminSalesReport() {
+      if (!adminSalesReport) return;
+      const chart = document.getElementById('adminSalesChart');
+      const total = document.getElementById('adminSalesReportTotal');
+      const description = document.getElementById('adminSalesReportDescription');
+      const breakdown = document.getElementById('adminSalesBreakdown');
+      const selectedSeries = adminSalesReport?.[adminSalesPeriod] || [];
+      const isWeekly = adminSalesPeriod === 'week';
+      if (!Array.isArray(selectedSeries) ||
+          !selectedSeries.every((entry) => entry && typeof entry === 'object' && typeof entry.label === 'string')) {
+        throw new Error('Série inválida no relatório de vendas.');
+      }
+      const amounts = selectedSeries.map((entry) => Number(entry.total));
+      const topProducts = adminSalesReport.topProducts || [];
+      if (amounts.some((amount) => !Number.isFinite(amount) || amount < 0) ||
+          !Array.isArray(topProducts) ||
+          !topProducts.every((product) => product && typeof product.name === 'string' &&
+            Number.isSafeInteger(Number(product.quantity)) && Number(product.quantity) > 0)) {
+        throw new Error('Dados inválidos no relatório de vendas.');
+      }
+      const periodTotal = amounts.reduce((sum, amount) => sum + amount, 0);
+      const maxAmount = Math.max(...amounts, 0);
+      chart.classList.toggle('grid-cols-7', isWeekly);
+      chart.classList.toggle('grid-cols-6', !isWeekly);
+      breakdown.classList.toggle('lg:grid-cols-7', isWeekly);
+      breakdown.classList.toggle('lg:grid-cols-6', !isWeekly);
+      chart.setAttribute('aria-label', isWeekly ? 'Vendas dos últimos 7 dias' : 'Vendas dos últimos 6 meses');
+      description.textContent = isWeekly ? 'Vendas dos últimos 7 dias' : 'Vendas dos últimos 6 meses';
+      total.textContent = formatBRL(periodTotal);
+      if (selectedSeries.length === 0) {
+        chart.innerHTML = '<p class="col-span-full self-center text-center text-sm text-[var(--muted)]">Nenhum dado para este período.</p>';
+        breakdown.innerHTML = '';
+      } else {
+        chart.innerHTML = selectedSeries.map((entry, index) => {
+          const amount = amounts[index];
+          const height = maxAmount > 0 ? Math.max((amount / maxAmount) * 100, 3) : 3;
+          return `<div class="flex h-full min-w-0 flex-col items-center justify-end gap-2" title="${escapeHtml(entry.label)}: ${formatBRL(amount)}" aria-label="${escapeHtml(entry.label)}: ${formatBRL(amount)}">
+            <div class="w-full rounded-t-md bg-[var(--accent)] transition-all" style="height:${height.toFixed(2)}%"></div>
+            <span class="max-w-full truncate text-center text-[10px] text-[var(--muted)]">${escapeHtml(entry.label)}</span>
+          </div>`;
+        }).join('');
+        breakdown.innerHTML = selectedSeries.map((entry, index) =>
+          `<div class="rounded-md border border-[var(--border)] px-2 py-1.5 text-center">
+            <p class="text-[10px] text-[var(--muted)]">${escapeHtml(entry.label)}</p>
+            <p class="text-xs font-bold">${formatBRL(amounts[index])}</p>
+          </div>`
+        ).join('');
+      }
+      const topProductsContainer = document.getElementById('adminTopProducts');
+      if (topProducts.length === 0) {
+        topProductsContainer.innerHTML = '<p class="rounded-lg border border-[var(--border)] p-3 text-sm text-[var(--muted)]">Ainda não há vendas registradas nos últimos 30 dias.</p>';
+      } else {
+        topProductsContainer.innerHTML = topProducts.map((product, index) =>
+          `<div class="flex items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-soft)] px-3 py-2">
+            <p class="min-w-0 truncate text-sm"><span class="mr-2 font-bold text-[var(--accent)]">${index + 1}.</span>${escapeHtml(product.name)}</p>
+            <span class="shrink-0 text-xs font-bold">${Number(product.quantity)} un.</span>
+          </div>`
+        ).join('');
+      }
+    }
+
+    function renderAdminPendingOrders(orders) {
+      const list = document.getElementById('adminPendingOrders');
+      if (!list) return;
+      if (orders.length === 0) {
+        list.innerHTML = '<p class="rounded-lg border border-[var(--border)] p-4 text-sm text-[var(--muted)]">Nenhum pedido pendente.</p>';
+        return;
+      }
+      list.innerHTML = orders.map((order) => {
+        const customer = escapeHtml(order.customerName || 'Cliente');
+        const phone = order.customerPhone ? `<p class="text-xs text-[var(--muted)]">WhatsApp: ${escapeHtml(order.customerPhone)}</p>` : '';
+        const email = order.customerEmail ? `<p class="text-xs text-[var(--muted)]">E-mail: ${escapeHtml(order.customerEmail)}</p>` : '';
+        const address = order.customerAddress ? `<p class="text-xs text-[var(--muted)]">Endereço: ${escapeHtml(order.customerAddress)}</p>` : '';
+        const payment = escapeHtml(order.paymentMethod || 'Não informado');
+        const createdAt = new Date(order.createdAt).toLocaleString('pt-BR');
+        const itemLines = Array.isArray(order.items) ? order.items.map((item) =>
+          `${Number(item.quantity)}x ${escapeHtml(item.name)} · ${escapeHtml(item.color)} / ${escapeHtml(item.size)}`
+        ).join('<br>') : '';
+        return `<article class="rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] p-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <p class="font-bold">${customer} · Pedido #${Number(order.id)}</p>
+              <p class="mt-1 text-xs text-[var(--muted)]">${escapeHtml(createdAt)} · ${payment}</p>
+              ${phone}${email}${address}
+              <p class="mt-2 text-sm">${itemLines}</p>
+              <p class="mt-2 font-bold">${formatBRL(Number(order.total))}</p>
+            </div>
+            <button type="button" onclick="completeAdminOrder(${Number(order.id)}, this)" class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white">Marcar concluído</button>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    async function completeAdminOrder(orderId, button) {
+      if (!Number.isSafeInteger(orderId) || !supabaseClient || !isAdmin) return;
+      button.disabled = true;
+      button.textContent = 'Salvando...';
+      try {
+        const { data, error } = await supabaseClient.rpc('complete_admin_order', { p_order_id: orderId });
+        if (error) throw error;
+        if (!data || data.ok !== true) throw new Error('O pedido não está mais pendente.');
+        showToast(`Pedido #${orderId} marcado como concluído.`);
+        await loadAdminDashboard();
+      } catch (error) {
+        console.error('Erro ao atualizar pedido:', error);
+        showToast('Não foi possível atualizar o pedido. Atualize a lista e tente novamente.');
+        button.disabled = false;
+        button.textContent = 'Marcar concluído';
+      }
     }
 
     function toggleAdmin(open) {
@@ -4021,22 +4446,37 @@
 
     function parseColors(value) {
       return value.split(',').map((part) => part.trim()).filter(Boolean).map((part) => {
-        const oldFormat = part.split(':').map((item) => item.trim());
-        if (oldFormat.length === 3 && /^#[0-9a-f]{6}$/i.test(oldFormat[1])) {
-          return { name: oldFormat[0] || 'Cor', hex: oldFormat[1], stock: Number(oldFormat[2]) || 0 };
+        const fields = part.split(':').map((item) => item.trim());
+        const parseStock = (stockText) => /^\d+$/.test(stockText) ? Number(stockText) : Number.NaN;
+        if (fields.length === 3 && /^#[0-9a-f]{6}$/i.test(fields[1])) {
+          return {
+            name: fields[0] || 'Cor',
+            hex: fields[1],
+            stock: parseStock(fields[2]),
+            size: null,
+            sizeSpecified: false,
+          };
         }
-
-        if (/^#[0-9a-f]{3,8}$/i.test(part)) {
-          return { name: 'Cor', hex: /^#[0-9a-f]{6}$/i.test(part) ? part : '#000000', stock: 0 };
+        if (fields.length === 1 && /^#[0-9a-f]{3,8}$/i.test(part)) {
+          return {
+            name: 'Cor',
+            hex: /^#[0-9a-f]{6}$/i.test(part) ? part : '#000000',
+            stock: 0,
+            size: null,
+            sizeSpecified: false,
+          };
         }
-        const [name, stockText] = part.includes(':')
-          ? part.split(':').map((item) => item.trim())
-          : [part.trim(), '0'];
+        const name = fields[0] || 'Cor';
+        const sizeSpecified = fields.length >= 3;
+        const stockText = fields.length >= 2 ? fields[1] : '0';
+        const size = sizeSpecified ? fields.slice(2).join(':') : null;
         const normalizedName = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
         return {
           name: name || 'Cor',
           hex: colorHexMap[normalizedName] || '#000000',
-          stock: Number.parseInt(String(stockText).replace(/[^0-9]/g, ''), 10) || 0
+          stock: parseStock(stockText),
+          size,
+          sizeSpecified,
         };
       });
     }
@@ -4103,10 +4543,13 @@
       document.getElementById('adminFormTitle').textContent = 'Editar produto';
       document.getElementById('adminName').value = product.name;
       document.getElementById('adminCategory').value = product.category;
+      document.getElementById('adminBadge').value = getProductBadgeLabel(product.badge);
       document.getElementById('adminPrice').value = product.price;
       document.getElementById('adminOldPrice').value = product.oldPrice || '';
       document.getElementById('adminSizes').value = product.sizes.join(', ');
-      document.getElementById('adminColors').value = product.colors.map((color) => `${color.name}:${String(Number(color.stock || 0)).padStart(2, '0')}`).join(', ');
+      document.getElementById('adminColors').value = product.colors.map((color) =>
+        `${color.name}:${String(Number(color.stock || 0)).padStart(2, '0')}${color.size ? `:${color.size}` : ''}`
+      ).join(', ');
       [1, 2, 3].forEach((index) => {
         const inputId = index === 1 ? 'adminImageFile' : `adminImageFile${index}`;
         if (document.getElementById(inputId)) document.getElementById(inputId).value = '';
@@ -4259,7 +4702,40 @@
       const category = document.getElementById('adminCategory').value;
       const oldPriceValue = document.getElementById('adminOldPrice').value;
       const sizes = document.getElementById('adminSizes').value.split(',').map((item) => item.trim()).filter(Boolean);
-      const colors = parseColors(document.getElementById('adminColors').value);
+      const parsedColors = parseColors(document.getElementById('adminColors').value);
+      if (!sizes.length || !parsedColors.length) {
+        showAdminProductFeedback('Informe pelo menos um tamanho e uma cor.');
+        showToast('Informe pelo menos um tamanho e uma cor.');
+        return;
+      }
+      if (parsedColors.some((color) =>
+        !color.name || !Number.isSafeInteger(color.stock) || color.stock < 0 || color.stock > 2147483647
+      )) {
+        showAdminProductFeedback('Use o formato Cor:Quantidade:Tamanho, por exemplo Azul:05:P.');
+        showToast('Confira as cores e quantidades do estoque.');
+        return;
+      }
+      const hasSizeSpecificStock = parsedColors.some((color) => color.sizeSpecified);
+      if (!previousProduct && !hasSizeSpecificStock) {
+        showAdminProductFeedback('Informe o tamanho em cada estoque, por exemplo Azul:05:P.');
+        showToast('Informe o tamanho em cada estoque, por exemplo Azul:05:P.');
+        return;
+      }
+      if (hasSizeSpecificStock &&
+          parsedColors.some((color) => !color.sizeSpecified || !color.size || !sizes.includes(color.size))) {
+        showAdminProductFeedback('Cada estoque deve usar um tamanho informado no campo Tamanhos.');
+        showToast('Informe uma combinação válida de cor e tamanho para cada estoque.');
+        return;
+      }
+      const variantKeys = parsedColors.map((color) =>
+        `${color.name.toLocaleLowerCase()}|${color.sizeSpecified ? color.size.toLocaleLowerCase() : ''}`
+      );
+      if (new Set(variantKeys).size !== variantKeys.length) {
+        showAdminProductFeedback('Não repita a mesma combinação de cor e tamanho.');
+        showToast('Remova combinações de cor e tamanho duplicadas.');
+        return;
+      }
+      const colors = parsedColors.map(({ sizeSpecified, ...color }) => color);
       let imageUrl;
       let productImages = [];
       const selectedFiles = [1, 2, 3].map((index) => {
@@ -4294,24 +4770,12 @@
         showToast('A imagem precisa usar uma URL HTTPS.');
         return;
       }
-      if (!sizes.length || !colors.length) {
-        showAdminProductFeedback('Informe pelo menos um tamanho e uma cor.');
-        showToast('Informe pelo menos um tamanho e uma cor.');
-        return;
-      }
-      if (colors.some((color) =>
-        !color.name || !Number.isFinite(color.stock) || color.stock < 0
-      )) {
-        showAdminProductFeedback('Informe as cores no formato Nome:Quantidade. Exemplo: Azul:05, Verde:04.');
-        showToast('Informe cores em formato #HEX e estoques válidos.');
-        return;
-      }
       const product = {
         name: document.getElementById('adminName').value.trim(),
         category,
         price: Number(document.getElementById('adminPrice').value),
         oldPrice: oldPriceValue ? Number(oldPriceValue) : null,
-        badge: category === 'Ofertas' || oldPriceValue ? 'Oferta' : 'Novo',
+        badge: getProductBadgeLabel(document.getElementById('adminBadge').value),
         sizes,
         colors,
         stock: 0,
@@ -4371,6 +4835,7 @@
 
     async function initializePage() {
       const recoveryUrl = `${window.location.search}${window.location.hash}`;
+      loadWhatsAppSettings();
       if (recoveryUrl.includes('type=recovery') || recoveryUrl.includes('code=')) {
         window.setTimeout(openPasswordRecovery, 300);
       }
@@ -4392,7 +4857,7 @@
           await loadStoreSettingsFromSupabase();
         } catch (error) {
           console.error('Erro ao carregar configurações do Supabase:', error);
-          showToast('Não foi possível carregar cupom e frete do Supabase.');
+          showToast('Não foi possível carregar as configurações da loja do Supabase.');
         }
       }
 
